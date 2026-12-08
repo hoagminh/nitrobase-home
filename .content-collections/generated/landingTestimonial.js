@@ -63,5 +63,69 @@ export default {
         "avatarUrl": "/uploads/avatar-alex.png"
       }
     ]
+  },
+  "de": {
+    "testimonials": [
+      {
+        "id": "alex-carter",
+        "name": "Alex Carter",
+        "role": "Full-Stack-Entwickler",
+        "quote": "Nitrobase hat das Self-Hosting von Supabase völlig mühelos gemacht. Was früher Stunden an manueller Docker-Compose-Konfiguration, Traefik-Routing und SSL-Erneuerung gekostet hat, passiert jetzt mit einem Klick. Unser Produktiv-Cluster läuft wie ein Traum.",
+        "avatarUrl": "/uploads/avatar-alex.png"
+      },
+      {
+        "id": "sophia-kim",
+        "name": "Sophia Kim",
+        "role": "Indie-Hackerin",
+        "quote": "Der Wechsel von Supabase Cloud auf meinen eigenen 10-$-Hetzner-VPS hat meine monatlichen Infrastrukturkosten um 80 % gesenkt. Der 1-Klick-Cloud-Sync hat meine gesamte Datenbank und Storage-Buckets reibungslos übertragen.",
+        "avatarUrl": "/uploads/avatar-sophia.png"
+      },
+      {
+        "id": "daniel-ruiz",
+        "name": "Daniel Ruiz",
+        "role": "CTO & Mitgründer",
+        "quote": "Die Servermigration ohne Ausfallzeit und AES-256-verschlüsselte Offsite-Backups auf Cloudflare R2 geben unserem Team Enterprise-Ausfallsicherheit. Unsere Daten gehören zu 100 % uns – ganz ohne Vendor-Lock-in.",
+        "avatarUrl": "/uploads/avatar-daniel.png"
+      },
+      {
+        "id": "marcus-vance",
+        "name": "Marcus Vance",
+        "role": "Lead DevOps Engineer",
+        "quote": "Backends über Cloudflare Tunnel zu veröffentlichen, ohne die Ports 80/443 auf unserem VPS zu öffnen, ist genial. SSH-TOFU-Verifizierung, feingranulare API-Tokens und Multi-Channel-Alerts passen nahtlos in unseren Team-Workflow.",
+        "avatarUrl": "/uploads/avatar-alex.png"
+      }
+    ]
+  },
+  "fr": {
+    "testimonials": [
+      {
+        "id": "alex-carter",
+        "name": "Alex Carter",
+        "role": "Développeur Full-stack",
+        "quote": "Nitrobase a rendu l'auto-hébergement de Supabase totalement simple. Ce qui prenait des heures de configuration manuelle Docker Compose, de routage Traefik et de renouvellement SSL se fait désormais en un clic. Notre cluster de production tourne à merveille.",
+        "avatarUrl": "/uploads/avatar-alex.png"
+      },
+      {
+        "id": "sophia-kim",
+        "name": "Sophia Kim",
+        "role": "Créatrice indépendante",
+        "quote": "Passer de Supabase Cloud à mon propre VPS Hetzner à 10 $ a réduit ma facture d'infrastructure mensuelle de 80 %. Le Cloud Sync en 1 clic a rapatrié toute ma base de données et mes buckets Storage sans le moindre accroc.",
+        "avatarUrl": "/uploads/avatar-sophia.png"
+      },
+      {
+        "id": "daniel-ruiz",
+        "name": "Daniel Ruiz",
+        "role": "CTO & Cofondateur",
+        "quote": "La migration entre serveurs sans interruption et les sauvegardes chiffrées AES-256 vers Cloudflare R2 offrent à notre équipe une résilience de niveau entreprise. Nous possédons 100 % de nos données sans dépendance fournisseur.",
+        "avatarUrl": "/uploads/avatar-daniel.png"
+      },
+      {
+        "id": "marcus-vance",
+        "name": "Marcus Vance",
+        "role": "Lead DevOps Engineer",
+        "quote": "Publier des backends via Cloudflare Tunnel sans ouvrir les ports 80/443 sur notre VPS est brillant. La vérification SSH TOFU, les jetons API ciblés et les alertes multicanaux s'intègrent parfaitement dans le flux de travail de notre équipe.",
+        "avatarUrl": "/uploads/avatar-alex.png"
+      }
+    ]
   }
 }

@@ -120,7 +120,7 @@
 	"Click to simulate full deployment workflow": "Click to simulate full deployment workflow",
 	"Simulating...": "Simulating...",
 	"Simulate": "Simulate",
-	"Nitrobase v0.1.0-beta.9 is live": "Nitrobase v0.1.0-beta.9 is live",
+	"Nitrobase v0.2.0 is live": "Nitrobase v0.2.0 is live",
 	"Self-host Modern PaaS & BaaS.": "Self-host Modern PaaS & BaaS.",
 	"On your own VPS without the DevOps headache.": "On your own VPS without the DevOps headache.",
 	"Nitrobase is a self-hosted PaaS & BaaS control panel. Connect any VPS over SSH, bootstrap Docker & Traefik v3 in 1 click, and deploy Supabase, Appwrite, PocketBase, standalone databases, n8n, or your own Git apps with zero vendor lock-in.": "Nitrobase is a self-hosted PaaS & BaaS control panel. Connect any VPS over SSH, bootstrap Docker & Traefik v3 in 1 click, and deploy Supabase, Appwrite, PocketBase, standalone databases, n8n, or your own Git apps with zero vendor lock-in.",

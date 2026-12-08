@@ -10,6 +10,8 @@ export const defaultLocale: Locale = "en";
 export const locales = [
 	{ code: "en", name: "English", nativeName: "English" },
 	{ code: "vi", name: "Vietnamese", nativeName: "Tiếng Việt" },
+	{ code: "de", name: "German", nativeName: "Deutsch" },
+	{ code: "fr", name: "French", nativeName: "Français" },
 ] as const satisfies readonly LocaleDefinition[];
 
 export type Locale = (typeof locales)[number]["code"];

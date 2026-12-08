@@ -47,7 +47,7 @@ export function HeroSection() {
 					>
 						<span className={styles.badgeDot} />
 						<span className={styles.badgeText}>
-							{i18n._("Nitrobase v0.1.0-beta.9 is live")}
+							{i18n._("Nitrobase v0.2.0 is live")}
 						</span>
 						<ChevronRight size={13} className={styles.badgeChevron} />
 					</a>

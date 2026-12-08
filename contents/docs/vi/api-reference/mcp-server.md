@@ -37,8 +37,8 @@ Trong giao diện Nitrobase, mục **Settings → API tokens** có sẵn bảng 
 
 ## Preset Token khuyến nghị cho AI Agent
 
-- **AI agent (read-only):** Cấp `server.view`, `app.view`, `backup.view` và `monitoring.view`. Mở toàn bộ công cụ chỉ đọc (`list_servers`, `get_server`, `get_server_health`, `get_server_metrics`, `list_apps`, `get_app`, `get_app_env`, `get_app_logs`, `list_app_deployments`, `list_templates`, `list_template_versions`, `list_app_backups`, `list_backup_destinations`, `list_jobs`, `get_job`) ngoại trừ `preflight_app` (cần `app.deploy`).
-- **AI agent (operator):** Bổ sung `app.deploy` và `backup.create`, mở thêm `preflight_app`, `create_app`, `deploy_app`, `redeploy_app`, `start_app`, `stop_app`, `restart_app` và `backup_app`.
+- **AI agent (read-only):** Cấp `server.view`, `app.view`, `backup.view`, `monitoring.view` và `database.view`. Mở toàn bộ công cụ chỉ đọc cho máy chủ, ứng dụng, tên miền, thông tin Git, cơ sở dữ liệu độc lập, template, sao lưu và job (ngoại trừ `preflight_app` và `preflight_git_app` cần `app.deploy`).
+- **AI agent (operator):** Bổ sung `app.deploy`, `backup.create`, `app.env.edit`, `app.source.manage`, `domain.manage`, `database.manage` và `database.write` — cho phép vận hành đầy đủ vòng đời ứng dụng marketplace, ứng dụng Git, biến môi trường/cổng, tên miền, cơ sở dữ liệu độc lập và sao lưu trên toàn bộ 65 công cụ MCP, đồng thời vẫn loại trừ các quyền `*.reveal` và thao tác hạ tầng phá hủy (`app.delete`, `app.move`, `backup.restore`, `server.manage`).
 
 ## Cơ chế hoạt động của công cụ MCP
 

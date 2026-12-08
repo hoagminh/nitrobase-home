@@ -4,7 +4,11 @@ import { Footer } from "#/components/landing/Footer/Footer";
 import { Navbar } from "#/components/landing/Navbar/Navbar";
 import { LegalDocumentView } from "#/components/legal/LegalDocumentView";
 import type { Locale } from "#/libs/i18n";
-import { generatePageHead, type PageSeo } from "#/libs/seo";
+import {
+	generatePageHead,
+	getLocalizedSeoUrls,
+	type PageSeo,
+} from "#/libs/seo";
 
 export const Route = createFileRoute("/{-$locale}/terms-of-service")({
 	loader: ({ context }) => {
@@ -15,10 +19,11 @@ export const Route = createFileRoute("/{-$locale}/terms-of-service")({
 			allLegals.find((l) => l.slug === "terms" && l.locale === "en") ||
 			allLegals[0];
 
-		const canonicalUrl =
-			locale === "en"
-				? "https://nitrobase.app/terms-of-service"
-				: "https://nitrobase.app/vi/terms-of-service";
+		const { canonicalUrl, alternates } = getLocalizedSeoUrls(
+			"https://nitrobase.app",
+			"/terms-of-service",
+			locale,
+		);
 
 		const pageSeo: PageSeo = {
 			title: `Nitrobase · ${doc.title}`,
@@ -29,14 +34,7 @@ export const Route = createFileRoute("/{-$locale}/terms-of-service")({
 			siteName: globalSeoData?.site_name || "Nitrobase",
 			twitterHandle: globalSeoData?.twitter_handle || "@nitrobase",
 			imageUrl: globalSeoData?.image || "/uploads/hero-preview.png",
-			alternates: [
-				{ hrefLang: "en", href: "https://nitrobase.app/terms-of-service" },
-				{ hrefLang: "vi", href: "https://nitrobase.app/vi/terms-of-service" },
-				{
-					hrefLang: "x-default",
-					href: "https://nitrobase.app/terms-of-service",
-				},
-			],
+			alternates,
 		};
 
 		return { pageSeo, doc };

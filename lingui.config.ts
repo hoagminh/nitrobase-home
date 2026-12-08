@@ -3,7 +3,7 @@ import { formatter } from "@lingui/format-json";
 
 export default defineConfig({
   sourceLocale: "en",
-  locales: ["en", "vi"],
+  locales: ["en", "vi", "de", "fr"],
   catalogs: [
     {
       path: "<rootDir>/src/locales/{locale}",

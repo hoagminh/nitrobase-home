@@ -23,13 +23,13 @@ Mỗi bản phát hành trên GitHub cũng đính kèm file `install.sh` riêng,
 
 ## Cách 2: Docker Installer Image (Mọi hệ điều hành có Docker)
 
-Trên bất kỳ máy nào đã cài Docker (`amd64` hoặc `arm64`), chạy installer image chính thức (Nitrobase đang ở giai đoạn beta nên `:beta` cài bản pre-release mới nhất; `:latest` dành cho bản ổn định khi phát hành):
+Trên bất kỳ máy nào đã cài Docker (`amd64` hoặc `arm64`), chạy installer image chính thức (`:latest` theo dõi bản phát hành ổn định mới nhất; dùng `:beta` nếu muốn cài bản pre-release):
 
 ```bash
 docker run --rm -it \
   -v /var/run/docker.sock:/var/run/docker.sock \
   -v /opt/nitrobase:/opt/nitrobase \
-  ghcr.io/aydengroup/nitrobase-installer:beta
+  ghcr.io/aydengroup/nitrobase-installer:latest
 ```
 
 :::note[Đường dẫn mount phải trùng khớp]
@@ -47,7 +47,7 @@ Trên macOS, Docker Desktop không chia sẻ `/opt` theo mặc định. Hãy cà
 docker run --rm -it \
   -v /var/run/docker.sock:/var/run/docker.sock \
   -v "$HOME/nitrobase:$HOME/nitrobase" \
-  ghcr.io/aydengroup/nitrobase-installer:beta --dir "$HOME/nitrobase"
+  ghcr.io/aydengroup/nitrobase-installer:latest --dir "$HOME/nitrobase"
 ```
 
 Lưu ý trên Docker Desktop, máy chủ *Localhost* chính là máy ảo Linux của Docker chứ không phải hệ điều hành máy tính của bạn.
@@ -68,7 +68,7 @@ Truyền tùy chọn sau `sudo bash -s --` (với script) hoặc sau tên image 
 
 | Tùy chọn | Ý nghĩa |
 | :--- | :--- |
-| `--version <v>` | Phiên bản cụ thể cần cài (ví dụ `0.1.0-beta.9`). Chạy lại để đổi phiên bản. |
+| `--version <v>` | Phiên bản cụ thể cần cài (ví dụ `0.2.0`). Chạy lại để đổi phiên bản. |
 | `--dir <path>` | Thư mục cài đặt (mặc định `/opt/nitrobase`). |
 | `--panel-bind <addr:port>` | Địa chỉ lắng nghe của panel (mặc định `0.0.0.0:3000`; tự đổi thành `127.0.0.1:3000` khi dùng `--domain`). |
 | `--domain <host>` | Phục vụ panel qua HTTPS bằng Traefik + Let's Encrypt; tự thiết lập `APP_URL` và `TRUST_PROXY=true`. |

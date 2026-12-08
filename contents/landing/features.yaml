@@ -100,3 +100,106 @@ vi:
         - AES-256-GCM v3
         - S3 / R2 / B2
         - Split-Brain Guard
+de:
+  benefitItems:
+    - id: vps-bootstrap
+      iconName: server
+      title: Geführter VPS- & Traefik-v3-Bootstrap
+      desc: Verbinden Sie jeden Ubuntu- oder Debian-VPS per SSH – oder verwalten
+        Sie Localhost direkt. Nitrobase zeigt jede Änderung vorab an, bevor
+        Docker CE, Traefik v3, kostenloses sslip.io / Let's Encrypt HTTPS oder
+        ein isolierter Cloudflare Tunnel ohne offene Ports 80/443 installiert wird.
+      action: Architektur ansehen
+      tags:
+        - Ubuntu / Debian
+        - Traefik v3
+        - Cloudflare Tunnel
+    - id: supabase-full-stack
+      iconName: database
+      title: Backends, Datenbanken & Git-Apps
+      desc: Stellen Sie den kompletten Supabase-Stack (Postgres, pgvector, ES256-Schlüssel,
+        Studio), Appwrite, PocketBase, eigenständige Datenbanken (PostgreSQL, MySQL,
+        MariaDB, Valkey, MongoDB), n8n, Plausible, Umami, RustFS, Custom Compose
+        oder Git-Repos per Dockerfile, Railpack oder Static bereit.
+      action: Stacks entdecken
+      tags:
+        - Supabase
+        - Databases
+        - Appwrite
+        - Railpack / Git
+    - id: cloud-sync-migration
+      iconName: refresh-cw
+      title: Cloud Sync, Umzüge & MCP-Server
+      desc: Importieren und exportieren Sie bidirektional mit Supabase Cloud und
+        Appwrite Cloud inklusive TLS-Verifizierung. Verschieben Sie Apps zwischen
+        Servern mit Health-Checks und automatischem Rollback oder verbinden Sie
+        Claude Code und Cursor über /api/mcp und die OpenAPI-3.1-REST-API.
+      action: Cloud Sync & MCP
+      tags:
+        - Cloud Sync
+        - MCP Server
+        - Auto-Rollback
+    - id: enterprise-security
+      iconName: shield-check
+      title: AES-256-GCM-Tresor & verifizierte Backups
+      desc: Alle Secrets werden im Ruhezustand mit AES-256-GCM + HKDF-SHA256
+        (Format v3) verschlüsselt – inklusive atomarer ENCRYPTION_KEY-Rotation,
+        strenger Compose-Sicherheitsrichtlinie, konsistenter .tar.zst-Backups &
+        OpenSSL-Selbstsicherungen nach S3/R2/B2 mit Split-Brain Guard, SETUP_TOKEN,
+        2FA, RBAC und Audit-Logs.
+      action: Sicherheitsdetails
+      tags:
+        - AES-256-GCM v3
+        - S3 / R2 / B2
+        - Split-Brain Guard
+fr:
+  benefitItems:
+    - id: vps-bootstrap
+      iconName: server
+      title: Amorçage VPS & Traefik v3 guidé
+      desc: Connectez tout VPS Ubuntu ou Debian en SSH — ou gérez Localhost
+        directement. Nitrobase prévisualise chaque modification avant d'installer
+        Docker CE, Traefik v3, HTTPS gratuit sslip.io / Let's Encrypt ou un
+        Cloudflare Tunnel isolé sans ouvrir les ports 80/443.
+      action: Voir l'architecture
+      tags:
+        - Ubuntu / Debian
+        - Traefik v3
+        - Cloudflare Tunnel
+    - id: supabase-full-stack
+      iconName: database
+      title: Backends, bases de données & apps Git
+      desc: Déployez la stack complète Supabase (Postgres, pgvector, clés ES256,
+        Studio), Appwrite, PocketBase, des bases autonomes (PostgreSQL, MySQL,
+        MariaDB, Valkey, MongoDB), n8n, Plausible, Umami, RustFS, Custom Compose
+        ou des dépôts Git via Dockerfile, Railpack ou Static.
+      action: Explorer les stacks
+      tags:
+        - Supabase
+        - Databases
+        - Appwrite
+        - Railpack / Git
+    - id: cloud-sync-migration
+      iconName: refresh-cw
+      title: Cloud Sync, migrations & serveur MCP
+      desc: Importez depuis ou exportez vers Supabase Cloud et Appwrite Cloud
+        avec vérification TLS. Déplacez vos apps entre serveurs avec contrôles de
+        santé et rollback automatique, ou connectez Claude Code et Cursor via le
+        serveur /api/mcp intégré et l'API REST OpenAPI 3.1.
+      action: Cloud Sync & MCP
+      tags:
+        - Cloud Sync
+        - MCP Server
+        - Auto-Rollback
+    - id: enterprise-security
+      iconName: shield-check
+      title: Coffre AES-256-GCM & sauvegardes vérifiées
+      desc: Secrets chiffrés au repos avec AES-256-GCM + HKDF-SHA256 (Format v3),
+        rotation atomique de ENCRYPTION_KEY, politique de sécurité Compose stricte,
+        sauvegardes .tar.zst cohérentes & auto-sauvegardes OpenSSL vers S3/R2/B2
+        avec Split-Brain Guard, SETUP_TOKEN, 2FA, RBAC et journaux d'audit.
+      action: Spécifications sécurité
+      tags:
+        - AES-256-GCM v3
+        - S3 / R2 / B2
+        - Split-Brain Guard

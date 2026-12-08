@@ -12,7 +12,11 @@ import { SectionDivider } from "#/components/landing/SectionDivider/SectionDivid
 import { TechStackSection } from "#/components/landing/TechStackSection/TechStackSection";
 // import { TestimonialsSection } from "#/components/landing/TestimonialsSection/TestimonialsSection";
 import type { Locale } from "#/libs/i18n";
-import { generatePageHead, type PageSeo } from "#/libs/seo";
+import {
+	generatePageHead,
+	getLocalizedSeoUrls,
+	type PageSeo,
+} from "#/libs/seo";
 
 export const Route = createFileRoute("/{-$locale}/")({
 	loader: ({ context }) => {
@@ -26,8 +30,11 @@ export const Route = createFileRoute("/{-$locale}/")({
 			globalSeoData?.description ||
 			"Self-hosted PaaS & BaaS control panel. Connect any VPS over SSH, bootstrap Docker & Traefik v3, and deploy Supabase, Appwrite, PocketBase, databases, or Git apps with AES-256-GCM secrets, verified backups, Cloud Sync, and MCP server.";
 
-		const canonicalUrl =
-			locale === "en" ? "https://nitrobase.app/" : "https://nitrobase.app/vi/";
+		const { canonicalUrl, alternates } = getLocalizedSeoUrls(
+			"https://nitrobase.app",
+			"/",
+			locale,
+		);
 
 		const pageSeo: PageSeo = {
 			title,
@@ -38,11 +45,7 @@ export const Route = createFileRoute("/{-$locale}/")({
 			twitterHandle: globalSeoData?.twitter_handle || "@nitrobase",
 			canonicalUrl,
 			locale,
-			alternates: [
-				{ hrefLang: "en", href: "https://nitrobase.app/" },
-				{ hrefLang: "vi", href: "https://nitrobase.app/vi/" },
-				{ hrefLang: "x-default", href: "https://nitrobase.app/" },
-			],
+			alternates,
 			jsonLd: {
 				"@context": "https://schema.org",
 				"@type": "SoftwareApplication",

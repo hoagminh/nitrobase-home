@@ -4,7 +4,11 @@ import { DocsView } from "#/components/docs/DocsView";
 import { Footer } from "#/components/landing/Footer/Footer";
 import { Navbar } from "#/components/landing/Navbar/Navbar";
 import type { Locale } from "#/libs/i18n";
-import { generatePageHead, type PageSeo } from "#/libs/seo";
+import {
+	generatePageHead,
+	getLocalizedSeoUrls,
+	type PageSeo,
+} from "#/libs/seo";
 
 export const Route = createFileRoute("/{-$locale}/docs/")({
 	loader: ({ context }) => {
@@ -20,10 +24,11 @@ export const Route = createFileRoute("/{-$locale}/docs/")({
 			throw notFound();
 		}
 
-		const canonicalUrl =
-			locale === "en"
-				? "https://nitrobase.dev/docs"
-				: "https://nitrobase.dev/vi/docs";
+		const { canonicalUrl, alternates } = getLocalizedSeoUrls(
+			"https://nitrobase.dev",
+			"/docs",
+			locale,
+		);
 
 		const pageSeo: PageSeo = {
 			title: `${doc.title}`,
@@ -34,11 +39,7 @@ export const Route = createFileRoute("/{-$locale}/docs/")({
 			siteName: globalSeoData?.site_name || "Nitrobase",
 			twitterHandle: globalSeoData?.twitter_handle || "@nitrobase",
 			imageUrl: globalSeoData?.image || "/uploads/hero-preview.png",
-			alternates: [
-				{ hrefLang: "en", href: "https://nitrobase.dev/docs" },
-				{ hrefLang: "vi", href: "https://nitrobase.dev/vi/docs" },
-				{ hrefLang: "x-default", href: "https://nitrobase.dev/docs" },
-			],
+			alternates,
 		};
 
 		return { pageSeo, doc, splat };

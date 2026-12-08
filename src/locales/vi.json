@@ -120,7 +120,7 @@
 	"Click to simulate full deployment workflow": "Nhấp để mô phỏng toàn bộ quy trình triển khai",
 	"Simulating...": "Đang mô phỏng...",
 	"Simulate": "Mô phỏng",
-	"Nitrobase v0.1.0-beta.9 is live": "Ra mắt Nitrobase v0.1.0-beta.9",
+	"Nitrobase v0.2.0 is live": "Ra mắt Nitrobase v0.2.0",
 	"Self-host Modern PaaS & BaaS.": "Tự host PaaS & BaaS Hiện đại.",
 	"On your own VPS without the DevOps headache.": "Trên máy chủ VPS riêng, không còn nỗi lo DevOps.",
 	"Nitrobase is a self-hosted PaaS & BaaS control panel. Connect any VPS over SSH, bootstrap Docker & Traefik v3 in 1 click, and deploy Supabase, Appwrite, PocketBase, standalone databases, n8n, or your own Git apps with zero vendor lock-in.": "Nitrobase là bảng điều khiển PaaS & BaaS tự lưu trữ. Kết nối bất kỳ VPS nào qua SSH, khởi tạo Docker & Traefik v3 chỉ với 1 click và triển khai Supabase, Appwrite, PocketBase, cơ sở dữ liệu độc lập, n8n hoặc kho Git của riêng bạn mà không lo bị khóa nhà cung cấp.",

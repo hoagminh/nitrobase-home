@@ -16,7 +16,7 @@ In an empty directory, download `docker-compose.prod.yml` and `.env.example` fro
 
 ```bash
 mkdir nitrobase && cd nitrobase
-VERSION=0.1.0-beta.9
+VERSION=0.2.0
 BASE=https://github.com/AydenGroup/nitrobase/releases/download/v$VERSION
 curl -fsSL -o compose.yaml "$BASE/docker-compose.prod.yml"
 curl -fsSL -o .env "$BASE/env.example"
@@ -63,7 +63,7 @@ Any runtime setting defined in `src/config/server.ts` can be placed in `.env` (l
 | `ENCRYPTION_KEY_PREVIOUS` | No | Comma-separated previous encryption keys (newest first) kept after key rotation so older backups remain restorable. |
 | `SESSION_SECRET` | **Yes** | At least 32 random characters. Seals session cookies. |
 | `POSTGRES_PASSWORD` | **Yes*** | Used by `docker-compose.prod.yml` for the bundled `postgres:16-alpine` container (use hex). |
-| `NITROBASE_VERSION` | **Yes*** | Image tag to run (e.g. `0.1.0-beta.9`). Updated automatically by in-panel upgrades. |
+| `NITROBASE_VERSION` | **Yes*** | Image tag to run (e.g. `0.2.0`). Updated automatically by in-panel upgrades. |
 | `NITROBASE_IMAGE` | No | Panel image without tag (default `ghcr.io/aydengroup/nitrobase`). |
 | `PANEL_BIND` | No | Host bind address and port (default `0.0.0.0:3000`). Set to `127.0.0.1:3000` once behind HTTPS. |
 | `APP_URL` | No | Public URL of the panel (e.g. `https://panel.example.com`). Session cookies are marked `Secure` only when this starts with `https://`. |

@@ -38,6 +38,68 @@ Tất cả các đường dẫn dưới đây nằm dưới `https://<panel-cua-
 | `POST` | `/apps/{appId}/stop` | `app.deploy` | Dừng ứng dụng (giữ nguyên dữ liệu), hoặc một `service` (`{ service? }`). |
 | `POST` | `/apps/{appId}/restart` | `app.deploy` | Khởi động lại ứng dụng, hoặc một `service` (`{ service? }`). |
 
+## Biến môi trường, Secret theo Service & Cổng xuất bản
+
+| Phương thức | Đường dẫn | Quyền yêu cầu | Mô tả |
+| :--- | :--- | :--- | :--- |
+| `POST` | `/apps/{appId}/env` | `app.env.edit` | Cập nhật biến `.env` của ứng dụng (bí mật trả về được che). |
+| `POST` | `/apps/{appId}/env/rotate` | `app.env.edit` | Xoay vòng một biến môi trường tự sinh của ứng dụng. |
+| `POST` | `/apps/{appId}/env/rotate-hook` | `app.env.edit` | Chạy lại hook sau khi xoay vòng biến. |
+| `GET` | `/apps/{appId}/services/{service}/env` | `app.view` | Lấy biến môi trường của một service cụ thể (bí mật được che). |
+| `POST` | `/apps/{appId}/services/{service}/env` | `app.env.edit` | Cập nhật biến môi trường cho một service cụ thể. |
+| `POST` | `/apps/{appId}/ports` | `app.env.edit` | Cấu hình cổng host xuất bản cho ứng dụng (yêu cầu `acknowledged: true`). |
+
+## Tên miền & Kiểm tra DNS/TLS
+
+| Phương thức | Đường dẫn | Quyền yêu cầu | Mô tả |
+| :--- | :--- | :--- | :--- |
+| `GET` | `/domains` | `app.view` | Liệt kê toàn bộ tên miền trên các ứng dụng của đội ngũ. |
+| `POST` | `/apps/{appId}/domains` | `domain.manage` | Thêm tên miền cho ứng dụng (mặc định dùng `service`/`port` của tên miền chính nếu bỏ trống). |
+| `POST` | `/apps/{appId}/domains/{domainId}/remove` | `domain.manage` | Xóa tên miền khỏi ứng dụng. |
+| `POST` | `/apps/{appId}/domains/{domainId}/primary` | `domain.manage` | Đặt một tên miền làm tên miền chính của ứng dụng. |
+| `POST` | `/apps/{appId}/domains/check` | `app.view` | Kiểm tra phân giải DNS và trạng thái TLS của tên miền (`readOnlyHint: true`). |
+
+## Git Apps, Thông tin xác thực, Bản phát hành & Webhook
+
+| Phương thức | Đường dẫn | Quyền yêu cầu | Mô tả |
+| :--- | :--- | :--- | :--- |
+| `POST` | `/git/inspect` | `app.view` | Kiểm tra kho Git và nhận diện cấu hình build (`readOnlyHint: true`). |
+| `POST` | `/git/credentials/deploy-key` | `app.source.manage` | Tạo khóa SSH deploy key cho kho Git. |
+| `POST` | `/git/credentials/token` | `app.source.manage` | Tạo token HTTPS (PAT) cho kho Git. |
+| `POST` | `/git/apps/preflight` | `app.deploy` | Kiểm tra pre-flight chỉ đọc cho ứng dụng Git mới (`readOnlyHint: true`). |
+| `POST` | `/git/apps` | `app.deploy` | Tạo và triển khai ứng dụng Git (chạy pre-flight trước; yêu cầu `acknowledged: true`). |
+| `GET` | `/apps/{appId}/git` | `app.view` | Xem cấu hình nguồn Git, build và webhook của ứng dụng. |
+| `GET` | `/apps/{appId}/git/releases` | `app.view` | Liệt kê lịch sử bản phát hành Git của ứng dụng. |
+| `GET` | `/apps/{appId}/git/deliveries` | `app.view` | Liệt kê các lần gửi webhook Git gần đây của ứng dụng. |
+| `POST` | `/apps/{appId}/git/deploy` | `app.deploy` | Kích hoạt build & triển khai Git theo nhánh hoặc commit. |
+| `POST` | `/apps/{appId}/git/rollback` | `app.deploy` | Rollback ứng dụng Git về bản phát hành trước đó. |
+| `POST` | `/apps/{appId}/git/source` | `app.source.manage` | Cập nhật URL kho Git, nhánh hoặc thông tin xác thực. |
+| `POST` | `/apps/{appId}/git/build` | `app.source.manage` | Cập nhật phương thức build (`Dockerfile`, `Railpack`, `Static`) và tùy chọn build. |
+| `POST` | `/apps/{appId}/git/build-secrets` | `app.source.manage` | Cập nhật bí mật lúc build cho ứng dụng Git. |
+| `POST` | `/apps/{appId}/git/webhook` | `app.source.manage` | Bật hoặc cấu hình webhook tự động khi push Git. |
+| `POST` | `/apps/{appId}/git/webhook/rotate` | `app.source.manage` | Xoay vòng khóa bí mật webhook Git của ứng dụng. |
+
+## Cơ sở dữ liệu độc lập, Liên kết, Console & Người dùng
+
+| Phương thức | Đường dẫn | Quyền yêu cầu | Mô tả |
+| :--- | :--- | :--- | :--- |
+| `GET` | `/databases/engines` | `database.view` | Liệt kê các engine cơ sở dữ liệu được hỗ trợ, phiên bản và mặc định. |
+| `GET` | `/databases` | `database.view` | Liệt kê các cơ sở dữ liệu độc lập của đội ngũ. |
+| `GET` | `/databases/{databaseId}` | `database.view` | Xem chi tiết một cơ sở dữ liệu độc lập. |
+| `GET` | `/databases/{databaseId}/size` | `database.view` | Xem dung lượng đĩa hiện tại và chỉ số kích thước của cơ sở dữ liệu. |
+| `POST` | `/databases` | `database.manage` | Tạo và khởi chạy cơ sở dữ liệu độc lập (mặc định dùng `version` mặc định của engine). |
+| `POST` | `/databases/{databaseId}/upgrade` | `database.manage` | Nâng cấp cơ sở dữ liệu độc lập lên phiên bản mới hơn. |
+| `GET` | `/apps/{appId}/databases` | `database.view` | Liệt kê các cơ sở dữ liệu độc lập đã liên kết với ứng dụng. |
+| `POST` | `/databases/{databaseId}/links` | `database.manage` | Liên kết cơ sở dữ liệu vào ứng dụng (mặc định `urlEnv` theo biến URL của engine). |
+| `POST` | `/databases/links/{linkId}/unlink` | `database.manage` | Hủy liên kết cơ sở dữ liệu khỏi ứng dụng. |
+| `POST` | `/databases/{databaseId}/query` | `database.manage` | Chạy truy vấn chỉ đọc trên cơ sở dữ liệu (`readOnlyHint: true`). |
+| `POST` | `/databases/{databaseId}/execute` | `database.write` | Thực thi câu lệnh ghi/DDL trên cơ sở dữ liệu (`destructiveHint: true`). |
+| `POST` | `/databases/{databaseId}/users/list` | `database.view` | Liệt kê cơ sở dữ liệu và người dùng bên trong instance (`readOnlyHint: true`). |
+| `POST` | `/databases/{databaseId}/databases` | `database.manage` | Tạo cơ sở dữ liệu logic bên trong instance. |
+| `POST` | `/databases/{databaseId}/users` | `database.manage` | Tạo người dùng/role cơ sở dữ liệu. |
+| `POST` | `/databases/{databaseId}/grants` | `database.manage` | Cấp quyền cho người dùng cơ sở dữ liệu. |
+| `POST` | `/databases/{databaseId}/drop` | `database.manage` | Xóa cơ sở dữ liệu logic hoặc người dùng khỏi instance. |
+
 ## Sao lưu & Jobs
 
 | Phương thức | Đường dẫn | Quyền yêu cầu | Mô tả |

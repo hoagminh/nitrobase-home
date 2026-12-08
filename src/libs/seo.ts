@@ -1,3 +1,5 @@
+import { defaultLocale, type Locale, locales } from "#/libs/i18n";
+
 export type AlternateEntry = {
 	hrefLang: string;
 	href: string;
@@ -11,13 +13,36 @@ export type PageSeo = {
 	canonicalUrl?: string;
 	imageUrl?: string;
 	imageAlt?: string;
-	locale: "en" | "vi";
+	locale: Locale;
 	alternates?: AlternateEntry[];
 	twitterHandle?: string;
 	siteName?: string;
 	meta?: Array<Record<string, string>>;
 	jsonLd?: unknown;
 };
+
+export function getLocalizedSeoUrls(
+	origin: string,
+	path: string,
+	locale: Locale,
+): { canonicalUrl: string; alternates: AlternateEntry[] } {
+	const normalizedPath = path.startsWith("/") ? path : `/${path}`;
+	const urlFor = (loc: Locale) =>
+		loc === defaultLocale
+			? `${origin}${normalizedPath}`
+			: `${origin}/${loc}${normalizedPath}`;
+
+	return {
+		canonicalUrl: urlFor(locale),
+		alternates: [
+			...locales.map((l) => ({
+				hrefLang: l.code,
+				href: urlFor(l.code),
+			})),
+			{ hrefLang: "x-default", href: urlFor(defaultLocale) },
+		],
+	};
+}
 
 export function generatePageHead(seo?: PageSeo) {
 	if (!seo) return { meta: [], links: [], scripts: [] };

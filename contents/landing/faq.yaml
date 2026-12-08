@@ -15,7 +15,7 @@ en:
       answer: The VPS install script and guided server bootstrap support Ubuntu and
         Debian (amd64 or arm64) from any provider (Hetzner, DigitalOcean, Vultr,
         Linode, AWS, GCP, OVH, bare-metal, etc.), and the official Docker
-        installer image (ghcr.io/aydengroup/nitrobase-installer:beta) runs on any
+        installer image (ghcr.io/aydengroup/nitrobase-installer:latest) runs on any
         OS with Docker. The panel and its Postgres use ~300 MB RAM and 1 GB disk;
         we recommend at least 2 GB RAM and 5 GB free disk (a full Supabase stack
         uses 1–1.5 GB RAM; add a 2 GB swap file on small VPS nodes).
@@ -92,7 +92,7 @@ vi:
       answer: Script cài đặt VPS và trình khởi tạo hỗ trợ Ubuntu và Debian (amd64 hoặc
         arm64) trên mọi nhà cung cấp (Hetzner, DigitalOcean, Vultr, Linode, AWS,
         GCP, OVH, máy chủ vật lý...), còn Docker installer image chính thức
-        (ghcr.io/aydengroup/nitrobase-installer:beta) chạy trên mọi hệ điều hành
+        (ghcr.io/aydengroup/nitrobase-installer:latest) chạy trên mọi hệ điều hành
         có Docker. Bản thân panel và Postgres chỉ dùng ~300 MB RAM và 1 GB đĩa;
         khuyến nghị tối thiểu 2 GB RAM và 5 GB đĩa trống (một cụm Supabase đầy đủ
         dùng 1–1,5 GB RAM; nên thêm 2 GB swap trên VPS nhỏ).
@@ -149,3 +149,167 @@ vi:
         (operator), đoạn cấu hình sao chép nhanh cho Claude Code & Cursor trong
         Settings → API tokens, rate limit và nhật ký kiểm toán gắn nhãn
         channel: mcp.
+de:
+  faqItems:
+    - id: faq-1
+      question: Was ist Nitrobase und unter welcher Lizenz steht es?
+      answer: Nitrobase ist ein selbst gehostetes Fair-Source-PaaS- und BaaS-Control-Panel
+        (FSL-1.1-ALv2, das zwei Jahre nach jedem Release automatisch in Apache 2.0
+        übergeht). Sie können es für persönliche, geschäftliche oder Kundenprojekte
+        frei nutzen, anpassen und selbst hosten. Es bietet erstklassige Vorlagen
+        für Supabase, Appwrite, PocketBase, eigenständige Datenbanken (PostgreSQL,
+        MySQL, MariaDB, Valkey, MongoDB), n8n, Plausible, Umami und RustFS sowie
+        Git-Deployments (Dockerfile, Railpack, Static), Custom Compose, eine
+        REST-API und einen MCP-Server für KI-Agenten.
+    - id: faq-2
+      question: Welche Betriebssysteme, VPS-Anbieter und Hardware-Specs werden benötigt?
+      answer: Das VPS-Installationsskript und der geführte Server-Bootstrap unterstützen
+        Ubuntu und Debian (amd64 oder arm64) bei jedem Anbieter (Hetzner,
+        DigitalOcean, Vultr, Linode, AWS, GCP, OVH, Bare-Metal usw.), und das
+        offizielle Docker-Installer-Image (ghcr.io/aydengroup/nitrobase-installer:latest)
+        läuft auf jedem OS mit Docker. Das Panel und sein Postgres benötigen ca.
+        300 MB RAM und 1 GB Speicherplatz; wir empfehlen mindestens 2 GB RAM und
+        5 GB freien Speicher (ein voller Supabase-Stack nutzt 1–1,5 GB RAM; auf
+        kleinen VPS-Nodes empfiehlt sich eine 2-GB-Swap-Datei).
+    - id: faq-3
+      question: Was ist in der selbst gehosteten Supabase-Vorlage enthalten?
+      answer: Nitrobase stellt getestete monatliche supabase/supabase-Releases (v1.YY.MM)
+        mit PostgreSQL + pgvector, Supavisor Pooler, Kong Gateway, GoTrue Auth,
+        PostgREST, Realtime, Storage, Edge Functions und Studio bereit. Jedes
+        Demo-Secret wird durch generierte Zugangsdaten ersetzt – einschließlich
+        asymmetrischer ES256-API-Schlüssel ab v1.26.04+ – und das integrierte
+        Supabase-Plugin bietet Edge-Function-Verwaltung, verschlüsselte
+        Function-Secrets, einen auditierten SQL-Runner und Storage-Metadaten-Reparatur.
+    - id: faq-4
+      question: Wie funktioniert Cloud Sync mit Supabase Cloud und Appwrite Cloud?
+      answer: Nitrobase unterstützt den einmaligen Import (Cloud zu Self-Hosted) und
+        Export (Self-Hosted in ein leeres Cloud-Projekt) sowohl für Supabase Cloud
+        als auch für Appwrite Cloud. Bei Supabase verbindet es sich per TLS
+        verify-full, um Datenbank, Storage-Dateien über rclone, Edge Functions
+        und pg_cron-Jobs (standardmäßig pausiert, damit keine alten URLs
+        aufgerufen werden) zu kopieren. Bei Appwrite bleibt Ihre Project-ID
+        erhalten und Benutzer, Teams, Datenbanken, Storage, Function-Einstellungen
+        und Plattformen werden übertragen.
+    - id: faq-5
+      question: Wie schützt Nitrobase Secrets, Compose-Dateien und Backups?
+      answer: Alle gespeicherten Secrets (SSH-Schlüssel, App-Umgebungsvariablen,
+        Datenbankpasswörter, Zielschlüssel) werden im Ruhezustand mit
+        authentifiziertem AES-256-GCM und HKDF-SHA256 (Format v3) verschlüsselt
+        und unterstützen atomare ENCRYPTION_KEY-Rotation mit ENCRYPTION_KEY_PREVIOUS-Fallback.
+        Jede Compose-Datei durchläuft strenge Sicherheitsprüfungen (keine Host-Escapes,
+        keine privilegierten Container, keine reservierten Labels/Netzwerke).
+        App-Backups (.tar.zst mit verschlüsselter env.enc) und OpenSSL-AES-256-CBC-Selbstsicherungen
+        werden per rclone nach S3, R2, B2 oder lokal hochgeladen – geschützt durch
+        einmaliges SETUP_TOKEN, 2FA, RBAC und Split-Brain Guard.
+    - id: faq-6
+      question: Kann ich Apps veröffentlichen, ohne die Ports 80 und 443 zu öffnen?
+      answer: Ja. Nitrobase unterstützt Cloudflare Tunnel nativ allein über das
+        Tunnel-Connector-Token – ohne jemals die Cloudflare-API aufzurufen. Der
+        Tunnel-Datenverkehr wird in einem privaten Docker-Netzwerk (nitrobase-tunnel,
+        172.31.254.0/29) isoliert und zum privaten Traefik-Entrypoint
+        (http://nitrobase-traefik:8081) geleitet. Mit aktiviertem Tunnel-Only-Modus
+        können Ports 80 und 443 in Ihrer VPS-Firewall komplett geschlossen bleiben.
+    - id: faq-7
+      question: Wie funktioniert das Verschieben einer App zwischen Servern?
+      answer: Unter App → Settings → Move to another server erstellt Nitrobase ein
+        konsistentes Backup auf dem Quellserver, stellt die App mit derselben
+        App-ID, denselben Daten und Umgebungsvariablen auf dem Zielserver wieder
+        her, wartet auf vollständige Health- und Stabilitätsprüfungen und entfernt
+        erst danach die alte Kopie. Kostenlose *.sslip.io-Domains folgen
+        automatisch (benutzerdefinierte Domains zeigen die exakten DNS-Einträge
+        an), und bei jedem Fehler wird die Zielkopie gelöscht und die Original-App
+        unberührt neu gestartet.
+    - id: faq-8
+      question: Können KI-Coding-Agenten wie Claude Code oder Cursor Nitrobase steuern?
+      answer: >-
+        Ja. Nitrobase stellt einen zustandslosen Streamable-HTTP-MCP-Server unter
+        /api/mcp bereit, der mit berechtigungsbegrenzten nbk_...-Bearer-Tokens
+        authentifiziert wird. Jeder nicht-streamende /api/v1-Endpunkt wird
+        automatisch als MCP-Tool mit Read-only-/Destructive-Sicherheitshinweisen
+        bereitgestellt – inklusive dedizierter AI-Agent-(Read-only)- und
+        AI-Agent-(Operator)-Token-Presets, kopierbarer Claude-Code- & Cursor-Snippets
+        unter Settings → API tokens, Rate-Limiting und vollständigem Audit-Logging
+        mit dem Tag channel: mcp.
+fr:
+  faqItems:
+    - id: faq-1
+      question: Qu'est-ce que Nitrobase et quelle est sa licence ?
+      answer: Nitrobase est un panneau de contrôle PaaS et BaaS auto-hébergé en
+        fair-source (FSL-1.1-ALv2, converti automatiquement en Apache 2.0 deux
+        ans après chaque version). Vous pouvez l'utiliser, le modifier et
+        l'auto-héberger librement pour des projets personnels, d'entreprise ou
+        clients. Il inclut des modèles de premier ordre pour Supabase, Appwrite,
+        PocketBase, des bases autonomes (PostgreSQL, MySQL, MariaDB, Valkey,
+        MongoDB), n8n, Plausible, Umami et RustFS, ainsi que les déploiements Git
+        (Dockerfile, Railpack, Static), Custom Compose, une API REST et un serveur
+        MCP pour les agents IA.
+    - id: faq-2
+      question: Quels systèmes, fournisseurs VPS et configurations matérielles sont requis ?
+      answer: Le script d'installation VPS et l'amorçage guidé prennent en charge
+        Ubuntu et Debian (amd64 ou arm64) chez tout fournisseur (Hetzner,
+        DigitalOcean, Vultr, Linode, AWS, GCP, OVH, bare-metal, etc.), et l'image
+        Docker officielle (ghcr.io/aydengroup/nitrobase-installer:latest) fonctionne
+        sur tout OS équipé de Docker. Le panneau et son Postgres utilisent environ
+        300 Mo de RAM et 1 Go de disque ; nous recommandons au moins 2 Go de RAM
+        et 5 Go d'espace libre (une stack Supabase complète consomme 1 à 1,5 Go de
+        RAM ; ajoutez un fichier swap de 2 Go sur les petits VPS).
+    - id: faq-3
+      question: Qu'inclut le modèle Supabase auto-hébergé ?
+      answer: Nitrobase déploie les versions mensuelles testées de supabase/supabase
+        (v1.YY.MM) avec PostgreSQL + pgvector, le pooler Supavisor, Kong Gateway,
+        GoTrue Auth, PostgREST, Realtime, Storage, Edge Functions et Studio. Chaque
+        secret de démo est remplacé par des identifiants générés — y compris des
+        clés API asymétriques ES256 à partir de v1.26.04+ — et le plugin Supabase
+        intégré ajoute la gestion des Edge Functions, les secrets de fonction
+        chiffrés, un exécuteur SQL audité et la réparation des métadonnées Storage.
+    - id: faq-4
+      question: Comment fonctionne Cloud Sync avec Supabase Cloud et Appwrite Cloud ?
+      answer: Nitrobase prend en charge l'importation ponctuelle (du cloud vers
+        l'auto-hébergé) et l'exportation (de l'auto-hébergé vers un projet cloud
+        vide) pour Supabase Cloud et Appwrite Cloud. Pour Supabase, il se connecte
+        en TLS verify-full pour copier la base de données, les fichiers Storage via
+        rclone, les Edge Functions et les tâches pg_cron (mises en pause par défaut
+        pour éviter d'appeler les anciennes URL). Pour Appwrite, il conserve votre
+        Project ID et copie utilisateurs, équipes, bases de données, stockage,
+        paramètres de fonctions et plateformes.
+    - id: faq-5
+      question: Comment Nitrobase sécurise-t-il les secrets, fichiers Compose et sauvegardes ?
+      answer: Tous les secrets stockés (clés SSH, variables d'environnement, mots de
+        passe de BDD, clés de destination) sont chiffrés au repos via AES-256-GCM
+        authentifié avec HKDF-SHA256 (Format v3) et prennent en charge la rotation
+        atomique de ENCRYPTION_KEY avec repli ENCRYPTION_KEY_PREVIOUS. Chaque
+        fichier Compose passe des contrôles de sécurité stricts (aucun échappement
+        hôte, conteneur privilégié ni label/réseau réservé). Les sauvegardes d'apps
+        (.tar.zst avec env.enc chiffré) et les auto-sauvegardes OpenSSL AES-256-CBC
+        sont envoyées via rclone vers S3, R2, B2 ou un dossier local, protégées par
+        SETUP_TOKEN à usage unique, 2FA, RBAC et Split-Brain Guard.
+    - id: faq-6
+      question: Puis-je publier des applications sans ouvrir les ports 80 et 443 ?
+      answer: Oui. Nitrobase prend en charge nativement Cloudflare Tunnel en
+        utilisant uniquement le jeton du connecteur — sans jamais appeler l'API
+        Cloudflare. Le trafic du tunnel est isolé sur un réseau Docker privé
+        (nitrobase-tunnel, 172.31.254.0/29) routé vers le point d'entrée privé de
+        Traefik (http://nitrobase-traefik:8081). Avec le mode Tunnel-Only activé,
+        les ports 80 et 443 peuvent rester totalement fermés sur le pare-feu de
+        votre VPS.
+    - id: faq-7
+      question: Comment fonctionne le déplacement d'une application entre serveurs ?
+      answer: Dans App → Settings → Move to another server, Nitrobase effectue une
+        sauvegarde cohérente sur le serveur source, restaure l'application avec le
+        même App ID, les mêmes données et variables d'environnement sur le serveur
+        cible, attend la vérification complète de santé et de stabilité, puis
+        supprime seulement ensuite l'ancienne copie. Les domaines gratuits
+        *.sslip.io suivent automatiquement (les domaines personnalisés affichent
+        les enregistrements DNS exacts à mettre à jour), et tout échec supprime la
+        copie cible et redémarre l'application d'origine intacte.
+    - id: faq-8
+      question: Les agents de code IA comme Claude Code ou Cursor peuvent-ils piloter Nitrobase ?
+      answer: >-
+        Oui. Nitrobase expose un serveur MCP Streamable HTTP sans état sur
+        /api/mcp authentifié par des jetons Bearer nbk_... à portée limitée.
+        Chaque opération /api/v1 non-streaming est automatiquement exposée comme
+        outil MCP avec des indications de sécurité lecture seule/destructrice, des
+        préréglages de jetons AI agent (read-only) et AI agent (operator), des
+        extraits prêts à copier pour Claude Code & Cursor dans Settings → API
+        tokens, une limitation de débit et une journalisation d'audit complète
+        étiquetée channel: mcp.

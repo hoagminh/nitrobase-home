@@ -37,8 +37,8 @@ In the Nitrobase UI, **Settings → API tokens** provides a **Connect an AI agen
 
 ## Recommended Token Presets
 
-- **AI agent (read-only):** Grants `server.view`, `app.view`, `backup.view`, and `monitoring.view`. Exposes all read-only tools (`list_servers`, `get_server`, `get_server_health`, `get_server_metrics`, `list_apps`, `get_app`, `get_app_env`, `get_app_logs`, `list_app_deployments`, `list_templates`, `list_template_versions`, `list_app_backups`, `list_backup_destinations`, `list_jobs`, `get_job`) except `preflight_app` (which needs `app.deploy`).
-- **AI agent (operator):** Adds `app.deploy` and `backup.create`, enabling `preflight_app`, `create_app`, `deploy_app`, `redeploy_app`, `start_app`, `stop_app`, `restart_app`, and `backup_app`.
+- **AI agent (read-only):** Grants `server.view`, `app.view`, `backup.view`, `monitoring.view`, and `database.view`. Exposes all read-only tools across servers, apps, domains, Git metadata, standalone databases, templates, backups, and jobs (excluding `preflight_app` and `preflight_git_app`, which require `app.deploy`).
+- **AI agent (operator):** Adds `app.deploy`, `backup.create`, `app.env.edit`, `app.source.manage`, `domain.manage`, `database.manage`, and `database.write`—enabling full lifecycle operations for marketplace apps, Git apps, environment variables/ports, domains, standalone databases, and backups across all 65 MCP tools, while keeping `*.reveal` and destructive infrastructure permissions (`app.delete`, `app.move`, `backup.restore`, `server.manage`) excluded.
 
 ## How MCP Tools Work
 

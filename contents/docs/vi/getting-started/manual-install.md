@@ -16,7 +16,7 @@ Trong một thư mục trống, tải `docker-compose.prod.yml` và `.env.exampl
 
 ```bash
 mkdir nitrobase && cd nitrobase
-VERSION=0.1.0-beta.9
+VERSION=0.2.0
 BASE=https://github.com/AydenGroup/nitrobase/releases/download/v$VERSION
 curl -fsSL -o compose.yaml "$BASE/docker-compose.prod.yml"
 curl -fsSL -o .env "$BASE/env.example"
@@ -63,7 +63,7 @@ Mọi cấu hình runtime trong `src/config/server.ts` đều có thể đặt t
 | `ENCRYPTION_KEY_PREVIOUS` | Không | Danh sách các khóa mã hóa cũ phân tách bằng dấu phẩy (mới nhất trước) sau khi xoay khóa để vẫn khôi phục được bản sao lưu cũ. |
 | `SESSION_SECRET` | **Có** | Tối thiểu 32 ký tự ngẫu nhiên để ký và bảo vệ cookie phiên đăng nhập. |
 | `POSTGRES_PASSWORD` | **Có*** | Mật khẩu cho container `postgres:16-alpine` đi kèm trong `docker-compose.prod.yml` (nên dùng hex). |
-| `NITROBASE_VERSION` | **Có*** | Tag phiên bản image (ví dụ `0.1.0-beta.9`), được tự động cập nhật khi nâng cấp trong panel. |
+| `NITROBASE_VERSION` | **Có*** | Tag phiên bản image (ví dụ `0.2.0`), được tự động cập nhật khi nâng cấp trong panel. |
 | `NITROBASE_IMAGE` | Không | Tên image panel không kèm tag (mặc định `ghcr.io/aydengroup/nitrobase`). |
 | `PANEL_BIND` | Không | Địa chỉ và cổng bind trên host (mặc định `0.0.0.0:3000`). Đổi sang `127.0.0.1:3000` sau khi bật HTTPS. |
 | `APP_URL` | Không | URL công khai của panel (ví dụ `https://panel.example.com`). Cookie chỉ gắn cờ `Secure` khi bắt đầu bằng `https://`. |

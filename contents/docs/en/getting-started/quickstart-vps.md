@@ -23,13 +23,13 @@ Each GitHub release also attaches its versioned `install.sh`, and any running Ni
 
 ## Option 2: Docker Installer Image (Any OS with Docker)
 
-On any machine with Docker (`amd64` or `arm64`), run the official installer image (Nitrobase is currently in beta, so `:beta` tracks the newest pre-release; `:latest` will track stable releases once published):
+On any machine with Docker (`amd64` or `arm64`), run the official installer image (`:latest` tracks the newest stable release; use `:beta` to track pre-releases):
 
 ```bash
 docker run --rm -it \
   -v /var/run/docker.sock:/var/run/docker.sock \
   -v /opt/nitrobase:/opt/nitrobase \
-  ghcr.io/aydengroup/nitrobase-installer:beta
+  ghcr.io/aydengroup/nitrobase-installer:latest
 ```
 
 :::note[Matching Mount Paths]
@@ -47,7 +47,7 @@ On macOS, `/opt` is not shared by Docker Desktop by default. Install under `$HOM
 docker run --rm -it \
   -v /var/run/docker.sock:/var/run/docker.sock \
   -v "$HOME/nitrobase:$HOME/nitrobase" \
-  ghcr.io/aydengroup/nitrobase-installer:beta --dir "$HOME/nitrobase"
+  ghcr.io/aydengroup/nitrobase-installer:latest --dir "$HOME/nitrobase"
 ```
 
 Note that on Docker Desktop, the *Localhost* server is Docker's Linux VM rather than your host OS.
@@ -68,7 +68,7 @@ Pass options after `sudo bash -s --` (script) or after the image name (Docker in
 
 | Option | Description |
 | :--- | :--- |
-| `--version <v>` | Specific release to install (e.g. `0.1.0-beta.9`). Re-run to change versions. |
+| `--version <v>` | Specific release to install (e.g. `0.2.0`). Re-run to change versions. |
 | `--dir <path>` | Install directory (default `/opt/nitrobase`). |
 | `--panel-bind <addr:port>` | Host bind address (default `0.0.0.0:3000`; `127.0.0.1:3000` when `--domain` is set). |
 | `--domain <host>` | Serve the panel over HTTPS via Traefik + Let's Encrypt; sets `APP_URL` and `TRUST_PROXY=true`. |

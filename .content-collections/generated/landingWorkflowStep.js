@@ -49,5 +49,55 @@ export default {
         "imageUrl": "/uploads/step-3.png"
       }
     ]
+  },
+  "de": {
+    "workflowSteps": [
+      {
+        "step": 1,
+        "badgeKey": "01",
+        "title": "VPS verbinden & geführter Bootstrap",
+        "desc": "Verbinden Sie jeden Ubuntu- oder Debian-VPS per SSH mit TOFU-Host-Key-Prüfung oder nutzen Sie Localhost. Nitrobase zeigt jede Änderung vorab an, bevor Docker CE, Traefik v3, automatisches Let's Encrypt HTTPS oder Cloudflare Tunnel eingerichtet werden.",
+        "imageUrl": "/uploads/step-1.png"
+      },
+      {
+        "step": 2,
+        "badgeKey": "02",
+        "title": "Backends, DBs & Git-Apps bereitstellen",
+        "desc": "Starten Sie Supabase (mit ES256-Schlüsseln & Studio), Appwrite, PocketBase, eigenständige Datenbanken (Postgres, MySQL, MariaDB, Valkey, MongoDB), n8n oder eigene Git-Repos (Dockerfile, Railpack, Static), oder importieren Sie aus Supabase & Appwrite Cloud.",
+        "imageUrl": "/uploads/step-2.png"
+      },
+      {
+        "step": 3,
+        "badgeKey": "03",
+        "title": "Backups, Umzüge & KI-Automatisierung",
+        "desc": "Planen Sie konsistente .tar.zst-App-Backups und OpenSSL-Selbstsicherungen per rclone nach S3, Cloudflare R2 oder Backblaze B2. Verschieben Sie Apps zwischen Servern mit Health-Checks und Auto-Rollback oder steuern Sie sie per REST & MCP.",
+        "imageUrl": "/uploads/step-3.png"
+      }
+    ]
+  },
+  "fr": {
+    "workflowSteps": [
+      {
+        "step": 1,
+        "badgeKey": "01",
+        "title": "Connexion VPS & amorçage guidé",
+        "desc": "Connectez n'importe quel VPS Ubuntu ou Debian en SSH avec vérification TOFU, ou utilisez Localhost. Nitrobase prévisualise chaque modification avant d'installer Docker CE, Traefik v3, HTTPS Let's Encrypt automatique ou Cloudflare Tunnel.",
+        "imageUrl": "/uploads/step-1.png"
+      },
+      {
+        "step": 2,
+        "badgeKey": "02",
+        "title": "Déploiement de backends, BDD & apps Git",
+        "desc": "Lancez Supabase (avec clés ES256 & Studio), Appwrite, PocketBase, des bases de données autonomes (Postgres, MySQL, MariaDB, Valkey, MongoDB), n8n ou vos propres dépôts Git (Dockerfile, Railpack, Static), ou importez depuis Supabase & Appwrite Cloud.",
+        "imageUrl": "/uploads/step-2.png"
+      },
+      {
+        "step": 3,
+        "badgeKey": "03",
+        "title": "Sauvegardes, migrations & automatisation IA",
+        "desc": "Planifiez des sauvegardes .tar.zst cohérentes et des auto-sauvegardes OpenSSL via rclone vers S3, Cloudflare R2 ou Backblaze B2. Déplacez vos apps entre serveurs avec contrôles de santé et rollback automatique, ou pilotez via REST & MCP.",
+        "imageUrl": "/uploads/step-3.png"
+      }
+    ]
   }
 }

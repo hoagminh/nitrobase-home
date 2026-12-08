@@ -26,7 +26,7 @@ While the panel container rolls back automatically on health-check failure, data
 docker run --rm -it \
   -v /var/run/docker.sock:/var/run/docker.sock \
   -v /opt/nitrobase:/opt/nitrobase \
-  ghcr.io/aydengroup/nitrobase-installer:beta --version <version>
+  ghcr.io/aydengroup/nitrobase-installer:latest --version <version>
 ```
 
 ### Using the Install Script
