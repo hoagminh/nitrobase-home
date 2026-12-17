@@ -17,6 +17,7 @@ import {
 } from "@mantine/core";
 import { useDisclosure } from "@mantine/hooks";
 import {
+	AlertCircle,
 	CheckCircle2,
 	ChevronDown,
 	CircleHelp,
@@ -35,6 +36,7 @@ interface ISupportForm {
 	email: string;
 	topic: string | null;
 	message: string;
+	website: string;
 }
 
 export function FaqSection() {
@@ -48,19 +50,57 @@ export function FaqSection() {
 		email: "",
 		topic: "vps_setup",
 		message: "",
+		website: "",
 	});
 	const [isSubmitting, setIsSubmitting] = useState(false);
 	const [isSubmitted, setIsSubmitted] = useState(false);
+	const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
-	const handleSubmitSupport = (e: React.FormEvent) => {
+	const handleCloseContact = () => {
+		setErrorMessage(null);
+		closeContact();
+	};
+
+	const handleSubmitSupport = async (e: React.FormEvent) => {
 		e.preventDefault();
-		if (!formData.name || !formData.email || !formData.message) {
+		const trimmedName = formData.name.trim();
+		const trimmedEmail = formData.email.trim();
+		const trimmedMessage = formData.message.trim();
+
+		if (!trimmedName || !trimmedEmail || trimmedMessage.length < 5) {
+			setErrorMessage(
+				i18n._(
+					"Please enter your name, a valid email, and a message of at least 5 characters.",
+				),
+			);
 			return;
 		}
 
+		setErrorMessage(null);
 		setIsSubmitting(true);
-		setTimeout(() => {
-			setIsSubmitting(false);
+
+		try {
+			const response = await fetch("/api/support", {
+				method: "POST",
+				headers: { "Content-Type": "application/json" },
+				body: JSON.stringify({
+					name: trimmedName,
+					email: trimmedEmail,
+					topic: formData.topic || "other",
+					message: trimmedMessage,
+					website: formData.website,
+				}),
+			});
+
+			if (!response.ok) {
+				setErrorMessage(
+					i18n._(
+						"Unable to send your message right now. Please try again in a moment.",
+					),
+				);
+				return;
+			}
+
 			setIsSubmitted(true);
 			setTimeout(() => {
 				setIsSubmitted(false);
@@ -70,9 +110,18 @@ export function FaqSection() {
 					email: "",
 					topic: "vps_setup",
 					message: "",
+					website: "",
 				});
 			}, 3000);
-		}, 800);
+		} catch {
+			setErrorMessage(
+				i18n._(
+					"Network error while sending your message. Please check your connection and try again.",
+				),
+			);
+		} finally {
+			setIsSubmitting(false);
+		}
 	};
 
 	return (
@@ -162,7 +211,7 @@ export function FaqSection() {
 
 			<Modal
 				opened={contactOpened}
-				onClose={closeContact}
+				onClose={handleCloseContact}
 				title={
 					<Group gap={10}>
 						<MessageSquare size={20} />
@@ -198,6 +247,37 @@ export function FaqSection() {
 									"Have a question about custom VPS architecture, security benchmarks, or automated backups? Let us know below.",
 								)}
 							</Text>
+
+							{errorMessage && (
+								<Alert
+									icon={<AlertCircle size={18} />}
+									color="red"
+									radius="md"
+									variant="light"
+								>
+									{errorMessage}
+								</Alert>
+							)}
+
+							<input
+								type="text"
+								name="website"
+								tabIndex={-1}
+								autoComplete="off"
+								aria-hidden="true"
+								value={formData.website}
+								onChange={(e) =>
+									setFormData({ ...formData, website: e.target.value })
+								}
+								style={{
+									position: "absolute",
+									left: "-9999px",
+									width: "1px",
+									height: "1px",
+									opacity: 0,
+									pointerEvents: "none",
+								}}
+							/>
 
 							<TextInput
 								label={i18n._("Your Name")}
@@ -264,7 +344,7 @@ export function FaqSection() {
 							/>
 
 							<Group justify="flex-end" mt={8}>
-								<Button variant="default" onClick={closeContact}>
+								<Button variant="default" onClick={handleCloseContact}>
 									{i18n._("Cancel")}
 								</Button>
 								<Button

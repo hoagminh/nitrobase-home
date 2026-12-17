@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as Char123LocaleChar125RouteRouteImport } from './routes/{-$locale}/route'
+import { Route as ApiSupportRouteImport } from './routes/api/support'
 import { Route as Char123LocaleChar125IndexRouteImport } from './routes/{-$locale}/index'
 import { Route as Char123LocaleChar125LoginRouteImport } from './routes/{-$locale}/login'
 import { Route as Char123LocaleChar125PolicyRouteImport } from './routes/{-$locale}/policy'
@@ -25,6 +26,11 @@ const Char123LocaleChar125RouteRoute =
     path: '/{-$locale}',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiSupportRoute = ApiSupportRouteImport.update({
+  id: '/api/support',
+  path: '/api/support',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const Char123LocaleChar125IndexRoute =
   Char123LocaleChar125IndexRouteImport.update({
     id: '/',
@@ -74,6 +80,7 @@ const Char123LocaleChar125DocsSplatRoute =
 
 export interface FileRoutesByFullPath {
   '/{-$locale}': typeof Char123LocaleChar125RouteRouteWithChildren
+  '/api/support': typeof ApiSupportRoute
   '/{-$locale}/login': typeof Char123LocaleChar125LoginRoute
   '/{-$locale}/policy': typeof Char123LocaleChar125PolicyRoute
   '/{-$locale}/terms-of-service': typeof Char123LocaleChar125TermsOfServiceRoute
@@ -84,6 +91,7 @@ export interface FileRoutesByFullPath {
   '/{-$locale}/docs/': typeof Char123LocaleChar125DocsIndexRoute
 }
 export interface FileRoutesByTo {
+  '/api/support': typeof ApiSupportRoute
   '/{-$locale}/login': typeof Char123LocaleChar125LoginRoute
   '/{-$locale}/policy': typeof Char123LocaleChar125PolicyRoute
   '/{-$locale}/terms-of-service': typeof Char123LocaleChar125TermsOfServiceRoute
@@ -96,6 +104,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/{-$locale}': typeof Char123LocaleChar125RouteRouteWithChildren
+  '/api/support': typeof ApiSupportRoute
   '/{-$locale}/login': typeof Char123LocaleChar125LoginRoute
   '/{-$locale}/policy': typeof Char123LocaleChar125PolicyRoute
   '/{-$locale}/terms-of-service': typeof Char123LocaleChar125TermsOfServiceRoute
@@ -109,6 +118,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/{-$locale}'
+    | '/api/support'
     | '/{-$locale}/login'
     | '/{-$locale}/policy'
     | '/{-$locale}/terms-of-service'
@@ -119,6 +129,7 @@ export interface FileRouteTypes {
     | '/{-$locale}/docs/'
   fileRoutesByTo: FileRoutesByTo
   to:
+    | '/api/support'
     | '/{-$locale}/login'
     | '/{-$locale}/policy'
     | '/{-$locale}/terms-of-service'
@@ -130,6 +141,7 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/{-$locale}'
+    | '/api/support'
     | '/{-$locale}/login'
     | '/{-$locale}/policy'
     | '/{-$locale}/terms-of-service'
@@ -142,6 +154,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   Char123LocaleChar125RouteRoute: typeof Char123LocaleChar125RouteRouteWithChildren
+  ApiSupportRoute: typeof ApiSupportRoute
   ApiAuthCallbackRoute: typeof ApiAuthCallbackRoute
   ApiAuthIndexRoute: typeof ApiAuthIndexRoute
 }
@@ -153,6 +166,13 @@ declare module '@tanstack/react-router' {
       path: '/{-$locale}'
       fullPath: '/{-$locale}'
       preLoaderRoute: typeof Char123LocaleChar125RouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/support': {
+      id: '/api/support'
+      path: '/api/support'
+      fullPath: '/api/support'
+      preLoaderRoute: typeof ApiSupportRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/{-$locale}/': {
@@ -241,6 +261,7 @@ const Char123LocaleChar125RouteRouteWithChildren =
 
 const rootRouteChildren: RootRouteChildren = {
   Char123LocaleChar125RouteRoute: Char123LocaleChar125RouteRouteWithChildren,
+  ApiSupportRoute: ApiSupportRoute,
   ApiAuthCallbackRoute: ApiAuthCallbackRoute,
   ApiAuthIndexRoute: ApiAuthIndexRoute,
 }
