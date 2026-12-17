@@ -42,11 +42,12 @@ export default {
       {
         "id": "enterprise-security",
         "iconName": "shield-check",
-        "title": "AES-256-GCM Vault & Verified Backups",
-        "desc": "Secrets encrypted at rest with AES-256-GCM + HKDF-SHA256 (Format v3), atomic ENCRYPTION_KEY rotation, strict Compose security policy, consistent .tar.zst backups & OpenSSL self-backups to S3/R2/B2 with Split-Brain Guard, SETUP_TOKEN, 2FA, RBAC, and audit logs.",
+        "title": "AES-256-GCM Vault & Restore Drills",
+        "desc": "Secrets encrypted at rest with AES-256-GCM + HKDF-SHA256 (Format v3), atomic ENCRYPTION_KEY rotation, strict Compose security policy, consistent .tar.zst backups with automated throwaway restore drills to S3/R2/B2, Split-Brain Guard, SETUP_TOKEN, 2FA, RBAC, and audit logs.",
         "action": "Security specs",
         "tags": [
           "AES-256-GCM v3",
+          "Restore Drills",
           "S3 / R2 / B2",
           "Split-Brain Guard"
         ]
@@ -95,11 +96,12 @@ export default {
       {
         "id": "enterprise-security",
         "iconName": "shield-check",
-        "title": "Mã hóa AES-256-GCM & Sao lưu xác minh",
-        "desc": "Toàn bộ bí mật mã hóa AES-256-GCM + HKDF-SHA256 (Format v3), hỗ trợ xoay khóa ENCRYPTION_KEY, chính sách bảo mật Compose nghiêm ngặt, sao lưu .tar.zst và tự sao lưu OpenSSL lên S3/R2/B2 kèm chống Split-Brain, SETUP_TOKEN, 2FA, RBAC và audit log.",
+        "title": "Mã hóa AES-256-GCM & Diễn tập khôi phục",
+        "desc": "Toàn bộ bí mật mã hóa AES-256-GCM + HKDF-SHA256 (Format v3), hỗ trợ xoay khóa ENCRYPTION_KEY, chính sách bảo mật Compose nghiêm ngặt, sao lưu .tar.zst kèm diễn tập khôi phục tự động (Restore Drills) lên S3/R2/B2, chống Split-Brain, SETUP_TOKEN, 2FA, RBAC và audit log.",
         "action": "Thông số bảo mật",
         "tags": [
           "AES-256-GCM v3",
+          "Restore Drills",
           "S3 / R2 / B2",
           "Split-Brain Guard"
         ]
@@ -148,11 +150,12 @@ export default {
       {
         "id": "enterprise-security",
         "iconName": "shield-check",
-        "title": "AES-256-GCM-Tresor & verifizierte Backups",
-        "desc": "Alle Secrets werden im Ruhezustand mit AES-256-GCM + HKDF-SHA256 (Format v3) verschlüsselt – inklusive atomarer ENCRYPTION_KEY-Rotation, strenger Compose-Sicherheitsrichtlinie, konsistenter .tar.zst-Backups & OpenSSL-Selbstsicherungen nach S3/R2/B2 mit Split-Brain Guard, SETUP_TOKEN, 2FA, RBAC und Audit-Logs.",
+        "title": "AES-256-GCM-Tresor & Restore Drills",
+        "desc": "Alle Secrets werden im Ruhezustand mit AES-256-GCM + HKDF-SHA256 (Format v3) verschlüsselt – inklusive atomarer ENCRYPTION_KEY-Rotation, strenger Compose-Sicherheitsrichtlinie, konsistenter .tar.zst-Backups mit automatisierten Restore Drills nach S3/R2/B2, Split-Brain Guard, SETUP_TOKEN, 2FA, RBAC und Audit-Logs.",
         "action": "Sicherheitsdetails",
         "tags": [
           "AES-256-GCM v3",
+          "Restore Drills",
           "S3 / R2 / B2",
           "Split-Brain Guard"
         ]
@@ -201,11 +204,12 @@ export default {
       {
         "id": "enterprise-security",
         "iconName": "shield-check",
-        "title": "Coffre AES-256-GCM & sauvegardes vérifiées",
-        "desc": "Secrets chiffrés au repos avec AES-256-GCM + HKDF-SHA256 (Format v3), rotation atomique de ENCRYPTION_KEY, politique de sécurité Compose stricte, sauvegardes .tar.zst cohérentes & auto-sauvegardes OpenSSL vers S3/R2/B2 avec Split-Brain Guard, SETUP_TOKEN, 2FA, RBAC et journaux d'audit.",
+        "title": "Coffre AES-256-GCM & Restore Drills",
+        "desc": "Secrets chiffrés au repos avec AES-256-GCM + HKDF-SHA256 (Format v3), rotation atomique de ENCRYPTION_KEY, politique de sécurité Compose stricte, sauvegardes .tar.zst cohérentes avec exercices de restauration automatisés (Restore Drills) vers S3/R2/B2, Split-Brain Guard, SETUP_TOKEN, 2FA, RBAC et journaux d'audit.",
         "action": "Spécifications sécurité",
         "tags": [
           "AES-256-GCM v3",
+          "Restore Drills",
           "S3 / R2 / B2",
           "Split-Brain Guard"
         ]

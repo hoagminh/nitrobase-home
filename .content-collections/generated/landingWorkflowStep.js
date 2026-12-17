@@ -19,8 +19,8 @@ export default {
       {
         "step": 3,
         "badgeKey": "03",
-        "title": "Backups, Moves & AI Automation",
-        "desc": "Schedule consistent .tar.zst app backups and OpenSSL self-backups via rclone to S3, Cloudflare R2, or Backblaze B2. Move apps between servers with health checks and automatic rollback, or operate via REST & MCP.",
+        "title": "Backups, Restore Drills & AI Ops",
+        "desc": "Schedule consistent .tar.zst backups to S3, R2, or B2 and prove they restore with automated throwaway restore drills. Move apps between servers with health checks and auto-rollback, or operate via REST & MCP.",
         "imageUrl": "/uploads/step-3.png"
       }
     ]
@@ -44,8 +44,8 @@ export default {
       {
         "step": 3,
         "badgeKey": "03",
-        "title": "Sao lưu, Di chuyển & Tự động hóa AI",
-        "desc": "Lập lịch sao lưu .tar.zst nhất quán và tự sao lưu OpenSSL qua rclone lên S3, Cloudflare R2 hoặc Backblaze B2. Di chuyển app giữa các máy chủ có kiểm tra sức khỏe, rollback tự động và vận hành qua REST & MCP.",
+        "title": "Sao lưu, Restore Drills & AI Ops",
+        "desc": "Lập lịch sao lưu .tar.zst lên S3, R2 hoặc B2 và kiểm chứng khả năng khôi phục thực tế bằng Restore Drills tự động. Di chuyển app giữa máy chủ kèm health check, rollback tự động hoặc vận hành qua REST & MCP.",
         "imageUrl": "/uploads/step-3.png"
       }
     ]
@@ -69,8 +69,8 @@ export default {
       {
         "step": 3,
         "badgeKey": "03",
-        "title": "Backups, Umzüge & KI-Automatisierung",
-        "desc": "Planen Sie konsistente .tar.zst-App-Backups und OpenSSL-Selbstsicherungen per rclone nach S3, Cloudflare R2 oder Backblaze B2. Verschieben Sie Apps zwischen Servern mit Health-Checks und Auto-Rollback oder steuern Sie sie per REST & MCP.",
+        "title": "Backups, Restore Drills & KI-Ops",
+        "desc": "Planen Sie konsistente .tar.zst-Backups nach S3, R2 oder B2 und prüfen Sie deren Wiederherstellbarkeit mit automatisierten Restore Drills. Verschieben Sie Apps mit Health-Checks & Auto-Rollback oder steuern Sie alles per REST & MCP.",
         "imageUrl": "/uploads/step-3.png"
       }
     ]
@@ -94,8 +94,8 @@ export default {
       {
         "step": 3,
         "badgeKey": "03",
-        "title": "Sauvegardes, migrations & automatisation IA",
-        "desc": "Planifiez des sauvegardes .tar.zst cohérentes et des auto-sauvegardes OpenSSL via rclone vers S3, Cloudflare R2 ou Backblaze B2. Déplacez vos apps entre serveurs avec contrôles de santé et rollback automatique, ou pilotez via REST & MCP.",
+        "title": "Sauvegardes, Restore Drills & IA",
+        "desc": "Planifiez des sauvegardes .tar.zst vers S3, R2 ou B2 et vérifiez leur restauration réelle via des Restore Drills automatisés. Déplacez vos apps avec contrôles de santé et rollback auto, ou pilotez via REST & MCP.",
         "imageUrl": "/uploads/step-3.png"
       }
     ]

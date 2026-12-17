@@ -20,7 +20,7 @@ Konfigurieren Sie Benachrichtigungskanäle unter **Settings → Notifications** 
 Für jeden Kanal können Sie auswählen, welche Ereignisse abonniert werden sollen:
 
 - **Jobs:** Deployment-/Job-Fehler & -Erfolge, Git-Build-Fehler & -Deployments, Fehler/Überspringungen geplanter Aufgaben, abgelehnte Push-Webhooks.
-- **Backups:** `backup.failed`, `backup.stale` (kein erfolgreiches Backup innerhalb von `BACKUP_STALE_DAYS`, standardmäßig 2 Tage).
+- **Backups:** `backup.failed`, `backup.drill_failed` (standardmäßig aktiv, einschließlich abgelehnter geplanter Drills), `backup.drill_passed` (Opt-in), `backup.stale` (kein erfolgreiches Backup innerhalb von `BACKUP_STALE_DAYS`, standardmäßig 2 Tage).
 - **Monitoring:** `alert.opened`, `alert.resolved`, `server.unreachable`, `server.reachable`.
 - **Domains & Zertifikate:** `cert.expiring` (innerhalb von 14 Tagen), `cert.error`.
 - **Updates:** `app.update_available`, `app.update_rolled_back`, `app.update_failed`.
@@ -31,4 +31,4 @@ Für jeden Kanal können Sie auswählen, welche Ereignisse abonniert werden soll
 - **Wiederholungsversuche:** Fehlgeschlagene Zustellungen werden bis zu `4`-mal wiederholt (`NOTIFY_MAX_ATTEMPTS`) mit exponentiellem Backoff ab `5s`.
 - **Deduplizierung & Rate-Limiting:** Identische `(event, subject)`-Benachrichtigungen auf einem Kanal werden `30` Minuten lang dedupliziert (`NOTIFY_DEDUPE_WINDOW_MS`) und auf `30` Zustellungen/Stunde pro Kanal begrenzt (`NOTIFY_RATE_LIMIT`).
 - **Kritische Umgehung:** Sicherheitsereignisse (`security.new_login`, `security.2fa_disabled`, `security.secret_revealed`) werden **niemals** dedupliziert oder rate-limitiert, sodass eine Alarmflut niemals einen Sicherheitsvorfall verbergen kann.
-- **Lokalisierung:** Benachrichtigungen verwenden `NOTIFY_LOCALE` (Standard `en`, unterstützt `vi`). Der Zustellverlauf wird `30` Tage lang aufbewahrt.
+- **Lokalisierung:** Benachrichtigungen verwenden `NOTIFY_LOCALE` (Standard `en`, unterstützt `en`, `vi`, `de`, `fr`). Der Zustellverlauf wird `30` Tage lang aufbewahrt.

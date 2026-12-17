@@ -20,7 +20,7 @@ Configurez les canaux de notification sous **Settings → Notifications** (permi
 Chaque canal vous permet de choisir les événements auxquels vous abonner :
 
 - **Tâches :** Échecs et réussites de déploiement/tâche, échecs et déploiements de build Git, échecs/omissions de tâches planifiées, webhooks push rejetés.
-- **Sauvegardes :** `backup.failed`, `backup.stale` (aucune sauvegarde réussie dans `BACKUP_STALE_DAYS`, 2 jours par défaut).
+- **Sauvegardes :** `backup.failed`, `backup.drill_failed` (activé par défaut, y compris pour les drills planifiés refusés), `backup.drill_passed` (sur activation), `backup.stale` (aucune sauvegarde réussie dans `BACKUP_STALE_DAYS`, 2 jours par défaut).
 - **Surveillance :** `alert.opened`, `alert.resolved`, `server.unreachable`, `server.reachable`.
 - **Domaines et certificats :** `cert.expiring` (dans les 14 jours), `cert.error`.
 - **Mises à jour :** `app.update_available`, `app.update_rolled_back`, `app.update_failed`.
@@ -31,4 +31,4 @@ Chaque canal vous permet de choisir les événements auxquels vous abonner :
 - **Nouvelles tentatives :** Les envois échoués sont réessayés jusqu'à `4` fois (`NOTIFY_MAX_ATTEMPTS`) avec un délai exponentiel à partir de `5s`.
 - **Déduplication et limitation de débit :** Les notifications `(event, subject)` identiques sur un canal sont dédupliquées pendant `30` minutes (`NOTIFY_DEDUPE_WINDOW_MS`), avec un plafond de `30` envois/heure par canal (`NOTIFY_RATE_LIMIT`).
 - **Contournement critique :** Les événements de sécurité (`security.new_login`, `security.2fa_disabled`, `security.secret_revealed`) ne sont **jamais** dédupliqués ni limités en débit afin qu'une tempête d'alertes ne puisse jamais masquer un incident de sécurité.
-- **Localisation :** Les messages de notification utilisent `NOTIFY_LOCALE` (`en` par défaut, prend en charge `vi`). L'historique de livraison est conservé pendant `30` jours.
+- **Localisation :** Les messages de notification utilisent `NOTIFY_LOCALE` (`en` par défaut, prend en charge `en`, `vi`, `de`, `fr`). L'historique de livraison est conservé pendant `30` jours.

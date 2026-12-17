@@ -68,7 +68,7 @@ Passez les options après `sudo bash -s --` (script) ou après le nom de l'image
 
 | Option | Description |
 | :--- | :--- |
-| `--version <v>` | Version spécifique à installer (ex. `0.2.0`). Réexécutez pour changer de version. |
+| `--version <v>` | Version spécifique à installer (ex. `0.3.0`). Réexécutez pour changer de version. |
 | `--dir <path>` | Répertoire d'installation (par défaut `/opt/nitrobase`). |
 | `--panel-bind <addr:port>` | Adresse d'écoute sur l'hôte (par défaut `0.0.0.0:3000` ; `127.0.0.1:3000` lorsque `--domain` est défini). |
 | `--domain <host>` | Servir le panneau en HTTPS via Traefik + Let's Encrypt ; définit `APP_URL` et `TRUST_PROXY=true`. |

@@ -63,9 +63,9 @@ Tất cả các đường dẫn dưới đây nằm dưới `https://<panel-cua-
 
 | Phương thức | Đường dẫn | Quyền yêu cầu | Mô tả |
 | :--- | :--- | :--- | :--- |
-| `POST` | `/git/inspect` | `app.view` | Kiểm tra kho Git và nhận diện cấu hình build (`readOnlyHint: true`). |
-| `POST` | `/git/credentials/deploy-key` | `app.source.manage` | Tạo khóa SSH deploy key cho kho Git. |
-| `POST` | `/git/credentials/token` | `app.source.manage` | Tạo token HTTPS (PAT) cho kho Git. |
+| `POST` | `/git/inspect` | `app.deploy` | Kiểm tra kho Git và nhận diện cấu hình build (`readOnlyHint: true`). |
+| `POST` | `/git/credentials/deploy-key` | `app.deploy` | Tạo khóa SSH deploy key cho kho Git. |
+| `POST` | `/git/credentials/token` | `app.deploy` | Tạo token HTTPS (PAT) cho kho Git. |
 | `POST` | `/git/apps/preflight` | `app.deploy` | Kiểm tra pre-flight chỉ đọc cho ứng dụng Git mới (`readOnlyHint: true`). |
 | `POST` | `/git/apps` | `app.deploy` | Tạo và triển khai ứng dụng Git (chạy pre-flight trước; yêu cầu `acknowledged: true`). |
 | `GET` | `/apps/{appId}/git` | `app.view` | Xem cấu hình nguồn Git, build và webhook của ứng dụng. |
@@ -89,16 +89,16 @@ Tất cả các đường dẫn dưới đây nằm dưới `https://<panel-cua-
 | `GET` | `/databases/{databaseId}/size` | `database.view` | Xem dung lượng đĩa hiện tại và chỉ số kích thước của cơ sở dữ liệu. |
 | `POST` | `/databases` | `database.manage` | Tạo và khởi chạy cơ sở dữ liệu độc lập (mặc định dùng `version` mặc định của engine). |
 | `POST` | `/databases/{databaseId}/upgrade` | `database.manage` | Nâng cấp cơ sở dữ liệu độc lập lên phiên bản mới hơn. |
-| `GET` | `/apps/{appId}/databases` | `database.view` | Liệt kê các cơ sở dữ liệu độc lập đã liên kết với ứng dụng. |
+| `GET` | `/apps/{appId}/databases` | `app.view` | Liệt kê các cơ sở dữ liệu độc lập đã liên kết với ứng dụng. |
 | `POST` | `/databases/{databaseId}/links` | `database.manage` | Liên kết cơ sở dữ liệu vào ứng dụng (mặc định `urlEnv` theo biến URL của engine). |
 | `POST` | `/databases/links/{linkId}/unlink` | `database.manage` | Hủy liên kết cơ sở dữ liệu khỏi ứng dụng. |
 | `POST` | `/databases/{databaseId}/query` | `database.manage` | Chạy truy vấn chỉ đọc trên cơ sở dữ liệu (`readOnlyHint: true`). |
 | `POST` | `/databases/{databaseId}/execute` | `database.write` | Thực thi câu lệnh ghi/DDL trên cơ sở dữ liệu (`destructiveHint: true`). |
-| `POST` | `/databases/{databaseId}/users/list` | `database.view` | Liệt kê cơ sở dữ liệu và người dùng bên trong instance (`readOnlyHint: true`). |
+| `POST` | `/databases/{databaseId}/users/list` | `database.manage` | Liệt kê cơ sở dữ liệu và người dùng bên trong instance (`readOnlyHint: true`). |
 | `POST` | `/databases/{databaseId}/databases` | `database.manage` | Tạo cơ sở dữ liệu logic bên trong instance. |
-| `POST` | `/databases/{databaseId}/users` | `database.manage` | Tạo người dùng/role cơ sở dữ liệu. |
-| `POST` | `/databases/{databaseId}/grants` | `database.manage` | Cấp quyền cho người dùng cơ sở dữ liệu. |
-| `POST` | `/databases/{databaseId}/drop` | `database.manage` | Xóa cơ sở dữ liệu logic hoặc người dùng khỏi instance. |
+| `POST` | `/databases/{databaseId}/users` | `database.write` | Tạo người dùng/role cơ sở dữ liệu. |
+| `POST` | `/databases/{databaseId}/grants` | `database.write` | Cấp quyền cho người dùng cơ sở dữ liệu. |
+| `POST` | `/databases/{databaseId}/drop` | `database.write` | Xóa cơ sở dữ liệu logic hoặc người dùng khỏi instance. |
 
 ## Sao lưu & Jobs
 
@@ -106,6 +106,9 @@ Tất cả các đường dẫn dưới đây nằm dưới `https://<panel-cua-
 | :--- | :--- | :--- | :--- |
 | `GET` | `/apps/{appId}/backups` | `backup.view` | Liệt kê các bản sao lưu của ứng dụng (mới nhất trước). |
 | `POST` | `/apps/{appId}/backups` | `backup.create` | Tạo bản sao lưu ngay (`{ destinationId? }`; mặc định dùng đích của lịch sao lưu). |
+| `POST` | `/backups/{backupId}/drills` | `backup.drill` | Chạy restore drill trên bản sao tạm ẩn (`{ serverId? }`; trả về `{ drillId, deploymentId }`). |
+| `GET` | `/apps/{appId}/drills` | `backup.view` | Liệt kê các lượt restore drill của ứng dụng (mới nhất trước) kèm trạng thái và tóm tắt kiểm tra. |
+| `GET` | `/drills/{drillId}` | `backup.view` | Xem chi tiết một restore drill với đầy đủ kết quả kiểm tra (`archive`, `volume`, `path`, `database`, `table`, `cleanup`). |
 | `GET` | `/backups/destinations` | `backup.view` | Liệt kê điểm lưu trữ sao lưu (`{ id, name, type }`, không chứa khóa bí mật). |
 | `GET` | `/jobs` | `server.view` | Liệt kê các job gần đây của đội ngũ (deploy, backup, thao tác máy chủ). |
 | `GET` | `/jobs/{jobId}` | `server.view` | Xem trạng thái và chi tiết của một job. |

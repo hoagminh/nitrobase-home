@@ -68,7 +68,7 @@ Pass options after `sudo bash -s --` (script) or after the image name (Docker in
 
 | Option | Description |
 | :--- | :--- |
-| `--version <v>` | Specific release to install (e.g. `0.2.0`). Re-run to change versions. |
+| `--version <v>` | Specific release to install (e.g. `0.3.0`). Re-run to change versions. |
 | `--dir <path>` | Install directory (default `/opt/nitrobase`). |
 | `--panel-bind <addr:port>` | Host bind address (default `0.0.0.0:3000`; `127.0.0.1:3000` when `--domain` is set). |
 | `--domain <host>` | Serve the panel over HTTPS via Traefik + Let's Encrypt; sets `APP_URL` and `TRUST_PROXY=true`. |

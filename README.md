@@ -31,23 +31,23 @@
   - Seamless Dark and Light color schemes with zero-flicker hydration.
   - Interactive workflow canvas (`HeroWorkflowCanvas`), one-click install snippet copy, and support modal.
   - Mobile-optimized responsive header with slide-out right drawer navigation.
-- **Bilingual Technical Documentation Portal**:
-  - 74 bilingual Markdown files (37 English + 37 Vietnamese guides) covering Getting Started, Core Concepts, Server & Networking, Apps & Standalone Databases, Cloud Sync (Supabase & Appwrite), Backup & Disaster Recovery, Maintenance, REST API & OpenAPI 3.1, MCP Server (`/api/mcp`), and Contributing.
+- **Multilingual Technical Documentation Portal**:
+  - 152 Markdown documentation files (38 guides across 4 languages: English, Vietnamese, German, and French) covering Getting Started, Core Concepts, Server & Networking, Apps & Standalone Databases, Cloud Sync (Supabase & Appwrite), Backup, Restore Drills & Disaster Recovery, Maintenance, REST API & OpenAPI 3.1, MCP Server (`/api/mcp`), and Contributing.
   - Rendered with [Shiki](https://shiki.style/) syntax highlighting (with copy buttons), admonition callouts, responsive tables, and interactive [Mermaid](https://mermaid.js.org/) diagrams.
   - Collapsible accordion sidebar navigation and Prev/Next pagination.
 - **Complete Internationalization (i18n)**:
-  - Built with [LinguiJS v6](https://lingui.dev/) with full English (`en`) and Vietnamese (`vi`) catalogs.
-  - Locale-aware routing with `/` (English default) and `/vi` prefix.
+  - Built with [LinguiJS v6](https://lingui.dev/) with full English (`en`), Vietnamese (`vi`), German (`de`), and French (`fr`) catalogs.
+  - Locale-aware routing with `/` (English default) and `/vi`, `/de`, `/fr` prefixes.
   - Zero hardcoded UI strings using `i18n._(...)` and module-level `msg({ id: "..." })` descriptors.
 - **Dynamic Content & Legal Collections**:
   - Type-safe Markdown and YAML content management via [Content Collections](https://www.content-collections.dev/).
-  - Multilingual legal pages aligned with Nitrobase's `FSL-1.1-ALv2` license and self-hosted model: **Privacy Policy** (`/policy`, `/vi/policy`) and **Terms of Service** (`/terms-of-service`, `/vi/terms-of-service`).
+  - Multilingual legal pages aligned with Nitrobase's `FSL-1.1-ALv2` license and self-hosted model: **Privacy Policy** (`/policy`, `/vi/policy`, `/de/policy`, `/fr/policy`) and **Terms of Service** (`/terms-of-service`, `/vi/terms-of-service`, `/de/terms-of-service`, `/fr/terms-of-service`).
   - Landing page copy managed via modular YAML collections (`contents/landing/`).
 - **Public Installer Hosting**:
   - Serves [`public/install.sh`](public/install.sh) at `https://nitrobase.app/install.sh` (kept in sync with [`AydenGroup/nitrobase/scripts/install.sh`](https://github.com/AydenGroup/nitrobase/blob/main/scripts/install.sh) with LF line endings enforced via `.gitattributes`).
 - **Comprehensive SEO & Social Metadata**:
-  - Centralized global SEO configuration via `contents/settings/seo.yaml`.
-  - Canonical URLs (`https://nitrobase.app`), localized Open Graph, Twitter cards, JSON-LD, and `hreflang` alternate tags (`en`, `vi`, `x-default`).
+  - Centralized global SEO configuration via `contents/settings/seo.yaml` for all 4 locales (`en`, `vi`, `de`, `fr`).
+  - Canonical URLs (`https://nitrobase.app`), localized Open Graph, Twitter cards, JSON-LD, and `hreflang` alternate tags (`en`, `vi`, `de`, `fr`, `x-default`).
 - **Git-Based CMS**:
   - Embedded browser-based [Sveltia CMS](https://sveltia.github.io/sveltia-cms/) at `/admin` for content editing and publishing.
 - **Edge Deployment Ready**:

@@ -137,6 +137,10 @@ export const DOC_SECTIONS: DocSection[] = [
 				title: msg({ id: "App Backups & Schedules" }),
 			},
 			{
+				slug: "backup-recovery/restore-drills",
+				title: msg({ id: "Restore Drills" }),
+			},
+			{
 				slug: "backup-recovery/self-backup",
 				title: msg({ id: "Nitrobase Self-Backup" }),
 			},

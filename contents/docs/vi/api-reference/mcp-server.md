@@ -37,13 +37,13 @@ Trong giao diện Nitrobase, mục **Settings → API tokens** có sẵn bảng 
 
 ## Preset Token khuyến nghị cho AI Agent
 
-- **AI agent (read-only):** Cấp `server.view`, `app.view`, `backup.view`, `monitoring.view` và `database.view`. Mở toàn bộ công cụ chỉ đọc cho máy chủ, ứng dụng, tên miền, thông tin Git, cơ sở dữ liệu độc lập, template, sao lưu và job (ngoại trừ `preflight_app` và `preflight_git_app` cần `app.deploy`).
-- **AI agent (operator):** Bổ sung `app.deploy`, `backup.create`, `app.env.edit`, `app.source.manage`, `domain.manage`, `database.manage` và `database.write` — cho phép vận hành đầy đủ vòng đời ứng dụng marketplace, ứng dụng Git, biến môi trường/cổng, tên miền, cơ sở dữ liệu độc lập và sao lưu trên toàn bộ 65 công cụ MCP, đồng thời vẫn loại trừ các quyền `*.reveal` và thao tác hạ tầng phá hủy (`app.delete`, `app.move`, `backup.restore`, `server.manage`).
+- **AI agent (read-only):** Cấp `server.view`, `app.view`, `backup.view`, `monitoring.view` và `database.view`. Mở toàn bộ công cụ chỉ đọc thụ động cho máy chủ, ứng dụng, tên miền, thông tin Git, cơ sở dữ liệu độc lập, template, sao lưu, restore drill và job (các công cụ kiểm tra/thăm dò container như `preflight_app`, `preflight_git_app`, `inspect_git_repo`, `query_database` và `list_database_users` yêu cầu quyền hành động tương ứng).
+- **AI agent (operator):** Bổ sung `app.deploy`, `backup.create`, `backup.drill`, `app.env.edit`, `app.source.manage`, `domain.manage`, `database.manage` và `database.write` — cho phép vận hành đầy đủ vòng đời ứng dụng marketplace, ứng dụng Git, biến môi trường/cổng, tên miền, cơ sở dữ liệu độc lập, sao lưu và restore drills trên toàn bộ 68 công cụ MCP, đồng thời vẫn loại trừ các quyền `*.reveal` và thao tác hạ tầng phá hủy (`app.delete`, `app.move`, `backup.restore`, `server.manage`).
 
 ## Cơ chế hoạt động của công cụ MCP
 
 - **Tự sinh từ REST API:** Mọi route `/api/v1` không phải stream đều tự động trở thành công cụ MCP dạng snake_case (`listApps` → `list_apps`, `deployApp` → `deploy_app`, `getJob` → `get_job`).
 - **Ẩn theo quyền token:** Agent chỉ nhìn thấy đúng các công cụ mà token của nó được phép gọi.
-- **Chú thích an toàn:** Công cụ chỉ đọc gắn `readOnlyHint: true`; công cụ thay đổi trạng thái gắn `destructiveHint: true` (ngoại trừ `backup_app`), giúp hầu hết MCP client hỏi xác nhận người dùng trước khi chạy.
+- **Chú thích an toàn:** Công cụ chỉ đọc gắn `readOnlyHint: true`; công cụ thay đổi trạng thái gắn `destructiveHint: true` (ngoại trừ các công cụ không phá hủy như `backup_app` và `start_backup_drill`), giúp hầu hết MCP client hỏi xác nhận người dùng trước khi chạy.
 - **Job bất đồng bộ:** Các công cụ khởi tạo tác vụ nền trả về mã job (`deploymentId`) — agent dùng `get_job` để theo dõi đến khi hoàn tất.
 - **Kiểm toán & giới hạn tần suất đầy đủ:** Mọi lệnh MCP đều đi qua cùng bộ rate limit và audit log như REST API, gắn nhãn `channel: mcp`.

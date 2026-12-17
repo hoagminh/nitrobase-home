@@ -37,13 +37,13 @@ In the Nitrobase UI, **Settings → API tokens** provides a **Connect an AI agen
 
 ## Recommended Token Presets
 
-- **AI agent (read-only):** Grants `server.view`, `app.view`, `backup.view`, `monitoring.view`, and `database.view`. Exposes all read-only tools across servers, apps, domains, Git metadata, standalone databases, templates, backups, and jobs (excluding `preflight_app` and `preflight_git_app`, which require `app.deploy`).
-- **AI agent (operator):** Adds `app.deploy`, `backup.create`, `app.env.edit`, `app.source.manage`, `domain.manage`, `database.manage`, and `database.write`—enabling full lifecycle operations for marketplace apps, Git apps, environment variables/ports, domains, standalone databases, and backups across all 65 MCP tools, while keeping `*.reveal` and destructive infrastructure permissions (`app.delete`, `app.move`, `backup.restore`, `server.manage`) excluded.
+- **AI agent (read-only):** Grants `server.view`, `app.view`, `backup.view`, `monitoring.view`, and `database.view`. Exposes all passive read-only tools across servers, apps, domains, Git metadata, standalone databases, templates, backups, restore drills, and jobs (dry-run/container probes such as `preflight_app`, `preflight_git_app`, `inspect_git_repo`, `query_database`, and `list_database_users` require their action permission).
+- **AI agent (operator):** Adds `app.deploy`, `backup.create`, `backup.drill`, `app.env.edit`, `app.source.manage`, `domain.manage`, `database.manage`, and `database.write`—enabling full lifecycle operations for marketplace apps, Git apps, environment variables/ports, domains, standalone databases, backups, and restore drills across all 68 MCP tools, while keeping `*.reveal` and destructive infrastructure permissions (`app.delete`, `app.move`, `backup.restore`, `server.manage`) excluded.
 
 ## How MCP Tools Work
 
 - **Auto-generated from REST:** Every non-streaming `/api/v1` route becomes a snake_case MCP tool (`listApps` → `list_apps`, `deployApp` → `deploy_app`, `getJob` → `get_job`).
 - **Permission-scoped visibility:** An agent only sees the tools its token is permitted to call.
-- **Safety annotations:** Read-only tools are marked `readOnlyHint: true`; mutating tools are marked `destructiveHint: true` (except `backup_app`, which is non-destructive), prompting most MCP clients to ask for confirmation before running them.
+- **Safety annotations:** Read-only tools are marked `readOnlyHint: true`; mutating tools are marked `destructiveHint: true` (except additive/non-destructive tools such as `backup_app` and `start_backup_drill`), prompting most MCP clients to ask for confirmation before running them.
 - **Async jobs:** Tools that start background work return a job ID (`deploymentId`)—agents poll `get_job` until completion.
 - **Full auditing & rate limiting:** Every tool call runs through the same rate limiter and audit logger as REST requests, tagged with `channel: mcp`.

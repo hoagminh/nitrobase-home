@@ -29,5 +29,9 @@ Khi template có cả `stop` và dump cơ sở dữ liệu, Nitrobase dừng cá
 Nitrobase xác minh mã SHA-256 của tệp lưu trữ, kiểm tra danh sách tệp hợp lệ, đối chiếu từng thành phần với `manifest.json`, sau đó khôi phục:
 
 - **Khôi phục tại chỗ:** Triển khai lại đúng phiên bản/commit trong bản sao lưu và nạp database dump cùng volume trước khi khởi chạy ứng dụng.
-- **Khôi phục thành ứng dụng mới:** Tạo một ứng dụng mới với thư mục và tên miền riêng mang dữ liệu từ bản sao lưu.
+- **Khôi phục thành ứng dụng mới:** Tạo một ứng dụng mới với thư mục và tên miền riêng mang dữ liệu từ bản sao lưu (bản sao lưu có Docker volume dạng `external` sẽ bị từ chối).
 - **Tải xuống tệp sao lưu:** Tải trực tiếp tệp `.tar.zst` từ giao diện (quyền `backup.download`; với cơ sở dữ liệu cần thêm `database.credentials.reveal`).
+
+## Xác minh tệp sao lưu vs. Diễn tập khôi phục (Restore Drills)
+
+*Verify archive* kiểm tra mã SHA-256 và mọi thành phần theo `manifest.json` để chứng minh tệp không bị hỏng. Để kiểm chứng bản sao lưu có thực sự khôi phục được hay không, hãy chạy **Restore Drill** tự động (thủ công hoặc theo lịch) trên bản sao tạm ẩn — xem [Diễn tập khôi phục (Restore Drills)](/vi/docs/backup-recovery/restore-drills).

@@ -13,7 +13,7 @@ Roles are defined in `src/config/permissions.ts` and ranked hierarchically (high
 | :--- | :---: | :--- |
 | **Owner** | 40 | Full access to all team permissions, including renaming/deleting the team (`team.manage`) and managing owners. |
 | **Admin** | 30 | All team permissions except deleting/renaming the team (`team.manage`) and managing owners. Can manage servers, SSH keys, members, API tokens, destinations, and notifications. |
-| **Developer** | 20 | Deploy, redeploy, start/stop/restart apps; edit & reveal app env/secrets; open container terminals; run SQL & manage databases (`database.manage`, `database.write`, `database.credentials.reveal`); manage domains, Git sources, scheduled tasks, and update policies; create, restore, and download backups; view audit log. **Cannot** manage servers, SSH keys, backup destinations, notification channels, team members, or delete/move apps. |
+| **Developer** | 20 | Deploy, redeploy, start/stop/restart apps; edit & reveal app env/secrets; open container terminals; run SQL & manage databases (`database.manage`, `database.write`, `database.credentials.reveal`); manage domains, Git sources, scheduled tasks, and update policies; create, restore, run restore drills (`backup.drill`), and download backups; view audit log. **Cannot** manage servers, SSH keys, backup destinations, notification channels, team members, or delete/move apps. |
 | **Viewer** | 10 | Read-only access (`team.view`, `server.view`, `ssh_key.view`, `app.view`, `database.view`, `backup.view`, `monitoring.view`, `cloud_connection.view`). All secrets and credentials stay hidden. |
 
 ## Instance Administrators

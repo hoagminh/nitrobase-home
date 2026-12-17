@@ -20,7 +20,7 @@ Configure notification channels under **Settings → Notifications** (`notificat
 Each channel lets you choose which events to subscribe to:
 
 - **Jobs:** Deployment/job failures & successes, Git build failures & deployments, scheduled task failures/skips, rejected push webhooks.
-- **Backups:** `backup.failed`, `backup.stale` (no successful backup within `BACKUP_STALE_DAYS`, default 2 days).
+- **Backups:** `backup.failed`, `backup.drill_failed` (default enabled, including refused scheduled drills), `backup.drill_passed` (opt-in), `backup.stale` (no successful backup within `BACKUP_STALE_DAYS`, default 2 days).
 - **Monitoring:** `alert.opened`, `alert.resolved`, `server.unreachable`, `server.reachable`.
 - **Domains & certificates:** `cert.expiring` (within 14 days), `cert.error`.
 - **Updates:** `app.update_available`, `app.update_rolled_back`, `app.update_failed`.
@@ -31,4 +31,4 @@ Each channel lets you choose which events to subscribe to:
 - **Retries:** Failed deliveries retry up to `4` attempts (`NOTIFY_MAX_ATTEMPTS`) with exponential backoff starting at `5s`.
 - **Deduplication & Rate Limiting:** Identical `(event, subject)` notifications on a channel are deduped for `30` minutes (`NOTIFY_DEDUPE_WINDOW_MS`), capped at `30` deliveries/hour per channel (`NOTIFY_RATE_LIMIT`).
 - **Critical bypass:** Security events (`security.new_login`, `security.2fa_disabled`, `security.secret_revealed`) are **never** deduped or rate-limited so an alert storm can never hide a security incident.
-- **Localization:** Notification messages use `NOTIFY_LOCALE` (default `en`, supports `vi`). Delivery history is retained for `30` days.
+- **Localization:** Notification messages use `NOTIFY_LOCALE` (default `en`, supports `en`, `vi`, `de`, `fr`). Delivery history is retained for `30` days.

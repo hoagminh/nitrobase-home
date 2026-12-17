@@ -13,7 +13,7 @@ Các vai trò được định nghĩa trong `src/config/permissions.ts` theo th�
 | :--- | :---: | :--- |
 | **Owner** | 40 | Toàn bộ quyền trong đội ngũ, bao gồm đổi tên/xóa đội ngũ (`team.manage`) và quản lý các Owner khác. |
 | **Admin** | 30 | Mọi quyền trong đội ngũ ngoại trừ xóa/đổi tên đội ngũ (`team.manage`) và quản lý Owner. Được phép quản lý máy chủ, khóa SSH, thành viên, API token, điểm sao lưu và kênh thông báo. |
-| **Developer** | 20 | Triển khai, triển khai lại, bật/tắt/khởi động lại ứng dụng; sửa & xem biến môi trường/bí mật ứng dụng; mở terminal container; chạy SQL & quản lý cơ sở dữ liệu (`database.manage`, `database.write`, `database.credentials.reveal`); quản lý tên miền, nguồn Git, tác vụ định kỳ, chính sách cập nhật; tạo, khôi phục và tải bản sao lưu; xem audit log. **Không** được quản lý máy chủ, khóa SSH, điểm lưu trữ sao lưu, kênh thông báo, thành viên hoặc xóa/di chuyển ứng dụng. |
+| **Developer** | 20 | Triển khai, triển khai lại, bật/tắt/khởi động lại ứng dụng; sửa & xem biến môi trường/bí mật ứng dụng; mở terminal container; chạy SQL & quản lý cơ sở dữ liệu (`database.manage`, `database.write`, `database.credentials.reveal`); quản lý tên miền, nguồn Git, tác vụ định kỳ, chính sách cập nhật; tạo, khôi phục, chạy restore drill (`backup.drill`) và tải bản sao lưu; xem audit log. **Không** được quản lý máy chủ, khóa SSH, điểm lưu trữ sao lưu, kênh thông báo, thành viên hoặc xóa/di chuyển ứng dụng. |
 | **Viewer** | 10 | Chỉ xem (`team.view`, `server.view`, `ssh_key.view`, `app.view`, `database.view`, `backup.view`, `monitoring.view`, `cloud_connection.view`). Mọi khóa bí mật và mật khẩu đều bị ẩn. |
 
 ## Quản trị viên hệ thống (Instance Administrator)

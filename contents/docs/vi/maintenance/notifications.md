@@ -20,7 +20,7 @@ Cấu hình các kênh thông báo tại **Settings → Notifications** (quyền
 Mỗi kênh cho phép tùy chọn đăng ký từng loại sự kiện:
 
 - **Jobs:** Job triển khai thành công/thất bại, build Git thành công/thất bại, tác vụ định kỳ lỗi/bị bỏ qua, push webhook bị từ chối.
-- **Sao lưu:** `backup.failed`, `backup.stale` (không có bản sao lưu thành công trong `BACKUP_STALE_DAYS`, mặc định 2 ngày).
+- **Sao lưu:** `backup.failed`, `backup.drill_failed` (bật mặc định, gồm cả drill theo lịch bị từ chối), `backup.drill_passed` (tùy chọn bật), `backup.stale` (không có bản sao lưu thành công trong `BACKUP_STALE_DAYS`, mặc định 2 ngày).
 - **Giám sát:** `alert.opened`, `alert.resolved`, `server.unreachable`, `server.reachable`.
 - **Tên miền & Chứng chỉ:** `cert.expiring` (sắp hết hạn trong 14 ngày), `cert.error`.
 - **Cập nhật:** `app.update_available`, `app.update_rolled_back`, `app.update_failed`.
@@ -31,4 +31,4 @@ Mỗi kênh cho phép tùy chọn đăng ký từng loại sự kiện:
 - **Thử lại tự động:** Giao hàng thất bại sẽ thử lại tối đa `4` lần (`NOTIFY_MAX_ATTEMPTS`) với thời gian chờ tăng dần từ `5s`.
 - **Chống lặp & Giới hạn tần suất:** Các sự kiện trùng `(event, subject)` trên cùng một kênh được gộp trong `30` phút (`NOTIFY_DEDUPE_WINDOW_MS`), tối đa `30` lần gửi/giờ mỗi kênh (`NOTIFY_RATE_LIMIT`).
 - **Ưu tiên sự kiện bảo mật:** Các sự kiện bảo mật (`security.new_login`, `security.2fa_disabled`, `security.secret_revealed`) **không bao giờ** bị gộp hay giới hạn tần suất để bão cảnh báo không thể che khuất sự cố bảo mật.
-- **Ngôn ngữ thông báo:** Cấu hình qua `NOTIFY_LOCALE` (mặc định `en`, hỗ trợ `vi`). Lịch sử gửi lưu trong `30` ngày.
+- **Ngôn ngữ thông báo:** Cấu hình qua `NOTIFY_LOCALE` (mặc định `en`, hỗ trợ `en`, `vi`, `de`, `fr`). Lịch sử gửi lưu trong `30` ngày.

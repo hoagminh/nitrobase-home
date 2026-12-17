@@ -29,5 +29,9 @@ Lorsqu'un modèle spécifie à la fois `stop` et un dump de base de données, Ni
 Nitrobase vérifie la somme de contrôle SHA-256 de l'archive, valide qu'elle ne contient que des fichiers réguliers et les membres attendus, contrôle chaque membre par rapport à `manifest.json`, puis restaure :
 
 - **Restaurer sur place (Restore in place) :** Redéploie l'application au commit/à la version sauvegardée et charge le dump de base de données ainsi que les volumes avant de démarrer les services.
-- **Restaurer en tant que nouvelle application (Restore as a new app) :** Crée une nouvelle application avec son propre dossier et ses propres domaines, chargée avec les données sauvegardées.
+- **Restaurer en tant que nouvelle application (Restore as a new app) :** Crée une nouvelle application avec son propre dossier et ses propres domaines, chargée avec les données sauvegardées (les sauvegardes contenant des volumes Docker `external` sont refusées).
 - **Télécharger l'archive :** Téléchargez les archives `.tar.zst` directement depuis le tableau de bord (permission `backup.download` ; pour les bases de données, nécessite également `database.credentials.reveal`).
+
+## Vérification d'archive vs. Restore Drills
+
+*Verify Archive* contrôle la somme SHA-256 et chaque membre par rapport à `manifest.json`, prouvant l'intégrité du fichier. Pour vérifier qu'une sauvegarde se restaure réellement sans erreur, lancez un **Restore Drill** automatisé (à la demande ou planifié) dans une copie jetable masquée — voir [Exercices de restauration (Restore Drills)](/fr/docs/backup-recovery/restore-drills).

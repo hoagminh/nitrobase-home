@@ -63,9 +63,9 @@ Tous les points de terminaison ci-dessous sont relatifs à `https://<your-panel>
 
 | Méthode | Chemin | Permission | Description |
 | :--- | :--- | :--- | :--- |
-| `POST` | `/git/inspect` | `app.view` | Inspecter un dépôt Git et détecter les paramètres de build (`readOnlyHint: true`). |
-| `POST` | `/git/credentials/deploy-key` | `app.source.manage` | Créer un identifiant de clé de déploiement SSH pour les dépôts Git. |
-| `POST` | `/git/credentials/token` | `app.source.manage` | Créer un identifiant de jeton d'accès personnel HTTPS pour les dépôts Git. |
+| `POST` | `/git/inspect` | `app.deploy` | Inspecter un dépôt Git et détecter les paramètres de build (`readOnlyHint: true`). |
+| `POST` | `/git/credentials/deploy-key` | `app.deploy` | Créer un identifiant de clé de déploiement SSH pour les dépôts Git. |
+| `POST` | `/git/credentials/token` | `app.deploy` | Créer un identifiant de jeton d'accès personnel HTTPS pour les dépôts Git. |
 | `POST` | `/git/apps/preflight` | `app.deploy` | Vérification préalable en lecture seule pour une nouvelle application Git (`readOnlyHint: true`). |
 | `POST` | `/git/apps` | `app.deploy` | Créer et déployer une application Git (exécute d'abord la vérification préalable ; nécessite `acknowledged: true`). |
 | `GET` | `/apps/{appId}/git` | `app.view` | Obtenir la source Git, le build et la configuration du webhook d'une application. |
@@ -89,16 +89,16 @@ Tous les points de terminaison ci-dessous sont relatifs à `https://<your-panel>
 | `GET` | `/databases/{databaseId}/size` | `database.view` | Obtenir l'utilisation actuelle du disque et les métriques de taille d'une base de données. |
 | `POST` | `/databases` | `database.manage` | Créer et provisionner une base de données autonome (utilise par défaut la version du moteur pour `version`). |
 | `POST` | `/databases/{databaseId}/upgrade` | `database.manage` | Mettre à niveau une base de données autonome vers une version plus récente. |
-| `GET` | `/apps/{appId}/databases` | `database.view` | Lister les bases de données autonomes liées à une application. |
+| `GET` | `/apps/{appId}/databases` | `app.view` | Lister les bases de données autonomes liées à une application. |
 | `POST` | `/databases/{databaseId}/links` | `database.manage` | Lier une base de données à une application (utilise par défaut la variable d'URL du moteur pour `urlEnv`). |
 | `POST` | `/databases/links/{linkId}/unlink` | `database.manage` | Dissocier une base de données d'une application. |
 | `POST` | `/databases/{databaseId}/query` | `database.manage` | Exécuter une requête en lecture seule sur une base de données (`readOnlyHint: true`). |
 | `POST` | `/databases/{databaseId}/execute` | `database.write` | Exécuter une instruction d'écriture/DDL sur une base de données (`destructiveHint: true`). |
-| `POST` | `/databases/{databaseId}/users/list` | `database.view` | Lister les bases de données et les utilisateurs dans une instance de base de données (`readOnlyHint: true`). |
+| `POST` | `/databases/{databaseId}/users/list` | `database.manage` | Lister les bases de données et les utilisateurs dans une instance de base de données (`readOnlyHint: true`). |
 | `POST` | `/databases/{databaseId}/databases` | `database.manage` | Créer une base de données logique dans une instance de base de données. |
-| `POST` | `/databases/{databaseId}/users` | `database.manage` | Créer un utilisateur/rôle de base de données. |
-| `POST` | `/databases/{databaseId}/grants` | `database.manage` | Accorder des privilèges à un utilisateur de base de données. |
-| `POST` | `/databases/{databaseId}/drop` | `database.manage` | Supprimer une base de données logique ou un utilisateur d'une instance. |
+| `POST` | `/databases/{databaseId}/users` | `database.write` | Créer un utilisateur/rôle de base de données. |
+| `POST` | `/databases/{databaseId}/grants` | `database.write` | Accorder des privilèges à un utilisateur de base de données. |
+| `POST` | `/databases/{databaseId}/drop` | `database.write` | Supprimer une base de données logique ou un utilisateur d'une instance. |
 
 ## Sauvegardes & Tâches
 
@@ -106,6 +106,9 @@ Tous les points de terminaison ci-dessous sont relatifs à `https://<your-panel>
 | :--- | :--- | :--- | :--- |
 | `GET` | `/apps/{appId}/backups` | `backup.view` | Lister les sauvegardes d'une application (de la plus récente à la plus ancienne). |
 | `POST` | `/apps/{appId}/backups` | `backup.create` | Démarrer une sauvegarde immédiate (`{ destinationId? }` ; utilise par défaut la destination de la planification). |
+| `POST` | `/backups/{backupId}/drills` | `backup.drill` | Lancer un restore drill dans une copie jetable masquée (`{ serverId? }` ; retourne `{ drillId, deploymentId }`). |
+| `GET` | `/apps/{appId}/drills` | `backup.view` | Lister les restore drills d'une application (du plus récent au plus ancien) avec statut et résumé des contrôles. |
+| `GET` | `/drills/{drillId}` | `backup.view` | Obtenir un restore drill avec tous les contrôles détaillés (`archive`, `volume`, `path`, `database`, `table`, `cleanup`). |
 | `GET` | `/backups/destinations` | `backup.view` | Lister les destinations de sauvegarde de l'équipe (`{ id, name, type }`, sans identifiants). |
 | `GET` | `/jobs` | `server.view` | Lister les tâches récentes de l'équipe (déploiements, sauvegardes, actions serveur). |
 | `GET` | `/jobs/{jobId}` | `server.view` | Obtenir le statut et les détails d'une tâche unique. |

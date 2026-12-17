@@ -12,7 +12,7 @@ Connect any Ubuntu or Debian VPS over SSH—or manage the machine Nitrobase runs
 - **Bring any VPS:** Add remote servers over SSH or bootstrap *Localhost*. Guided bootstrap previews every change before touching the host, and ownership markers prevent two panels from colliding over one server.
 - **Backends, not just containers:** First-class templates for Supabase, Appwrite, and PocketBase with generated secrets, credentials panels, and app-aware database + volume backups.
 - **Safe by default:** Every compose file—whether from a marketplace template or your own custom compose—passes through the same security policy (no host mounts outside the app folder, no privileged containers, no reserved labels or shared networks).
-- **Operations included:** Automated backups to S3, Cloudflare R2, Backblaze B2, or a local server folder with verified restores; live server/container monitoring and alerts; one-click updates with automatic rollback; moving apps between servers; a web terminal and database consoles.
+- **Operations included:** Automated backups to S3, Cloudflare R2, Backblaze B2, or a local server folder with automated restore drills and verified restores; live server/container monitoring and alerts; one-click updates with automatic rollback; moving apps between servers; a web terminal and database consoles.
 - **Automation & AI Agents:** Team-scoped REST API (`/api/v1`) with OpenAPI 3.1 and a stateless **MCP server** (`/api/mcp`) so AI agents like Claude Code and Cursor can inspect and operate your infrastructure safely.
 
 ## System Requirements

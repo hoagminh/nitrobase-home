@@ -29,5 +29,9 @@ Wenn ein Template sowohl `stop` als auch einen Datenbank-Dump vorsieht, stoppt N
 Nitrobase überprüft die SHA-256-Prüfsumme des Archivs, validiert, dass es nur reguläre Dateien und erwartete Elemente enthält, gleicht jedes Element mit `manifest.json` ab und führt anschließend die Wiederherstellung durch:
 
 - **An Ort und Stelle wiederherstellen (Restore in place):** Stellt die App auf dem gesicherten Commit/der gesicherten Version wieder bereit und lädt den Datenbank-Dump sowie die Volumes, bevor die Dienste gestartet werden.
-- **Als neue App wiederherstellen (Restore as a new app):** Erstellt eine neue App mit eigenem Verzeichnis und eigenen Domains, geladen mit den gesicherten Daten.
+- **Als neue App wiederherstellen (Restore as a new app):** Erstellt eine neue App mit eigenem Verzeichnis und eigenen Domains, geladen mit den gesicherten Daten (Backups mit als `external` markierten Docker-Volumes werden abgelehnt).
 - **Archiv herunterladen:** Laden Sie `.tar.zst`-Archive direkt aus dem Dashboard herunter (`backup.download`-Berechtigung; bei Datenbanken ist zusätzlich `database.credentials.reveal` erforderlich).
+
+## Archivprüfung vs. Restore Drills
+
+*Verify Archive* prüft die SHA-256-Prüfsumme und alle Bestandteile gegen `manifest.json` und beweist damit die Dateiintegrität. Um zu prüfen, ob sich ein Backup tatsächlich sauber wiederherstellen lässt, führen Sie einen automatisierten **Restore Drill** (manuell oder geplant) in einer versteckten Wegwerf-Kopie aus – siehe [Automatisierte Restore Drills](/de/docs/backup-recovery/restore-drills).

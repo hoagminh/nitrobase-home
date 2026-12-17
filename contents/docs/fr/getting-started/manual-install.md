@@ -16,7 +16,7 @@ Dans un répertoire vide, téléchargez `docker-compose.prod.yml` et `.env.examp
 
 ```bash
 mkdir nitrobase && cd nitrobase
-VERSION=0.2.0
+VERSION=0.3.0
 BASE=https://github.com/AydenGroup/nitrobase/releases/download/v$VERSION
 curl -fsSL -o compose.yaml "$BASE/docker-compose.prod.yml"
 curl -fsSL -o .env "$BASE/env.example"
@@ -63,7 +63,7 @@ Tout paramètre d'exécution défini dans `src/config/server.ts` peut être plac
 | `ENCRYPTION_KEY_PREVIOUS` | Non | Clés de chiffrement précédentes séparées par des virgules (la plus récente en premier) conservées après une rotation de clé afin que les anciennes sauvegardes restent restaurables. |
 | `SESSION_SECRET` | **Oui** | Au moins 32 caractères aléatoires. Scelle les cookies de session. |
 | `POSTGRES_PASSWORD` | **Oui*** | Utilisé par `docker-compose.prod.yml` pour le conteneur `postgres:16-alpine` inclus (utiliser de l'hexadécimal). |
-| `NITROBASE_VERSION` | **Oui*** | Étiquette d'image à exécuter (ex. `0.2.0`). Mis à jour automatiquement lors des mises à niveau depuis le panneau. |
+| `NITROBASE_VERSION` | **Oui*** | Étiquette d'image à exécuter (ex. `0.3.0`). Mis à jour automatiquement lors des mises à niveau depuis le panneau. |
 | `NITROBASE_IMAGE` | Non | Image du panneau sans étiquette (par défaut `ghcr.io/aydengroup/nitrobase`). |
 | `PANEL_BIND` | Non | Adresse et port d'écoute sur l'hôte (par défaut `0.0.0.0:3000`). Définir sur `127.0.0.1:3000` une fois derrière HTTPS. |
 | `APP_URL` | Non | URL publique du panneau (ex. `https://panel.example.com`). Les cookies de session ne sont marqués `Secure` que lorsque cette URL commence par `https://`. |

@@ -68,7 +68,7 @@ Der Installer ist **idempotent** – bei erneuter Ausführung bleiben Ihre Gehei
 
 | Option | Beschreibung |
 | :--- | :--- |
-| `--version <v>` | Bestimmtes Release installieren (z. B. `0.2.0`). Zum Wechseln der Version erneut ausführen. |
+| `--version <v>` | Bestimmtes Release installieren (z. B. `0.3.0`). Zum Wechseln der Version erneut ausführen. |
 | `--dir <path>` | Installationsverzeichnis (Standard `/opt/nitrobase`). |
 | `--panel-bind <addr:port>` | Host-Bind-Adresse (Standard `0.0.0.0:3000`; `127.0.0.1:3000`, wenn `--domain` gesetzt ist). |
 | `--domain <host>` | Panel über HTTPS via Traefik + Let's Encrypt bereitstellen; setzt `APP_URL` und `TRUST_PROXY=true`. |

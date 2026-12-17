@@ -75,6 +75,17 @@ en:
         and AI agent (operator) token presets, copyable Claude Code & Cursor
         snippets in Settings → API tokens, rate limiting, and full audit logging
         tagged channel: mcp.
+    - id: faq-9
+      question: What is the difference between Verify Archive and a Restore Drill?
+      answer: Verify Archive downloads a backup and checks its SHA-256 hash and
+        every member against manifest.json—proving the file is intact, not that
+        it actually restores. A Restore Drill (run on demand or on a schedule)
+        restores the backup into a hidden throwaway copy, starts only the
+        database service (never web, worker, or cron services, so your live app
+        is untouched and sends no emails or webhooks), compares volume/folder
+        file counts and bytes plus Postgres table row counts (and MySQL/MariaDB
+        table checks), then removes the copy automatically and alerts you on
+        backup.drill_failed.
 vi:
   faqItems:
     - id: faq-1
@@ -149,6 +160,16 @@ vi:
         (operator), đoạn cấu hình sao chép nhanh cho Claude Code & Cursor trong
         Settings → API tokens, rate limit và nhật ký kiểm toán gắn nhãn
         channel: mcp.
+    - id: faq-9
+      question: Verify Archive khác gì với Restore Drill (Diễn tập khôi phục)?
+      answer: Verify Archive tải bản sao lưu về và kiểm tra mã băm SHA-256 cùng từng
+        tệp theo manifest.json — chỉ chứng minh tệp không hỏng chứ chưa chứng
+        minh khôi phục được. Restore Drill (chạy thủ công hoặc theo lịch) khôi
+        phục thực sự vào một bản sao tạm ẩn, chỉ khởi động dịch vụ database
+        (không chạy web, worker hay cron nên ứng dụng thật hoàn toàn không bị ảnh
+        hưởng và không gửi nhầm email/webhook), đối chiếu số tệp/byte của volume
+        và thư mục cùng số dòng bảng Postgres (và kiểm tra bảng MySQL/MariaDB),
+        sau đó tự dọn sạch bản sao và cảnh báo qua sự kiện backup.drill_failed.
 de:
   faqItems:
     - id: faq-1
@@ -230,6 +251,17 @@ de:
         AI-Agent-(Operator)-Token-Presets, kopierbarer Claude-Code- & Cursor-Snippets
         unter Settings → API tokens, Rate-Limiting und vollständigem Audit-Logging
         mit dem Tag channel: mcp.
+    - id: faq-9
+      question: Was ist der Unterschied zwischen Verify Archive und einem Restore Drill?
+      answer: Verify Archive lädt ein Backup herunter und prüft SHA-256 sowie alle
+        Bestandteile gegen manifest.json – das beweist nur die Dateiintegrität,
+        nicht die Wiederherstellbarkeit. Ein Restore Drill (manuell oder geplant)
+        stellt das Backup in eine versteckte Wegwerf-Kopie wieder her, startet
+        nur den Datenbankdienst (niemals Web-, Worker- oder Cron-Dienste, sodass
+        die Live-App unberührt bleibt und keine E-Mails/Webhooks sendet),
+        vergleicht Datei- und Bytezahlen von Volumes/Ordnern sowie Postgres-Zeilenzahlen
+        (und MySQL/MariaDB-Tabellen), löscht die Kopie danach automatisch und
+        benachrichtigt bei backup.drill_failed.
 fr:
   faqItems:
     - id: faq-1
@@ -313,3 +345,15 @@ fr:
         extraits prêts à copier pour Claude Code & Cursor dans Settings → API
         tokens, une limitation de débit et une journalisation d'audit complète
         étiquetée channel: mcp.
+    - id: faq-9
+      question: Quelle est la différence entre Verify Archive et un Restore Drill ?
+      answer: Verify Archive télécharge une sauvegarde et vérifie son empreinte
+        SHA-256 ainsi que chaque fichier par rapport à manifest.json — ce qui
+        prouve l'intégrité du fichier, pas sa capacité à être restauré. Un
+        Restore Drill (à la demande ou planifié) restaure réellement la
+        sauvegarde dans une copie jetable masquée, démarre uniquement le service
+        de base de données (jamais le web, les workers ni les crons, laissant
+        l'application intacte sans envoyer d'e-mails ni de webhooks), compare
+        le nombre de fichiers/octets des volumes et dossiers ainsi que les lignes
+        des tables Postgres (et les tables MySQL/MariaDB), puis supprime la copie
+        et alerte en cas de backup.drill_failed.

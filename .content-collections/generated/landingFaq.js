@@ -41,6 +41,11 @@ export default {
         "id": "faq-8",
         "question": "Can AI coding agents like Claude Code or Cursor manage Nitrobase?",
         "answer": "Yes. Nitrobase exposes a stateless Streamable HTTP MCP server at /api/mcp authenticated with scoped nbk_... bearer tokens. Every non-streaming /api/v1 operation is automatically exposed as an MCP tool with read-only/destructive safety hints, dedicated AI agent (read-only) and AI agent (operator) token presets, copyable Claude Code & Cursor snippets in Settings → API tokens, rate limiting, and full audit logging tagged channel: mcp."
+      },
+      {
+        "id": "faq-9",
+        "question": "What is the difference between Verify Archive and a Restore Drill?",
+        "answer": "Verify Archive downloads a backup and checks its SHA-256 hash and every member against manifest.json—proving the file is intact, not that it actually restores. A Restore Drill (run on demand or on a schedule) restores the backup into a hidden throwaway copy, starts only the database service (never web, worker, or cron services, so your live app is untouched and sends no emails or webhooks), compares volume/folder file counts and bytes plus Postgres table row counts (and MySQL/MariaDB table checks), then removes the copy automatically and alerts you on backup.drill_failed."
       }
     ]
   },
@@ -85,6 +90,11 @@ export default {
         "id": "faq-8",
         "question": "Các AI coding agent như Claude Code hay Cursor có thể điều khiển Nitrobase không?",
         "answer": "Có. Nitrobase tích hợp sẵn máy chủ MCP Streamable HTTP stateless tại /api/mcp xác thực bằng Bearer token nbk_... phân quyền. Mọi endpoint /api/v1 (trừ stream SSE) đều tự động thành công cụ MCP có nhãn an toàn read-only/destructive, kèm preset AI agent (read-only) và AI agent (operator), đoạn cấu hình sao chép nhanh cho Claude Code & Cursor trong Settings → API tokens, rate limit và nhật ký kiểm toán gắn nhãn channel: mcp."
+      },
+      {
+        "id": "faq-9",
+        "question": "Verify Archive khác gì với Restore Drill (Diễn tập khôi phục)?",
+        "answer": "Verify Archive tải bản sao lưu về và kiểm tra mã băm SHA-256 cùng từng tệp theo manifest.json — chỉ chứng minh tệp không hỏng chứ chưa chứng minh khôi phục được. Restore Drill (chạy thủ công hoặc theo lịch) khôi phục thực sự vào một bản sao tạm ẩn, chỉ khởi động dịch vụ database (không chạy web, worker hay cron nên ứng dụng thật hoàn toàn không bị ảnh hưởng và không gửi nhầm email/webhook), đối chiếu số tệp/byte của volume và thư mục cùng số dòng bảng Postgres (và kiểm tra bảng MySQL/MariaDB), sau đó tự dọn sạch bản sao và cảnh báo qua sự kiện backup.drill_failed."
       }
     ]
   },
@@ -129,6 +139,11 @@ export default {
         "id": "faq-8",
         "question": "Können KI-Coding-Agenten wie Claude Code oder Cursor Nitrobase steuern?",
         "answer": "Ja. Nitrobase stellt einen zustandslosen Streamable-HTTP-MCP-Server unter /api/mcp bereit, der mit berechtigungsbegrenzten nbk_...-Bearer-Tokens authentifiziert wird. Jeder nicht-streamende /api/v1-Endpunkt wird automatisch als MCP-Tool mit Read-only-/Destructive-Sicherheitshinweisen bereitgestellt – inklusive dedizierter AI-Agent-(Read-only)- und AI-Agent-(Operator)-Token-Presets, kopierbarer Claude-Code- & Cursor-Snippets unter Settings → API tokens, Rate-Limiting und vollständigem Audit-Logging mit dem Tag channel: mcp."
+      },
+      {
+        "id": "faq-9",
+        "question": "Was ist der Unterschied zwischen Verify Archive und einem Restore Drill?",
+        "answer": "Verify Archive lädt ein Backup herunter und prüft SHA-256 sowie alle Bestandteile gegen manifest.json – das beweist nur die Dateiintegrität, nicht die Wiederherstellbarkeit. Ein Restore Drill (manuell oder geplant) stellt das Backup in eine versteckte Wegwerf-Kopie wieder her, startet nur den Datenbankdienst (niemals Web-, Worker- oder Cron-Dienste, sodass die Live-App unberührt bleibt und keine E-Mails/Webhooks sendet), vergleicht Datei- und Bytezahlen von Volumes/Ordnern sowie Postgres-Zeilenzahlen (und MySQL/MariaDB-Tabellen), löscht die Kopie danach automatisch und benachrichtigt bei backup.drill_failed."
       }
     ]
   },
@@ -173,6 +188,11 @@ export default {
         "id": "faq-8",
         "question": "Les agents de code IA comme Claude Code ou Cursor peuvent-ils piloter Nitrobase ?",
         "answer": "Oui. Nitrobase expose un serveur MCP Streamable HTTP sans état sur /api/mcp authentifié par des jetons Bearer nbk_... à portée limitée. Chaque opération /api/v1 non-streaming est automatiquement exposée comme outil MCP avec des indications de sécurité lecture seule/destructrice, des préréglages de jetons AI agent (read-only) et AI agent (operator), des extraits prêts à copier pour Claude Code & Cursor dans Settings → API tokens, une limitation de débit et une journalisation d'audit complète étiquetée channel: mcp."
+      },
+      {
+        "id": "faq-9",
+        "question": "Quelle est la différence entre Verify Archive et un Restore Drill ?",
+        "answer": "Verify Archive télécharge une sauvegarde et vérifie son empreinte SHA-256 ainsi que chaque fichier par rapport à manifest.json — ce qui prouve l'intégrité du fichier, pas sa capacité à être restauré. Un Restore Drill (à la demande ou planifié) restaure réellement la sauvegarde dans une copie jetable masquée, démarre uniquement le service de base de données (jamais le web, les workers ni les crons, laissant l'application intacte sans envoyer d'e-mails ni de webhooks), compare le nombre de fichiers/octets des volumes et dossiers ainsi que les lignes des tables Postgres (et les tables MySQL/MariaDB), puis supprime la copie et alerte en cas de backup.drill_failed."
       }
     ]
   }

@@ -29,5 +29,9 @@ When a template specifies both `stop` and a database dump, Nitrobase stops write
 Nitrobase verifies the archive's SHA-256 checksum, validates that it contains only regular files and expected members, checks every member against `manifest.json`, and then restores:
 
 - **Restore in place:** Redeploys the app at the backed-up commit/version and loads the database dump and volumes before starting services.
-- **Restore as a new app:** Creates a new app with its own folder and domains loaded with the backed-up data.
+- **Restore as a new app:** Creates a new app with its own folder and domains loaded with the backed-up data (backups containing Docker volumes marked `external` are refused).
 - **Download archive:** Download `.tar.zst` archives directly from the dashboard (`backup.download` permission; for databases, also requires `database.credentials.reveal`).
+
+## Verifying Backups vs. Restore Drills
+
+*Verify archive* checks the archive's SHA-256 checksum and every member against `manifest.json`, proving the file is intact. To verify that a backup actually restores cleanly, run an automated **Restore Drill** (on demand or on a schedule) into a hidden throwaway copy—see [Automated Restore Drills](/docs/backup-recovery/restore-drills).

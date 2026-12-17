@@ -68,7 +68,7 @@ Truyền tùy chọn sau `sudo bash -s --` (với script) hoặc sau tên image 
 
 | Tùy chọn | Ý nghĩa |
 | :--- | :--- |
-| `--version <v>` | Phiên bản cụ thể cần cài (ví dụ `0.2.0`). Chạy lại để đổi phiên bản. |
+| `--version <v>` | Phiên bản cụ thể cần cài (ví dụ `0.3.0`). Chạy lại để đổi phiên bản. |
 | `--dir <path>` | Thư mục cài đặt (mặc định `/opt/nitrobase`). |
 | `--panel-bind <addr:port>` | Địa chỉ lắng nghe của panel (mặc định `0.0.0.0:3000`; tự đổi thành `127.0.0.1:3000` khi dùng `--domain`). |
 | `--domain <host>` | Phục vụ panel qua HTTPS bằng Traefik + Let's Encrypt; tự thiết lập `APP_URL` và `TRUST_PROXY=true`. |

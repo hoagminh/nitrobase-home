@@ -12,7 +12,7 @@ Kết nối bất kỳ VPS Ubuntu hoặc Debian nào qua SSH — hoặc quản l
 - **Dùng bất kỳ VPS nào:** Thêm máy chủ từ xa qua SSH hoặc khởi tạo (bootstrap) chính *Localhost*. Trình khởi tạo luôn hiển thị trước mọi thay đổi trước khi tác động lên máy chủ, kèm dấu nhận diện sở hữu để hai bảng điều khiển không bao giờ xung đột trên cùng một máy chủ.
 - **Backend hoàn chỉnh, không chỉ container:** Template hạng nhất cho Supabase, Appwrite và PocketBase với bí mật tự sinh, bảng thông tin đăng nhập và cơ chế sao lưu chuẩn theo từng ứng dụng.
 - **An toàn mặc định:** Mọi file compose — dù từ marketplace hay custom compose — đều đi qua cùng một chính sách bảo mật (không mount host bên ngoài thư mục ứng dụng, không container privileged, không nhãn hoặc mạng nội bộ dành riêng).
-- **Vận hành trọn gói:** Sao lưu tự động lên S3, Cloudflare R2, Backblaze B2 hoặc thư mục máy chủ có xác minh khi khôi phục; giám sát máy chủ/container và cảnh báo trực tiếp; cập nhật 1-click có tự động rollback; di chuyển ứng dụng giữa các máy chủ; Web Terminal và console cơ sở dữ liệu.
+- **Vận hành trọn gói:** Sao lưu tự động lên S3, Cloudflare R2, Backblaze B2 hoặc thư mục máy chủ kèm diễn tập khôi phục tự động (Restore Drills) và khôi phục có xác minh; giám sát máy chủ/container và cảnh báo trực tiếp; cập nhật 1-click có tự động rollback; di chuyển ứng dụng giữa các máy chủ; Web Terminal và console cơ sở dữ liệu.
 - **Tự động hóa & AI Agents:** REST API phân quyền theo đội ngũ (`/api/v1`) kèm đặc tả OpenAPI 3.1 và **MCP server** stateless (`/api/mcp`) giúp AI agent như Claude Code hay Cursor kiểm tra và vận hành hạ tầng an toàn.
 
 ## Yêu cầu hệ thống

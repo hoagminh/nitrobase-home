@@ -63,9 +63,9 @@ All endpoints below are relative to `https://<your-panel>/api/v1` and require `A
 
 | Method | Path | Permission | Description |
 | :--- | :--- | :--- | :--- |
-| `POST` | `/git/inspect` | `app.view` | Inspect a Git repository and detect build settings (`readOnlyHint: true`). |
-| `POST` | `/git/credentials/deploy-key` | `app.source.manage` | Create an SSH deploy key credential for Git repositories. |
-| `POST` | `/git/credentials/token` | `app.source.manage` | Create an HTTPS personal access token credential for Git repositories. |
+| `POST` | `/git/inspect` | `app.deploy` | Inspect a Git repository and detect build settings (`readOnlyHint: true`). |
+| `POST` | `/git/credentials/deploy-key` | `app.deploy` | Create an SSH deploy key credential for Git repositories. |
+| `POST` | `/git/credentials/token` | `app.deploy` | Create an HTTPS personal access token credential for Git repositories. |
 | `POST` | `/git/apps/preflight` | `app.deploy` | Read-only pre-flight check for a new Git app (`readOnlyHint: true`). |
 | `POST` | `/git/apps` | `app.deploy` | Create and deploy a Git app (runs pre-flight first; requires `acknowledged: true`). |
 | `GET` | `/apps/{appId}/git` | `app.view` | Get Git source, build, and webhook configuration for an app. |
@@ -89,16 +89,16 @@ All endpoints below are relative to `https://<your-panel>/api/v1` and require `A
 | `GET` | `/databases/{databaseId}/size` | `database.view` | Get current disk usage and size metrics for a database. |
 | `POST` | `/databases` | `database.manage` | Create and provision a standalone database (defaults `version` to engine default). |
 | `POST` | `/databases/{databaseId}/upgrade` | `database.manage` | Upgrade a standalone database to a newer version. |
-| `GET` | `/apps/{appId}/databases` | `database.view` | List standalone databases linked to an app. |
+| `GET` | `/apps/{appId}/databases` | `app.view` | List standalone databases linked to an app. |
 | `POST` | `/databases/{databaseId}/links` | `database.manage` | Link a database to an app (defaults `urlEnv` to the engine's URL var). |
 | `POST` | `/databases/links/{linkId}/unlink` | `database.manage` | Unlink a database from an app. |
 | `POST` | `/databases/{databaseId}/query` | `database.manage` | Run a read-only query against a database (`readOnlyHint: true`). |
 | `POST` | `/databases/{databaseId}/execute` | `database.write` | Execute a write/DDL statement against a database (`destructiveHint: true`). |
-| `POST` | `/databases/{databaseId}/users/list` | `database.view` | List databases and users inside a database instance (`readOnlyHint: true`). |
+| `POST` | `/databases/{databaseId}/users/list` | `database.manage` | List databases and users inside a database instance (`readOnlyHint: true`). |
 | `POST` | `/databases/{databaseId}/databases` | `database.manage` | Create a logical database inside a database instance. |
-| `POST` | `/databases/{databaseId}/users` | `database.manage` | Create a database user/role. |
-| `POST` | `/databases/{databaseId}/grants` | `database.manage` | Grant privileges to a database user. |
-| `POST` | `/databases/{databaseId}/drop` | `database.manage` | Drop a logical database or user from an instance. |
+| `POST` | `/databases/{databaseId}/users` | `database.write` | Create a database user/role. |
+| `POST` | `/databases/{databaseId}/grants` | `database.write` | Grant privileges to a database user. |
+| `POST` | `/databases/{databaseId}/drop` | `database.write` | Drop a logical database or user from an instance. |
 
 ## Backups & Jobs
 
@@ -106,6 +106,9 @@ All endpoints below are relative to `https://<your-panel>/api/v1` and require `A
 | :--- | :--- | :--- | :--- |
 | `GET` | `/apps/{appId}/backups` | `backup.view` | List an app's backups (newest first). |
 | `POST` | `/apps/{appId}/backups` | `backup.create` | Start an immediate backup (`{ destinationId? }`; defaults to schedule's destination). |
+| `POST` | `/backups/{backupId}/drills` | `backup.drill` | Start a restore drill into a hidden throwaway copy (`{ serverId? }`; returns `{ drillId, deploymentId }`). |
+| `GET` | `/apps/{appId}/drills` | `backup.view` | List an app's restore drills (newest first) with status and per-check summaries. |
+| `GET` | `/drills/{drillId}` | `backup.view` | Get a single restore drill with all per-check results (`archive`, `volume`, `path`, `database`, `table`, `cleanup`). |
 | `GET` | `/backups/destinations` | `backup.view` | List team backup destinations (`{ id, name, type }`, no credentials). |
 | `GET` | `/jobs` | `server.view` | List recent team jobs (deploys, backups, server actions). |
 | `GET` | `/jobs/{jobId}` | `server.view` | Get status and details of a single job. |

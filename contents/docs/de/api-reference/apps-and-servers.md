@@ -63,9 +63,9 @@ Alle unten aufgeführten Endpunkte sind relativ zu `https://<your-panel>/api/v1`
 
 | Methode | Pfad | Berechtigung | Beschreibung |
 | :--- | :--- | :--- | :--- |
-| `POST` | `/git/inspect` | `app.view` | Ein Git-Repository untersuchen und Build-Einstellungen erkennen (`readOnlyHint: true`). |
-| `POST` | `/git/credentials/deploy-key` | `app.source.manage` | Eine SSH-Deploy-Key-Zugangsinformation für Git-Repositories erstellen. |
-| `POST` | `/git/credentials/token` | `app.source.manage` | Eine HTTPS-Personal-Access-Token-Zugangsinformation für Git-Repositories erstellen. |
+| `POST` | `/git/inspect` | `app.deploy` | Ein Git-Repository untersuchen und Build-Einstellungen erkennen (`readOnlyHint: true`). |
+| `POST` | `/git/credentials/deploy-key` | `app.deploy` | Eine SSH-Deploy-Key-Zugangsinformation für Git-Repositories erstellen. |
+| `POST` | `/git/credentials/token` | `app.deploy` | Eine HTTPS-Personal-Access-Token-Zugangsinformation für Git-Repositories erstellen. |
 | `POST` | `/git/apps/preflight` | `app.deploy` | Schreibgeschützte Vorabprüfung für eine neue Git-App (`readOnlyHint: true`). |
 | `POST` | `/git/apps` | `app.deploy` | Eine Git-App erstellen und bereitstellen (führt zuerst die Vorabprüfung aus; erfordert `acknowledged: true`). |
 | `GET` | `/apps/{appId}/git` | `app.view` | Git-Quelle, Build- und Webhook-Konfiguration für eine App abrufen. |
@@ -89,16 +89,16 @@ Alle unten aufgeführten Endpunkte sind relativ zu `https://<your-panel>/api/v1`
 | `GET` | `/databases/{databaseId}/size` | `database.view` | Aktuelle Festplattennutzung und Größenmetriken für eine Datenbank abrufen. |
 | `POST` | `/databases` | `database.manage` | Eine eigenständige Datenbank erstellen und bereitstellen (verwendet standardmäßig die Engine-Standardversion für `version`). |
 | `POST` | `/databases/{databaseId}/upgrade` | `database.manage` | Eine eigenständige Datenbank auf eine neuere Version aktualisieren. |
-| `GET` | `/apps/{appId}/databases` | `database.view` | Mit einer App verknüpfte eigenständige Datenbanken auflisten. |
+| `GET` | `/apps/{appId}/databases` | `app.view` | Mit einer App verknüpfte eigenständige Datenbanken auflisten. |
 | `POST` | `/databases/{databaseId}/links` | `database.manage` | Eine Datenbank mit einer App verknüpfen (verwendet standardmäßig die URL-Variable der Engine für `urlEnv`). |
 | `POST` | `/databases/links/{linkId}/unlink` | `database.manage` | Verknüpfung einer Datenbank mit einer App aufheben. |
 | `POST` | `/databases/{databaseId}/query` | `database.manage` | Eine schreibgeschützte Abfrage gegen eine Datenbank ausführen (`readOnlyHint: true`). |
 | `POST` | `/databases/{databaseId}/execute` | `database.write` | Eine Schreib-/DDL-Anweisung gegen eine Datenbank ausführen (`destructiveHint: true`). |
-| `POST` | `/databases/{databaseId}/users/list` | `database.view` | Datenbanken und Benutzer innerhalb einer Datenbankinstanz auflisten (`readOnlyHint: true`). |
+| `POST` | `/databases/{databaseId}/users/list` | `database.manage` | Datenbanken und Benutzer innerhalb einer Datenbankinstanz auflisten (`readOnlyHint: true`). |
 | `POST` | `/databases/{databaseId}/databases` | `database.manage` | Eine logische Datenbank innerhalb einer Datenbankinstanz erstellen. |
-| `POST` | `/databases/{databaseId}/users` | `database.manage` | Einen Datenbankbenutzer bzw. eine Rolle erstellen. |
-| `POST` | `/databases/{databaseId}/grants` | `database.manage` | Einem Datenbankbenutzer Berechtigungen erteilen. |
-| `POST` | `/databases/{databaseId}/drop` | `database.manage` | Eine logische Datenbank oder einen Benutzer aus einer Instanz löschen. |
+| `POST` | `/databases/{databaseId}/users` | `database.write` | Einen Datenbankbenutzer bzw. eine Rolle erstellen. |
+| `POST` | `/databases/{databaseId}/grants` | `database.write` | Einem Datenbankbenutzer Berechtigungen erteilen. |
+| `POST` | `/databases/{databaseId}/drop` | `database.write` | Eine logische Datenbank oder einen Benutzer aus einer Instanz löschen. |
 
 ## Backups & Jobs
 
@@ -106,6 +106,9 @@ Alle unten aufgeführten Endpunkte sind relativ zu `https://<your-panel>/api/v1`
 | :--- | :--- | :--- | :--- |
 | `GET` | `/apps/{appId}/backups` | `backup.view` | Backups einer App auflisten (neueste zuerst). |
 | `POST` | `/apps/{appId}/backups` | `backup.create` | Ein sofortiges Backup starten (`{ destinationId? }`; verwendet standardmäßig das Ziel des Zeitplans). |
+| `POST` | `/backups/{backupId}/drills` | `backup.drill` | Einen Restore Drill in einer versteckten Wegwerf-Kopie starten (`{ serverId? }`; gibt `{ drillId, deploymentId }` zurück). |
+| `GET` | `/apps/{appId}/drills` | `backup.view` | Restore Drills einer App auflisten (neueste zuerst) samt Status und Prüf-Zusammenfassung. |
+| `GET` | `/drills/{drillId}` | `backup.view` | Einen einzelnen Restore Drill mit allen Einzelprüfungen abrufen (`archive`, `volume`, `path`, `database`, `table`, `cleanup`). |
 | `GET` | `/backups/destinations` | `backup.view` | Backup-Ziele des Teams auflisten (`{ id, name, type }`, ohne Zugangsdaten). |
 | `GET` | `/jobs` | `server.view` | Letzte Team-Jobs auflisten (Deployments, Backups, Server-Aktionen). |
 | `GET` | `/jobs/{jobId}` | `server.view` | Status und Details eines einzelnen Jobs abrufen. |
