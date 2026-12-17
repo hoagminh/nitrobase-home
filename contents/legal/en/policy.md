@@ -38,7 +38,7 @@ When you visit `https://nitrobase.app` or download `https://nitrobase.app/instal
 
 - **Standard Hosting & CDN Logs:** Our web hosting/CDN infrastructure (Cloudflare) may process standard HTTP request metadata—such as IP address, browser user agent, requested URL, and timestamp—for security, DDoS mitigation, and reliability.
 - **Preferences:** Your browser stores lightweight local preferences (such as selected language `en`/`vi` and light/dark theme).
-- **Voluntary Communications:** If you email us at `hoagminhit@gmail.com` or submit an inquiry or update subscription on the website, we use your contact details solely to respond to your message or share requested product updates.
+- **Voluntary Communications:** If you email us at `support@nitrobase.app` or submit an inquiry or update subscription on the website, we use your contact details solely to respond to your message or share requested product updates.
 
 ## 4. How We Use Website Information
 
@@ -64,6 +64,6 @@ We may update this Privacy Policy from time to time to reflect changes in our we
 
 If you have questions about this Privacy Policy or wish to exercise your privacy rights, please contact us:
 
-- **Email:** hoagminhit@gmail.com
+- **Email:** support@nitrobase.app
 - **GitHub:** https://github.com/AydenGroup/nitrobase
 - **Website:** https://nitrobase.app

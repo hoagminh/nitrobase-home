@@ -83,9 +83,9 @@ export const Route = createFileRoute("/api/support")({
 
 				const fromEmail =
 					process.env.SUPPORT_FROM_EMAIL?.trim() ||
-					"Nitrobase Support <support@nitrobase.app>";
+					"Nitrobase Support <noreply@nitrobase.app>";
 				const toRaw =
-					process.env.SUPPORT_TO_EMAIL?.trim() || "hoagminhit@gmail.com";
+					process.env.SUPPORT_TO_EMAIL?.trim() || "support@nitrobase.app";
 				const toEmails = toRaw
 					.split(",")
 					.map((addr) => addr.trim())

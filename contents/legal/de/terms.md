@@ -68,6 +68,6 @@ Wir können diese Website-Bedingungen von Zeit zu Zeit aktualisieren, indem wir 
 
 Wenn Sie Fragen zu diesen Bedingungen oder zur Nitrobase-Lizenzierung haben, kontaktieren Sie uns bitte:
 
-- **E-Mail:** hoagminhit@gmail.com
+- **E-Mail:** support@nitrobase.app
 - **GitHub:** https://github.com/AydenGroup/nitrobase
 - **Website:** https://nitrobase.app

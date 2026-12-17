@@ -134,6 +134,8 @@
 	"Twitter": "Twitter",
 	"LinkedIn": "LinkedIn",
 	"Discord": "Discord",
+	"Could not subscribe right now. Please try again.": "Hiện chưa thể đăng ký. Vui lòng thử lại sau.",
+	"Network error. Please check your connection and try again.": "Lỗi mạng. Vui lòng kiểm tra kết nối và thử lại.",
 	"Self-host Supabase & BaaS, without the complexity.": "Tự host Supabase & BaaS, không còn rào cản phức tạp.",
 	"Nitrobase is a fair-source self-hosted PaaS & BaaS control panel. Connect any VPS, deploy Supabase, Appwrite, PocketBase, databases, or Git apps in minutes, and own your infrastructure 100%.": "Nitrobase là bảng điều khiển PaaS & BaaS tự lưu trữ theo mô hình fair-source. Kết nối bất kỳ VPS nào, triển khai Supabase, Appwrite, PocketBase, cơ sở dữ liệu hoặc kho Git trong vài phút và làm chủ hạ tầng 100%.",
 	"STAY UPDATED": "CẬP NHẬT THÔNG TIN",

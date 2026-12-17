@@ -10,7 +10,13 @@ import {
 	useMantineColorScheme,
 } from "@mantine/core";
 import { useLocation } from "@tanstack/react-router";
-import { ArrowRight, CheckCircle2, Mail, ShieldCheck } from "lucide-react";
+import {
+	ArrowRight,
+	CheckCircle2,
+	Loader2,
+	Mail,
+	ShieldCheck,
+} from "lucide-react";
 import { useState } from "react";
 import { FOOTER_SECTIONS } from "#/constants/landing";
 import { LocalizedLink } from "#/libs/i18n";
@@ -133,19 +139,53 @@ export function Footer() {
 	const location = useLocation();
 	const { colorScheme } = useMantineColorScheme();
 	const [email, setEmail] = useState("");
+	const [website, setWebsite] = useState("");
+	const [isSubscribing, setIsSubscribing] = useState(false);
 	const [isSubscribed, setIsSubscribed] = useState(false);
+	const [subscribeError, setSubscribeError] = useState<string | null>(null);
 
 	const isDark = colorScheme === "dark";
 	const isHomePage = /^\/(?:[a-z]{2}\/?)?$/.test(location.pathname);
 
-	const handleSubscribe = (e: React.FormEvent) => {
+	const handleSubscribe = async (e: React.FormEvent) => {
 		e.preventDefault();
-		if (email) {
+		const trimmedEmail = email.trim();
+		if (!trimmedEmail || isSubscribing) {
+			return;
+		}
+
+		setSubscribeError(null);
+		setIsSubscribing(true);
+
+		try {
+			const response = await fetch("/api/subscribe", {
+				method: "POST",
+				headers: { "Content-Type": "application/json" },
+				body: JSON.stringify({
+					email: trimmedEmail,
+					website,
+				}),
+			});
+
+			if (!response.ok) {
+				setSubscribeError(
+					i18n._("Could not subscribe right now. Please try again."),
+				);
+				return;
+			}
+
 			setIsSubscribed(true);
 			setEmail("");
+			setWebsite("");
 			setTimeout(() => {
 				setIsSubscribed(false);
-			}, 4000);
+			}, 5000);
+		} catch {
+			setSubscribeError(
+				i18n._("Network error. Please check your connection and try again."),
+			);
+		} finally {
+			setIsSubscribing(false);
 		}
 	};
 
@@ -258,28 +298,64 @@ export function Footer() {
 							</Text>
 						</div>
 					) : (
-						<form onSubmit={handleSubscribe} className={styles.newsletterForm}>
-							<Mail size={16} className={styles.mailIcon} />
-							<input
-								id="newsletter-email"
-								name="email"
-								type="email"
-								autoComplete="email"
-								aria-label={i18n._("Enter your email")}
-								placeholder={i18n._("Enter your email")}
-								value={email}
-								onChange={(e) => setEmail(e.target.value)}
-								className={styles.emailInput}
-								required
-							/>
-							<button
-								type="submit"
-								className={styles.arrowBtn}
-								aria-label={i18n._("Subscribe")}
+						<>
+							<form
+								onSubmit={handleSubscribe}
+								className={styles.newsletterForm}
 							>
-								<ArrowRight size={16} />
-							</button>
-						</form>
+								<Mail size={16} className={styles.mailIcon} />
+								<input
+									type="text"
+									name="website"
+									tabIndex={-1}
+									autoComplete="off"
+									aria-hidden="true"
+									value={website}
+									onChange={(e) => setWebsite(e.target.value)}
+									style={{
+										position: "absolute",
+										left: "-9999px",
+										width: "1px",
+										height: "1px",
+										opacity: 0,
+										pointerEvents: "none",
+									}}
+								/>
+								<input
+									id="newsletter-email"
+									name="email"
+									type="email"
+									autoComplete="email"
+									aria-label={i18n._("Enter your email")}
+									placeholder={i18n._("Enter your email")}
+									value={email}
+									onChange={(e) => {
+										setEmail(e.target.value);
+										if (subscribeError) setSubscribeError(null);
+									}}
+									className={styles.emailInput}
+									disabled={isSubscribing}
+									required
+								/>
+								<button
+									type="submit"
+									className={styles.arrowBtn}
+									aria-label={i18n._("Subscribe")}
+									disabled={isSubscribing}
+								>
+									{isSubscribing ? (
+										<Loader2 size={16} className="animate-spin" />
+									) : (
+										<ArrowRight size={16} />
+									)}
+								</button>
+							</form>
+							{subscribeError && (
+								<Text size="xs" c="red" mt={8}>
+									{subscribeError}
+								</Text>
+							)}
+						</>
 					)}
 				</div>
 			</div>

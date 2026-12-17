@@ -38,7 +38,7 @@ Lorsque vous visitez `https://nitrobase.app` ou téléchargez `https://nitrobase
 
 - **Journaux standards d'hébergement et de CDN :** Notre infrastructure d'hébergement/CDN (Cloudflare) peut traiter des métadonnées HTTP standards — telles que l'adresse IP, l'agent utilisateur du navigateur, l'URL demandée et l'horodatage — à des fins de sécurité, de protection DDoS et de fiabilité.
 - **Préférences :** Votre navigateur stocke des préférences locales légères (telles que la langue sélectionnée `en`/`vi`/`de`/`fr` et le thème clair/sombre).
-- **Communications volontaires :** Si vous nous écrivez à `hoagminhit@gmail.com` ou soumettez une demande ou une inscription aux actualités sur le site, nous utilisons vos coordonnées uniquement pour répondre à votre message ou partager les mises à jour produit demandées.
+- **Communications volontaires :** Si vous nous écrivez à `support@nitrobase.app` ou soumettez une demande ou une inscription aux actualités sur le site, nous utilisons vos coordonnées uniquement pour répondre à votre message ou partager les mises à jour produit demandées.
 
 ## 4. Comment nous utilisons les informations du site web
 
@@ -64,6 +64,6 @@ Nous pouvons mettre à jour cette Politique de confidentialité de temps à autr
 
 Si vous avez des questions concernant cette Politique de confidentialité ou souhaitez exercer vos droits, veuillez nous contacter :
 
-- **E-mail :** hoagminhit@gmail.com
+- **E-mail :** support@nitrobase.app
 - **GitHub :** https://github.com/AydenGroup/nitrobase
 - **Site web :** https://nitrobase.app

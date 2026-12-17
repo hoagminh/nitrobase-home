@@ -38,7 +38,7 @@ Khi bạn truy cập `https://nitrobase.app` hoặc tải `https://nitrobase.app
 
 - **Nhật ký máy chủ/CDN tiêu chuẩn:** Hạ tầng lưu trữ/CDN của website (Cloudflare) có thể xử lý siêu dữ liệu yêu cầu HTTP cơ bản — như địa chỉ IP, trình duyệt (user agent), đường dẫn yêu cầu và thời điểm truy cập — nhằm đảm bảo bảo mật, chống tấn công DDoS và duy trì ổn định hệ thống.
 - **Tùy chọn hiển thị:** Trình duyệt lưu các tùy chọn nhẹ ở phía người dùng (ngôn ngữ `en`/`vi` và giao diện sáng/tối).
-- **Thông tin bạn chủ động gửi:** Nếu bạn gửi email tới `hoagminhit@gmail.com` hoặc gửi yêu cầu liên hệ/đăng ký nhận tin trên website, chúng tôi chỉ dùng thông tin liên hệ đó để phản hồi yêu cầu hoặc gửi thông báo cập nhật bạn đã đăng ký.
+- **Thông tin bạn chủ động gửi:** Nếu bạn gửi email tới `support@nitrobase.app` hoặc gửi yêu cầu liên hệ/đăng ký nhận tin trên website, chúng tôi chỉ dùng thông tin liên hệ đó để phản hồi yêu cầu hoặc gửi thông báo cập nhật bạn đã đăng ký.
 
 ## 4. Mục đích sử dụng thông tin trên Website
 
@@ -64,6 +64,6 @@ Chúng tôi có thể cập nhật Chính sách Bảo mật này khi website ho�
 
 Nếu bạn có bất kỳ câu hỏi nào về Chính sách Bảo mật hoặc muốn thực hiện quyền riêng tư của mình, vui lòng liên hệ:
 
-- **Email:** hoagminhit@gmail.com
+- **Email:** support@nitrobase.app
 - **GitHub:** https://github.com/AydenGroup/nitrobase
 - **Website:** https://nitrobase.app

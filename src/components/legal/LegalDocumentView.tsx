@@ -168,7 +168,7 @@ export function LegalDocumentView({ doc, activeSlug }: LegalDocumentViewProps) {
 								</Text>
 								<Button
 									component="a"
-									href="mailto:hoagminhit@gmail.com"
+									href="mailto:support@nitrobase.app"
 									leftSection={<Mail size={16} />}
 									fullWidth
 									className={styles.contactBtn}

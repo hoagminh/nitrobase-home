@@ -134,6 +134,8 @@
 	"Twitter": "Twitter",
 	"LinkedIn": "LinkedIn",
 	"Discord": "Discord",
+	"Could not subscribe right now. Please try again.": "Impossible de s'abonner pour le moment. Veuillez réessayer.",
+	"Network error. Please check your connection and try again.": "Erreur réseau. Veuillez vérifier votre connexion et réessayer.",
 	"Self-host Supabase & BaaS, without the complexity.": "Auto-hébergez Supabase & BaaS, sans la complexité.",
 	"Nitrobase is a fair-source self-hosted PaaS & BaaS control panel. Connect any VPS, deploy Supabase, Appwrite, PocketBase, databases, or Git apps in minutes, and own your infrastructure 100%.": "Nitrobase est un panneau de contrôle PaaS & BaaS auto-hébergé en fair-source. Connectez n'importe quel VPS, déployez Supabase, Appwrite, PocketBase, des bases de données ou des apps Git en quelques minutes et gardez 100 % du contrôle sur votre infrastructure.",
 	"STAY UPDATED": "RESTEZ INFORMÉ",

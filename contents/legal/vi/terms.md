@@ -68,6 +68,6 @@ Chúng tôi có thể cập nhật Điều khoản website này theo thời gian
 
 Nếu bạn có câu hỏi về Điều khoản này hoặc giấy phép Nitrobase, vui lòng liên hệ:
 
-- **Email:** hoagminhit@gmail.com
+- **Email:** support@nitrobase.app
 - **GitHub:** https://github.com/AydenGroup/nitrobase
 - **Website:** https://nitrobase.app

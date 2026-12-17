@@ -38,7 +38,7 @@ Wenn Sie `https://nitrobase.app` besuchen oder `https://nitrobase.app/install.sh
 
 - **Standard-Hosting- & CDN-Logs:** Unsere Webhosting-/CDN-Infrastruktur (Cloudflare) kann standardmäßige HTTP-Anfrage-Metadaten – wie IP-Adresse, Browser-User-Agent, angeforderte URL und Zeitstempel – für Sicherheit, DDoS-Schutz und Zuverlässigkeit verarbeiten.
 - **Einstellungen:** Ihr Browser speichert schlanke lokale Einstellungen (wie die gewählte Sprache `en`/`vi`/`de`/`fr` und das helle/dunkle Farbschema).
-- **Freiwillige Kommunikation:** Wenn Sie uns an `hoagminhit@gmail.com` schreiben oder auf der Website eine Anfrage bzw. Update-Anmeldung absenden, verwenden wir Ihre Kontaktdaten ausschließlich zur Beantwortung Ihrer Nachricht oder zum Versand gewünschter Produktupdates.
+- **Freiwillige Kommunikation:** Wenn Sie uns an `support@nitrobase.app` schreiben oder auf der Website eine Anfrage bzw. Update-Anmeldung absenden, verwenden wir Ihre Kontaktdaten ausschließlich zur Beantwortung Ihrer Nachricht oder zum Versand gewünschter Produktupdates.
 
 ## 4. Wie wir Website-Informationen verwenden
 
@@ -64,6 +64,6 @@ Wir können diese Datenschutzerklärung von Zeit zu Zeit aktualisieren, um Ände
 
 Wenn Sie Fragen zu dieser Datenschutzerklärung haben oder Ihre Datenschutzrechte ausüben möchten, kontaktieren Sie uns bitte:
 
-- **E-Mail:** hoagminhit@gmail.com
+- **E-Mail:** support@nitrobase.app
 - **GitHub:** https://github.com/AydenGroup/nitrobase
 - **Website:** https://nitrobase.app

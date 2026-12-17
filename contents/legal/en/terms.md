@@ -68,6 +68,6 @@ We may update these website Terms from time to time by posting a revised version
 
 If you have questions about these Terms or Nitrobase licensing, please contact us:
 
-- **Email:** hoagminhit@gmail.com
+- **Email:** support@nitrobase.app
 - **GitHub:** https://github.com/AydenGroup/nitrobase
 - **Website:** https://nitrobase.app

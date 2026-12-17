@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as Char123LocaleChar125RouteRouteImport } from './routes/{-$locale}/route'
+import { Route as ApiSubscribeRouteImport } from './routes/api/subscribe'
 import { Route as ApiSupportRouteImport } from './routes/api/support'
 import { Route as Char123LocaleChar125IndexRouteImport } from './routes/{-$locale}/index'
 import { Route as Char123LocaleChar125LoginRouteImport } from './routes/{-$locale}/login'
@@ -17,6 +18,7 @@ import { Route as Char123LocaleChar125PolicyRouteImport } from './routes/{-$loca
 import { Route as Char123LocaleChar125TermsOfServiceRouteImport } from './routes/{-$locale}/terms-of-service'
 import { Route as ApiAuthIndexRouteImport } from './routes/api/auth/index'
 import { Route as ApiAuthCallbackRouteImport } from './routes/api/auth/callback'
+import { Route as ApiWebhooksReleaseRouteImport } from './routes/api/webhooks/release'
 import { Route as Char123LocaleChar125DocsIndexRouteImport } from './routes/{-$locale}/docs/index'
 import { Route as Char123LocaleChar125DocsSplatRouteImport } from './routes/{-$locale}/docs/$'
 
@@ -26,6 +28,11 @@ const Char123LocaleChar125RouteRoute =
     path: '/{-$locale}',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiSubscribeRoute = ApiSubscribeRouteImport.update({
+  id: '/api/subscribe',
+  path: '/api/subscribe',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiSupportRoute = ApiSupportRouteImport.update({
   id: '/api/support',
   path: '/api/support',
@@ -65,6 +72,11 @@ const ApiAuthCallbackRoute = ApiAuthCallbackRouteImport.update({
   path: '/api/auth/callback',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiWebhooksReleaseRoute = ApiWebhooksReleaseRouteImport.update({
+  id: '/api/webhooks/release',
+  path: '/api/webhooks/release',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const Char123LocaleChar125DocsIndexRoute =
   Char123LocaleChar125DocsIndexRouteImport.update({
     id: '/docs/',
@@ -80,23 +92,27 @@ const Char123LocaleChar125DocsSplatRoute =
 
 export interface FileRoutesByFullPath {
   '/{-$locale}': typeof Char123LocaleChar125RouteRouteWithChildren
+  '/api/subscribe': typeof ApiSubscribeRoute
   '/api/support': typeof ApiSupportRoute
   '/{-$locale}/login': typeof Char123LocaleChar125LoginRoute
   '/{-$locale}/policy': typeof Char123LocaleChar125PolicyRoute
   '/{-$locale}/terms-of-service': typeof Char123LocaleChar125TermsOfServiceRoute
   '/{-$locale}/': typeof Char123LocaleChar125IndexRoute
   '/api/auth/callback': typeof ApiAuthCallbackRoute
+  '/api/webhooks/release': typeof ApiWebhooksReleaseRoute
   '/{-$locale}/docs/$': typeof Char123LocaleChar125DocsSplatRoute
   '/api/auth/': typeof ApiAuthIndexRoute
   '/{-$locale}/docs/': typeof Char123LocaleChar125DocsIndexRoute
 }
 export interface FileRoutesByTo {
+  '/api/subscribe': typeof ApiSubscribeRoute
   '/api/support': typeof ApiSupportRoute
   '/{-$locale}/login': typeof Char123LocaleChar125LoginRoute
   '/{-$locale}/policy': typeof Char123LocaleChar125PolicyRoute
   '/{-$locale}/terms-of-service': typeof Char123LocaleChar125TermsOfServiceRoute
   '/{-$locale}': typeof Char123LocaleChar125IndexRoute
   '/api/auth/callback': typeof ApiAuthCallbackRoute
+  '/api/webhooks/release': typeof ApiWebhooksReleaseRoute
   '/{-$locale}/docs/$': typeof Char123LocaleChar125DocsSplatRoute
   '/api/auth': typeof ApiAuthIndexRoute
   '/{-$locale}/docs': typeof Char123LocaleChar125DocsIndexRoute
@@ -104,12 +120,14 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/{-$locale}': typeof Char123LocaleChar125RouteRouteWithChildren
+  '/api/subscribe': typeof ApiSubscribeRoute
   '/api/support': typeof ApiSupportRoute
   '/{-$locale}/login': typeof Char123LocaleChar125LoginRoute
   '/{-$locale}/policy': typeof Char123LocaleChar125PolicyRoute
   '/{-$locale}/terms-of-service': typeof Char123LocaleChar125TermsOfServiceRoute
   '/{-$locale}/': typeof Char123LocaleChar125IndexRoute
   '/api/auth/callback': typeof ApiAuthCallbackRoute
+  '/api/webhooks/release': typeof ApiWebhooksReleaseRoute
   '/{-$locale}/docs/$': typeof Char123LocaleChar125DocsSplatRoute
   '/api/auth/': typeof ApiAuthIndexRoute
   '/{-$locale}/docs/': typeof Char123LocaleChar125DocsIndexRoute
@@ -118,35 +136,41 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/{-$locale}'
+    | '/api/subscribe'
     | '/api/support'
     | '/{-$locale}/login'
     | '/{-$locale}/policy'
     | '/{-$locale}/terms-of-service'
     | '/{-$locale}/'
     | '/api/auth/callback'
+    | '/api/webhooks/release'
     | '/{-$locale}/docs/$'
     | '/api/auth/'
     | '/{-$locale}/docs/'
   fileRoutesByTo: FileRoutesByTo
   to:
+    | '/api/subscribe'
     | '/api/support'
     | '/{-$locale}/login'
     | '/{-$locale}/policy'
     | '/{-$locale}/terms-of-service'
     | '/{-$locale}'
     | '/api/auth/callback'
+    | '/api/webhooks/release'
     | '/{-$locale}/docs/$'
     | '/api/auth'
     | '/{-$locale}/docs'
   id:
     | '__root__'
     | '/{-$locale}'
+    | '/api/subscribe'
     | '/api/support'
     | '/{-$locale}/login'
     | '/{-$locale}/policy'
     | '/{-$locale}/terms-of-service'
     | '/{-$locale}/'
     | '/api/auth/callback'
+    | '/api/webhooks/release'
     | '/{-$locale}/docs/$'
     | '/api/auth/'
     | '/{-$locale}/docs/'
@@ -154,8 +178,10 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   Char123LocaleChar125RouteRoute: typeof Char123LocaleChar125RouteRouteWithChildren
+  ApiSubscribeRoute: typeof ApiSubscribeRoute
   ApiSupportRoute: typeof ApiSupportRoute
   ApiAuthCallbackRoute: typeof ApiAuthCallbackRoute
+  ApiWebhooksReleaseRoute: typeof ApiWebhooksReleaseRoute
   ApiAuthIndexRoute: typeof ApiAuthIndexRoute
 }
 
@@ -166,6 +192,13 @@ declare module '@tanstack/react-router' {
       path: '/{-$locale}'
       fullPath: '/{-$locale}'
       preLoaderRoute: typeof Char123LocaleChar125RouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/subscribe': {
+      id: '/api/subscribe'
+      path: '/api/subscribe'
+      fullPath: '/api/subscribe'
+      preLoaderRoute: typeof ApiSubscribeRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/support': {
@@ -217,6 +250,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiAuthCallbackRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/webhooks/release': {
+      id: '/api/webhooks/release'
+      path: '/api/webhooks/release'
+      fullPath: '/api/webhooks/release'
+      preLoaderRoute: typeof ApiWebhooksReleaseRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/{-$locale}/docs/': {
       id: '/{-$locale}/docs/'
       path: '/docs'
@@ -261,8 +301,10 @@ const Char123LocaleChar125RouteRouteWithChildren =
 
 const rootRouteChildren: RootRouteChildren = {
   Char123LocaleChar125RouteRoute: Char123LocaleChar125RouteRouteWithChildren,
+  ApiSubscribeRoute: ApiSubscribeRoute,
   ApiSupportRoute: ApiSupportRoute,
   ApiAuthCallbackRoute: ApiAuthCallbackRoute,
+  ApiWebhooksReleaseRoute: ApiWebhooksReleaseRoute,
   ApiAuthIndexRoute: ApiAuthIndexRoute,
 }
 export const routeTree = rootRouteImport
