@@ -58,52 +58,6 @@
 
 ---
 
-## Project Structure
-
-```text
-├── collections/                  # Content Collections schema definitions
-│   ├── author.ts                 # Authors schema
-│   ├── docs.ts                   # Documentation schema, callouts & Shiki plugins
-│   ├── landing.ts                # Landing page CMS content schemas
-│   ├── legal.ts                  # Privacy Policy and Terms of Service schema
-│   └── settings.ts               # Global SEO configuration schema
-├── contents/                     # Raw Markdown & YAML content
-│   ├── docs/                     # Bilingual documentation (37 EN + 37 VI guides)
-│   │   ├── en/                   # English documentation
-│   │   └── vi/                   # Vietnamese documentation
-│   ├── landing/                  # Modular landing copy (faq, features, tech-partners, workflow-steps...)
-│   ├── legal/                    # Multilingual legal pages (en/vi policy.md, terms.md)
-│   └── settings/                 # Global SEO configuration (seo.yaml)
-├── public/                       # Static public assets
-│   ├── admin/                    # Sveltia CMS configuration and entry
-│   ├── assets/landing/           # Brand logo assets (logo-dark.svg/png, logo-light.svg/png)
-│   ├── uploads/                  # Landing & CMS media assets (step-1..3.png, logos...)
-│   └── install.sh                # Public VPS installer served at https://nitrobase.app/install.sh (LF)
-├── src/
-│   ├── components/
-│   │   ├── auth/                 # Sign In form & background canvas
-│   │   ├── docs/                 # DocsView layout, sidebar navigation, Mermaid & copy buttons
-│   │   ├── landing/              # Hero, HeroWorkflowCanvas, Navbar, Features, HowItWorks, FAQ, CTA, Footer
-│   │   └── legal/                # LegalDocumentView reading component
-│   ├── constants/                # Docs navigation tree & landing link constants
-│   ├── libs/
-│   │   ├── auth.ts               # CMS OAuth helpers
-│   │   ├── i18n.ts               # Lingui setup, Locale utilities, LocalizedLink
-│   │   ├── landing.ts            # Landing collection data hook
-│   │   └── seo.ts                # SEO metadata generator helper
-│   ├── locales/                  # Lingui JSON & compiled JS catalogs (en, vi)
-│   ├── routes/                   # TanStack Router file-based route hierarchy
-│   │   ├── __root.tsx            # HTML root document, MantineProvider & DevTools
-│   │   ├── api/                  # CMS GitHub OAuth API routes
-│   │   └── {-$locale}/           # Locale-prefixed routes (/, /vi, /docs/$, /login, /policy, /terms-of-service)
-│   └── theme/                    # Mantine custom typography and color theme
-├── .gitattributes                # Enforces LF line endings for *.sh scripts
-├── content-collections.ts        # Content Collections root configuration
-└── vite.config.ts                # Vite, Rolldown Babel macros & Cloudflare plugins
-```
-
----
-
 ## Getting Started
 
 ### Prerequisites
