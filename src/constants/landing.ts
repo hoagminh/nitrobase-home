@@ -10,6 +10,7 @@ export const NAV_LINKS: INavLink[] = [
 	{ id: "features", label: msg({ id: "Features" }), href: "#features" },
 	{ id: "faq", label: msg({ id: "FAQ" }), href: "#faq" },
 	{ id: "docs", label: msg({ id: "Docs" }), href: "/docs" },
+	{ id: "blog", label: msg({ id: "Blog" }), href: "/blog" },
 ];
 
 export const FOOTER_SECTIONS: IFooterSection[] = [
@@ -35,6 +36,11 @@ export const FOOTER_SECTIONS: IFooterSection[] = [
 		id: "company",
 		title: msg({ id: "COMPANY" }),
 		links: [
+			{
+				id: "blog",
+				label: msg({ id: "Blog" }),
+				href: "/blog",
+			},
 			{
 				id: "privacy-policy",
 				label: msg({ id: "Privacy Policy" }),

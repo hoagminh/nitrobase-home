@@ -1,0 +1,43 @@
+---
+title: "Nitrobase v0.3.0: Automatisierte Restore Drills & 68 MCP-Tools"
+description: "Überprüfen Sie Ihre PostgreSQL- und Supabase-Backups mit isolierten Restore Drills, mehrsprachigen Benachrichtigungen und erweiterten KI-Agent-Tools."
+publishedAt: "2026-12-17"
+author: "hoagminh"
+category: "release"
+tags:
+  - "v0.3.0"
+  - "restore-drills"
+  - "postgresql"
+  - "mcp"
+coverImage: "/uploads/blog-v0-3-0-cover.jpg"
+featured: true
+draft: false
+---
+
+Ein Backup, das nie getestet wurde, ist nur Hoffnung. Mit **Nitrobase v0.3.0** führen wir **Automated Restore Drills** ein, um jedes Backup in einem isolierten Container Ende-zu-Ende zu prüfen.
+
+## Warum automatisierte Restore Drills wichtig sind
+
+1. Startet einen temporären PostgreSQL-Container auf Ihrem VPS.
+2. Stellt das neueste verschlüsselte Backup in dieser isolierten Instanz wieder her.
+3. Führt Integritäts- und Gesundheitsprüfungen durch.
+4. Räumt den temporären Container automatisch auf und protokolliert das Ergebnis.
+
+:::tip[Keine Auswirkung auf Produktion]
+Restore Drills laufen vollständig isoliert. Ihre produktiven PostgreSQL- oder Supabase-Datenbanken werden nicht unterbrochen.
+:::
+
+## Drill per API auslösen
+
+```bash
+curl -X POST https://your-vps.example.com/api/apps/my-postgres/backups/drill \
+  -H "Authorization: Bearer $NITROBASE_TOKEN"
+```
+
+## Auf v0.3.0 aktualisieren
+
+```bash
+curl -fsSL https://nitrobase.app/install.sh | bash
+```
+
+Besuchen Sie unsere [Discord-Community](https://discord.gg/MAxGYSTFY) oder lesen Sie die [Restore-Drills-Dokumentation](/de/docs/backup-recovery/restore-drills).

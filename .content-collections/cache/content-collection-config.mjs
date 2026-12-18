@@ -24,20 +24,57 @@ var authors = defineCollection({
   }
 });
 
-// collections/docs.ts
+// collections/blog.ts
 import { defineCollection as defineCollection2 } from "@content-collections/core";
 import { compileMarkdown } from "@content-collections/markdown";
 import rehypeShiki from "@shikijs/rehype";
 import remarkGfm from "remark-gfm";
 import { z as z2 } from "zod";
-var docs = defineCollection2({
-  name: "docs",
-  directory: "contents/docs",
+function slugifyHeading(text) {
+  return text.toLowerCase().replace(/<[^>]+>/g, "").replace(/[^\p{L}\p{N}\s-]/gu, "").trim().replace(/\s+/g, "-");
+}
+function extractHeadings(markdown) {
+  const headings = [];
+  const lines = markdown.split(/\r?\n/);
+  let inCodeBlock = false;
+  for (const line of lines) {
+    if (/^```/.test(line.trim())) {
+      inCodeBlock = !inCodeBlock;
+      continue;
+    }
+    if (inCodeBlock) continue;
+    const match = line.match(/^(#{2,3})\s+(.+)$/);
+    if (match) {
+      const level = match[1].length;
+      const rawText = match[2].replace(/\s+#*$/, "").trim();
+      const id = slugifyHeading(rawText);
+      if (id) {
+        headings.push({ id, text: rawText, level });
+      }
+    }
+  }
+  return headings;
+}
+function estimateReadingTimeMinutes(markdown) {
+  const plainText = markdown.replace(/```[\s\S]*?```/g, " ").replace(/`[^`]*`/g, " ").replace(/!\[.*?\]\(.*?\)/g, " ").replace(/\[([^\]]+)\]\([^)]+\)/g, "$1").replace(/[#>*_~\-|]/g, " ").trim();
+  const words = plainText ? plainText.split(/\s+/).length : 0;
+  return Math.max(1, Math.ceil(words / 200));
+}
+var posts = defineCollection2({
+  name: "posts",
+  directory: "contents/blog",
   include: "**/*.md",
   schema: z2.object({
     title: z2.string(),
-    description: z2.string().nullable().optional(),
-    order: z2.number().nullable().optional()
+    description: z2.string(),
+    publishedAt: z2.string(),
+    updatedAt: z2.string().nullable().optional(),
+    author: z2.string().default("hoagminh"),
+    category: z2.enum(["release", "engineering", "tutorial", "announcement"]).default("engineering"),
+    tags: z2.array(z2.string()).default([]),
+    coverImage: z2.string().nullable().optional(),
+    featured: z2.boolean().optional().default(false),
+    draft: z2.boolean().optional().default(false)
   }),
   transform: async (doc, context) => {
     const contentWithCallouts = doc.content.replace(
@@ -76,6 +113,72 @@ ${body.trim()}
     const normalized = doc._meta.path.replace(/\\/g, "/");
     const pathParts = normalized.split("/");
     const locale = pathParts[0] || "en";
+    const slug = pathParts.slice(1).join("/").replace(/\.md$/, "");
+    const readingTimeMinutes = estimateReadingTimeMinutes(doc.content);
+    const headings = extractHeadings(doc.content);
+    return {
+      ...doc,
+      slug,
+      locale,
+      html,
+      readingTimeMinutes,
+      headings
+    };
+  }
+});
+
+// collections/docs.ts
+import { defineCollection as defineCollection3 } from "@content-collections/core";
+import { compileMarkdown as compileMarkdown2 } from "@content-collections/markdown";
+import rehypeShiki2 from "@shikijs/rehype";
+import remarkGfm2 from "remark-gfm";
+import { z as z3 } from "zod";
+var docs = defineCollection3({
+  name: "docs",
+  directory: "contents/docs",
+  include: "**/*.md",
+  schema: z3.object({
+    title: z3.string(),
+    description: z3.string().nullable().optional(),
+    order: z3.number().nullable().optional()
+  }),
+  transform: async (doc, context) => {
+    const contentWithCallouts = doc.content.replace(
+      /:::(note|tip|caution|warning|info|danger)(?:\[(.*?)\])?\r?\n([\s\S]*?):::/g,
+      (_, rawType, rawTitle, body) => {
+        const type = rawType.toLowerCase();
+        const title = rawTitle?.trim() || type.toUpperCase();
+        return `<div class="docCallout docCallout-${type}"><div class="docCalloutHeader"><span class="docCalloutBadge">${type.toUpperCase()}</span><span class="docCalloutTitle">${title}</span></div><div class="docCalloutContent">
+
+${body.trim()}
+
+</div></div>`;
+      }
+    );
+    const html = await compileMarkdown2(
+      context,
+      { ...doc, content: contentWithCallouts },
+      {
+        allowDangerousHtml: true,
+        remarkPlugins: [remarkGfm2],
+        rehypePlugins: [
+          [
+            rehypeShiki2,
+            {
+              themes: {
+                light: "github-light",
+                dark: "github-dark"
+              },
+              defaultColor: false,
+              addLanguageClass: true
+            }
+          ]
+        ]
+      }
+    );
+    const normalized = doc._meta.path.replace(/\\/g, "/");
+    const pathParts = normalized.split("/");
+    const locale = pathParts[0] || "en";
     const section = pathParts.length > 2 ? pathParts[1] : "getting-started";
     const slug = pathParts.slice(1).join("/").replace(/\.md$/, "");
     return {
@@ -90,22 +193,22 @@ ${body.trim()}
 
 // collections/landing.ts
 import { defineSingleton } from "@content-collections/core";
-import { z as z3 } from "zod";
-var techPartnerSchema = z3.object({
-  id: z3.string(),
-  name: z3.string(),
-  logoUrl: z3.string()
+import { z as z4 } from "zod";
+var techPartnerSchema = z4.object({
+  id: z4.string(),
+  name: z4.string(),
+  logoUrl: z4.string()
 });
-var workflowStepSchema = z3.object({
-  step: z3.number(),
-  badgeKey: z3.string(),
-  title: z3.string(),
-  desc: z3.string(),
-  imageUrl: z3.string()
+var workflowStepSchema = z4.object({
+  step: z4.number(),
+  badgeKey: z4.string(),
+  title: z4.string(),
+  desc: z4.string(),
+  imageUrl: z4.string()
 });
-var benefitItemSchema = z3.object({
-  id: z3.string(),
-  iconName: z3.enum([
+var benefitItemSchema = z4.object({
+  id: z4.string(),
+  iconName: z4.enum([
     "server",
     "database",
     "refresh-cw",
@@ -114,37 +217,37 @@ var benefitItemSchema = z3.object({
     "grid-2x2",
     "boxes"
   ]),
-  title: z3.string(),
-  desc: z3.string(),
-  action: z3.string(),
-  tags: z3.array(z3.string()).optional()
+  title: z4.string(),
+  desc: z4.string(),
+  action: z4.string(),
+  tags: z4.array(z4.string()).optional()
 });
-var testimonialSchema = z3.object({
-  id: z3.string(),
-  name: z3.string(),
-  role: z3.string(),
-  quote: z3.string(),
-  avatarUrl: z3.string()
+var testimonialSchema = z4.object({
+  id: z4.string(),
+  name: z4.string(),
+  role: z4.string(),
+  quote: z4.string(),
+  avatarUrl: z4.string()
 });
-var faqItemSchema = z3.object({
-  id: z3.string(),
-  question: z3.string(),
-  answer: z3.string()
+var faqItemSchema = z4.object({
+  id: z4.string(),
+  question: z4.string(),
+  answer: z4.string()
 });
-var landingSchema = z3.object({
-  techPartners: z3.array(techPartnerSchema),
-  workflowSteps: z3.array(workflowStepSchema),
-  benefitItems: z3.array(benefitItemSchema),
-  testimonials: z3.array(testimonialSchema),
-  faqItems: z3.array(faqItemSchema)
+var landingSchema = z4.object({
+  techPartners: z4.array(techPartnerSchema),
+  workflowSteps: z4.array(workflowStepSchema),
+  benefitItems: z4.array(benefitItemSchema),
+  testimonials: z4.array(testimonialSchema),
+  faqItems: z4.array(faqItemSchema)
 });
 var landingTechPartners = defineSingleton({
   name: "landingTechPartners",
   filePath: "contents/landing/tech-partners.yaml",
   parser: "yaml",
-  schema: z3.record(
-    z3.string(),
-    z3.object({ techPartners: z3.array(techPartnerSchema) })
+  schema: z4.record(
+    z4.string(),
+    z4.object({ techPartners: z4.array(techPartnerSchema) })
   ),
   transform: (doc) => {
     const { _meta, ...locales } = doc;
@@ -161,9 +264,9 @@ var landingWorkflowSteps = defineSingleton({
   name: "landingWorkflowSteps",
   filePath: "contents/landing/workflow-steps.yaml",
   parser: "yaml",
-  schema: z3.record(
-    z3.string(),
-    z3.object({ workflowSteps: z3.array(workflowStepSchema) })
+  schema: z4.record(
+    z4.string(),
+    z4.object({ workflowSteps: z4.array(workflowStepSchema) })
   ),
   transform: (doc) => {
     const { _meta, ...locales } = doc;
@@ -180,9 +283,9 @@ var landingFeatures = defineSingleton({
   name: "landingFeatures",
   filePath: "contents/landing/features.yaml",
   parser: "yaml",
-  schema: z3.record(
-    z3.string(),
-    z3.object({ benefitItems: z3.array(benefitItemSchema) })
+  schema: z4.record(
+    z4.string(),
+    z4.object({ benefitItems: z4.array(benefitItemSchema) })
   ),
   transform: (doc) => {
     const { _meta, ...locales } = doc;
@@ -199,9 +302,9 @@ var landingTestimonials = defineSingleton({
   name: "landingTestimonials",
   filePath: "contents/landing/testimonials.yaml",
   parser: "yaml",
-  schema: z3.record(
-    z3.string(),
-    z3.object({ testimonials: z3.array(testimonialSchema) })
+  schema: z4.record(
+    z4.string(),
+    z4.object({ testimonials: z4.array(testimonialSchema) })
   ),
   transform: (doc) => {
     const { _meta, ...locales } = doc;
@@ -218,7 +321,7 @@ var landingFaq = defineSingleton({
   name: "landingFaq",
   filePath: "contents/landing/faq.yaml",
   parser: "yaml",
-  schema: z3.record(z3.string(), z3.object({ faqItems: z3.array(faqItemSchema) })),
+  schema: z4.record(z4.string(), z4.object({ faqItems: z4.array(faqItemSchema) })),
   transform: (doc) => {
     const { _meta, ...locales } = doc;
     return Object.entries(locales).reduce(
@@ -232,22 +335,22 @@ var landingFaq = defineSingleton({
 });
 
 // collections/legal.ts
-import { defineCollection as defineCollection3 } from "@content-collections/core";
-import { compileMarkdown as compileMarkdown2 } from "@content-collections/markdown";
-import { z as z4 } from "zod";
-var legals = defineCollection3({
+import { defineCollection as defineCollection4 } from "@content-collections/core";
+import { compileMarkdown as compileMarkdown3 } from "@content-collections/markdown";
+import { z as z5 } from "zod";
+var legals = defineCollection4({
   name: "legals",
   directory: "contents/legal",
   include: "**/*.md",
-  schema: z4.object({
-    title: z4.string(),
-    description: z4.string().optional(),
-    lastUpdated: z4.union([z4.string(), z4.date()]).transform(
+  schema: z5.object({
+    title: z5.string(),
+    description: z5.string().optional(),
+    lastUpdated: z5.union([z5.string(), z5.date()]).transform(
       (v) => typeof v === "string" ? v : v.toISOString().slice(0, 10)
     ).optional()
   }),
   transform: async (doc, context) => {
-    const html = await compileMarkdown2(context, doc);
+    const html = await compileMarkdown3(context, doc);
     const pathParts = doc._meta.path.replace(/\\/g, "/").split("/");
     let locale = "en";
     let slug = doc._meta.fileName.replace(/\.md$/, "");
@@ -270,23 +373,23 @@ var legals = defineCollection3({
 
 // collections/settings.ts
 import { defineSingleton as defineSingleton2 } from "@content-collections/core";
-import z5 from "zod";
-var globalSeoSchema = z5.object({
-  site_name: z5.string().optional(),
-  title: z5.string().optional(),
-  description: z5.string().optional(),
-  keywords: z5.string().optional(),
-  image: z5.string().optional(),
-  author: z5.string().optional(),
-  twitter_handle: z5.string().optional(),
-  theme_color: z5.string().optional(),
-  url: z5.string().optional()
+import z6 from "zod";
+var globalSeoSchema = z6.object({
+  site_name: z6.string().optional(),
+  title: z6.string().optional(),
+  description: z6.string().optional(),
+  keywords: z6.string().optional(),
+  image: z6.string().optional(),
+  author: z6.string().optional(),
+  twitter_handle: z6.string().optional(),
+  theme_color: z6.string().optional(),
+  url: z6.string().optional()
 });
 var globalSeo = defineSingleton2({
   name: "globalSeo",
   filePath: "contents/settings/seo.yaml",
   parser: "yaml",
-  schema: z5.record(z5.string(), globalSeoSchema),
+  schema: z6.record(z6.string(), globalSeoSchema),
   transform: (doc) => {
     const { _meta, ...locales } = doc;
     return Object.entries(locales).reduce(
@@ -303,6 +406,7 @@ var globalSeo = defineSingleton2({
 var content_collections_default = defineConfig({
   content: [
     authors,
+    posts,
     docs,
     legals,
     globalSeo,

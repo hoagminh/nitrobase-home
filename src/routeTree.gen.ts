@@ -19,6 +19,8 @@ import { Route as Char123LocaleChar125TermsOfServiceRouteImport } from './routes
 import { Route as ApiAuthIndexRouteImport } from './routes/api/auth/index'
 import { Route as ApiAuthCallbackRouteImport } from './routes/api/auth/callback'
 import { Route as ApiWebhooksReleaseRouteImport } from './routes/api/webhooks/release'
+import { Route as Char123LocaleChar125BlogIndexRouteImport } from './routes/{-$locale}/blog/index'
+import { Route as Char123LocaleChar125BlogSlugRouteImport } from './routes/{-$locale}/blog/$slug'
 import { Route as Char123LocaleChar125DocsIndexRouteImport } from './routes/{-$locale}/docs/index'
 import { Route as Char123LocaleChar125DocsSplatRouteImport } from './routes/{-$locale}/docs/$'
 
@@ -77,6 +79,18 @@ const ApiWebhooksReleaseRoute = ApiWebhooksReleaseRouteImport.update({
   path: '/api/webhooks/release',
   getParentRoute: () => rootRouteImport,
 } as any)
+const Char123LocaleChar125BlogIndexRoute =
+  Char123LocaleChar125BlogIndexRouteImport.update({
+    id: '/blog/',
+    path: '/blog/',
+    getParentRoute: () => Char123LocaleChar125RouteRoute,
+  } as any)
+const Char123LocaleChar125BlogSlugRoute =
+  Char123LocaleChar125BlogSlugRouteImport.update({
+    id: '/blog/$slug',
+    path: '/blog/$slug',
+    getParentRoute: () => Char123LocaleChar125RouteRoute,
+  } as any)
 const Char123LocaleChar125DocsIndexRoute =
   Char123LocaleChar125DocsIndexRouteImport.update({
     id: '/docs/',
@@ -100,8 +114,10 @@ export interface FileRoutesByFullPath {
   '/{-$locale}/': typeof Char123LocaleChar125IndexRoute
   '/api/auth/callback': typeof ApiAuthCallbackRoute
   '/api/webhooks/release': typeof ApiWebhooksReleaseRoute
+  '/{-$locale}/blog/$slug': typeof Char123LocaleChar125BlogSlugRoute
   '/{-$locale}/docs/$': typeof Char123LocaleChar125DocsSplatRoute
   '/api/auth/': typeof ApiAuthIndexRoute
+  '/{-$locale}/blog/': typeof Char123LocaleChar125BlogIndexRoute
   '/{-$locale}/docs/': typeof Char123LocaleChar125DocsIndexRoute
 }
 export interface FileRoutesByTo {
@@ -113,8 +129,10 @@ export interface FileRoutesByTo {
   '/{-$locale}': typeof Char123LocaleChar125IndexRoute
   '/api/auth/callback': typeof ApiAuthCallbackRoute
   '/api/webhooks/release': typeof ApiWebhooksReleaseRoute
+  '/{-$locale}/blog/$slug': typeof Char123LocaleChar125BlogSlugRoute
   '/{-$locale}/docs/$': typeof Char123LocaleChar125DocsSplatRoute
   '/api/auth': typeof ApiAuthIndexRoute
+  '/{-$locale}/blog': typeof Char123LocaleChar125BlogIndexRoute
   '/{-$locale}/docs': typeof Char123LocaleChar125DocsIndexRoute
 }
 export interface FileRoutesById {
@@ -128,8 +146,10 @@ export interface FileRoutesById {
   '/{-$locale}/': typeof Char123LocaleChar125IndexRoute
   '/api/auth/callback': typeof ApiAuthCallbackRoute
   '/api/webhooks/release': typeof ApiWebhooksReleaseRoute
+  '/{-$locale}/blog/$slug': typeof Char123LocaleChar125BlogSlugRoute
   '/{-$locale}/docs/$': typeof Char123LocaleChar125DocsSplatRoute
   '/api/auth/': typeof ApiAuthIndexRoute
+  '/{-$locale}/blog/': typeof Char123LocaleChar125BlogIndexRoute
   '/{-$locale}/docs/': typeof Char123LocaleChar125DocsIndexRoute
 }
 export interface FileRouteTypes {
@@ -144,8 +164,10 @@ export interface FileRouteTypes {
     | '/{-$locale}/'
     | '/api/auth/callback'
     | '/api/webhooks/release'
+    | '/{-$locale}/blog/$slug'
     | '/{-$locale}/docs/$'
     | '/api/auth/'
+    | '/{-$locale}/blog/'
     | '/{-$locale}/docs/'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -157,8 +179,10 @@ export interface FileRouteTypes {
     | '/{-$locale}'
     | '/api/auth/callback'
     | '/api/webhooks/release'
+    | '/{-$locale}/blog/$slug'
     | '/{-$locale}/docs/$'
     | '/api/auth'
+    | '/{-$locale}/blog'
     | '/{-$locale}/docs'
   id:
     | '__root__'
@@ -171,8 +195,10 @@ export interface FileRouteTypes {
     | '/{-$locale}/'
     | '/api/auth/callback'
     | '/api/webhooks/release'
+    | '/{-$locale}/blog/$slug'
     | '/{-$locale}/docs/$'
     | '/api/auth/'
+    | '/{-$locale}/blog/'
     | '/{-$locale}/docs/'
   fileRoutesById: FileRoutesById
 }
@@ -257,6 +283,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiWebhooksReleaseRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/{-$locale}/blog/': {
+      id: '/{-$locale}/blog/'
+      path: '/blog'
+      fullPath: '/{-$locale}/blog/'
+      preLoaderRoute: typeof Char123LocaleChar125BlogIndexRouteImport
+      parentRoute: typeof Char123LocaleChar125RouteRoute
+    }
+    '/{-$locale}/blog/$slug': {
+      id: '/{-$locale}/blog/$slug'
+      path: '/blog/$slug'
+      fullPath: '/{-$locale}/blog/$slug'
+      preLoaderRoute: typeof Char123LocaleChar125BlogSlugRouteImport
+      parentRoute: typeof Char123LocaleChar125RouteRoute
+    }
     '/{-$locale}/docs/': {
       id: '/{-$locale}/docs/'
       path: '/docs'
@@ -279,7 +319,9 @@ interface Char123LocaleChar125RouteRouteChildren {
   Char123LocaleChar125PolicyRoute: typeof Char123LocaleChar125PolicyRoute
   Char123LocaleChar125TermsOfServiceRoute: typeof Char123LocaleChar125TermsOfServiceRoute
   Char123LocaleChar125IndexRoute: typeof Char123LocaleChar125IndexRoute
+  Char123LocaleChar125BlogSlugRoute: typeof Char123LocaleChar125BlogSlugRoute
   Char123LocaleChar125DocsSplatRoute: typeof Char123LocaleChar125DocsSplatRoute
+  Char123LocaleChar125BlogIndexRoute: typeof Char123LocaleChar125BlogIndexRoute
   Char123LocaleChar125DocsIndexRoute: typeof Char123LocaleChar125DocsIndexRoute
 }
 
@@ -290,7 +332,9 @@ const Char123LocaleChar125RouteRouteChildren: Char123LocaleChar125RouteRouteChil
     Char123LocaleChar125TermsOfServiceRoute:
       Char123LocaleChar125TermsOfServiceRoute,
     Char123LocaleChar125IndexRoute: Char123LocaleChar125IndexRoute,
+    Char123LocaleChar125BlogSlugRoute: Char123LocaleChar125BlogSlugRoute,
     Char123LocaleChar125DocsSplatRoute: Char123LocaleChar125DocsSplatRoute,
+    Char123LocaleChar125BlogIndexRoute: Char123LocaleChar125BlogIndexRoute,
     Char123LocaleChar125DocsIndexRoute: Char123LocaleChar125DocsIndexRoute,
   }
 

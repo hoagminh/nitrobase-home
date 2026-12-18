@@ -29,6 +29,44 @@ slug:
   timezone: utc
 
 collections:
+  - name: "blog"
+    label: "Blog"
+    icon: "article"
+    label_singular: "Blog Post"
+    description: "Nitrobase release notes, engineering articles, and tutorials"
+    folder: "contents/blog"
+    slug: "{{slug}}"
+    create: true
+    delete: true
+    extension: md
+    format: frontmatter
+    i18n: true
+    summary: "{{title}} ({{publishedAt}})"
+    editor:
+      preview: false
+    fields:
+      - { label: "Title", name: "title", widget: "string", i18n: true }
+      - { label: "Description", name: "description", widget: "text", i18n: true }
+      - { label: "Published At", name: "publishedAt", widget: "datetime", format: "YYYY-MM-DD", date_format: "YYYY-MM-DD", time_format: false, default: "{{now}}", i18n: duplicate }
+      - { label: "Updated At", name: "updatedAt", widget: "datetime", format: "YYYY-MM-DD", date_format: "YYYY-MM-DD", time_format: false, required: false, i18n: duplicate }
+      - { label: "Author", name: "author", widget: "relation", collection: "authors", search_fields: ["name"], value_field: "{{slug}}", display_fields: ["name"], default: "hoagminh", i18n: duplicate }
+      - { label: "Category", name: "category", widget: "select", options: ["release", "engineering", "tutorial", "announcement"], default: "engineering", i18n: duplicate }
+      - { label: "Tags", name: "tags", widget: "list", required: false, i18n: duplicate }
+      - { label: "Cover Image", name: "coverImage", widget: "image", required: false, i18n: duplicate }
+      - { label: "Featured", name: "featured", widget: "boolean", default: false, required: false, i18n: duplicate }
+      - { label: "Draft", name: "draft", widget: "boolean", default: false, required: false, i18n: duplicate }
+      - label: "Body"
+        name: "body"
+        widget: "markdown"
+        i18n: true
+        editor_components:
+          - "image"
+          - "code-block"
+          - "table"
+          - "callout"
+          - "youtube"
+          - "code"
+
   - name: "docs"
     label: "Documentation"
     icon: "menu_book"

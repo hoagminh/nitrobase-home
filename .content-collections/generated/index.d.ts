@@ -4,6 +4,9 @@ import { GetTypeByName } from "@content-collections/core";
 export type Author = GetTypeByName<typeof configuration, "authors">;
 export declare const allAuthors: Array<Author>;
 
+export type Post = GetTypeByName<typeof configuration, "posts">;
+export declare const allPosts: Array<Post>;
+
 export type Doc = GetTypeByName<typeof configuration, "docs">;
 export declare const allDocs: Array<Doc>;
 
