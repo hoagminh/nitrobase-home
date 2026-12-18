@@ -13,7 +13,8 @@ import {
 } from "@mantine/core";
 import type { Author, Post } from "content-collections";
 import { ArrowLeft, ArrowRight, Calendar, Clock } from "lucide-react";
-import { useEffect, useRef } from "react";
+import { useRef } from "react";
+import { useMarkdownEnhancements } from "#/features/markdown/useMarkdownEnhancements";
 import { BLOG_CATEGORY_LABELS, formatBlogDate } from "#/libs/blog";
 import { LocalizedLink } from "#/libs/i18n";
 import styles from "./BlogPostView.module.css";
@@ -37,60 +38,13 @@ export function BlogPostView({
 	const { colorScheme } = useMantineColorScheme();
 	const contentRef = useRef<HTMLDivElement>(null);
 
-	// biome-ignore lint/correctness/useExhaustiveDependencies: Re-run DOM enhancements when post or colorScheme changes
-	useEffect(() => {
-		const root = contentRef.current;
-		if (!root) return;
-
-		// Add anchor IDs to h2/h3 headings for Table of Contents navigation
-		const headingElements = root.querySelectorAll("h2, h3");
-		let headingIdx = 0;
-		for (const el of headingElements) {
-			const matched = post.headings[headingIdx];
-			if (matched && !el.id) {
-				el.id = matched.id;
-			}
-			headingIdx += 1;
-		}
-
-		// Wrap tables in responsive horizontal scroll container
-		const tables = root.querySelectorAll("table");
-		for (const table of tables) {
-			if (
-				!table.parentElement?.classList.contains(styles.tableScrollContainer)
-			) {
-				const wrapper = document.createElement("div");
-				wrapper.className = styles.tableScrollContainer;
-				table.parentNode?.insertBefore(wrapper, table);
-				wrapper.appendChild(table);
-			}
-		}
-
-		// Render Mermaid diagrams if present
-		const mermaidTargets = root.querySelectorAll<HTMLElement>(
-			"pre:has(code.language-mermaid), pre.language-mermaid",
-		);
-		if (mermaidTargets.length > 0) {
-			import("mermaid").then(({ default: mermaid }) => {
-				const isDark =
-					colorScheme === "dark" ||
-					document.documentElement.getAttribute("data-mantine-color-scheme") ===
-						"dark";
-				mermaid.initialize({
-					startOnLoad: false,
-					theme: isDark ? "dark" : "default",
-				});
-				for (const target of mermaidTargets) {
-					const code = target.textContent || "";
-					const container = document.createElement("div");
-					container.className = "mermaid";
-					container.textContent = code;
-					target.replaceWith(container);
-				}
-				mermaid.run({ querySelector: ".mermaid" });
-			});
-		}
-	}, [post.html, post.headings, colorScheme]);
+	useMarkdownEnhancements({
+		rootRef: contentRef,
+		html: post.html,
+		isDark: colorScheme === "dark",
+		tableScrollClass: styles.tableScrollContainer,
+		headings: post.headings,
+	});
 
 	const hasToc = post.headings.length > 0;
 
@@ -193,7 +147,7 @@ export function BlogPostView({
 										</Text>
 									</LocalizedLink>
 								) : (
-									<div />
+									<div className={styles.navSpacer} aria-hidden="true" />
 								)}
 
 								{nextPost && (

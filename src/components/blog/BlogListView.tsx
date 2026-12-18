@@ -11,83 +11,43 @@ import {
 	TextInput,
 	Title,
 } from "@mantine/core";
+import { useMediaQuery } from "@mantine/hooks";
 import type { Post } from "content-collections";
 import { ArrowRight, BookOpen, Clock, Newspaper, Search } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useBlogList } from "#/features/blog/useBlogList";
 import {
 	BLOG_CATEGORIES,
 	BLOG_CATEGORY_LABELS,
-	type BlogCategoryFilter,
 	formatBlogDate,
 	resolveAuthor,
 } from "#/libs/blog";
 import { LocalizedLink } from "#/libs/i18n";
 import styles from "./BlogListView.module.css";
 
-const POSTS_PER_PAGE = 10;
-
 interface BlogListViewProps {
 	posts: Post[];
 }
 
+/**
+ * Blog listing page with category filters, keyword search, featured card, and pagination.
+ */
 export function BlogListView({ posts }: BlogListViewProps) {
 	const { i18n } = useLingui();
-	const [selectedCategory, setSelectedCategory] =
-		useState<BlogCategoryFilter>("all");
-	const [searchQuery, setSearchQuery] = useState("");
-	const [currentPage, setCurrentPage] = useState(1);
-
-	const filteredPosts = useMemo(() => {
-		const q = searchQuery.trim().toLowerCase();
-		return posts.filter((post) => {
-			const matchesCategory =
-				selectedCategory === "all" || post.category === selectedCategory;
-			if (!matchesCategory) return false;
-			if (!q) return true;
-			return (
-				post.title.toLowerCase().includes(q) ||
-				post.description.toLowerCase().includes(q) ||
-				post.tags.some((tag) => tag.toLowerCase().includes(q))
-			);
-		});
-	}, [posts, selectedCategory, searchQuery]);
-
-	const totalPages = Math.max(
-		1,
-		Math.ceil(filteredPosts.length / POSTS_PER_PAGE),
-	);
-	const safePage = Math.min(currentPage, totalPages);
-	const pageStartIndex = (safePage - 1) * POSTS_PER_PAGE;
-	const paginatedPosts = filteredPosts.slice(
+	const isMobile = useMediaQuery("(max-width: 48em)");
+	const {
+		selectedCategory,
+		searchQuery,
+		filteredPosts,
+		totalPages,
+		safePage,
 		pageStartIndex,
-		pageStartIndex + POSTS_PER_PAGE,
-	);
-
-	const showFeatured =
-		safePage === 1 && selectedCategory === "all" && !searchQuery.trim();
-	const featuredPost = showFeatured
-		? paginatedPosts.find((p) => p.featured) || paginatedPosts[0]
-		: undefined;
-	const gridPosts = featuredPost
-		? paginatedPosts.filter((p) => p.slug !== featuredPost.slug)
-		: paginatedPosts;
-
-	const handleCategoryChange = (category: BlogCategoryFilter) => {
-		setSelectedCategory(category);
-		setCurrentPage(1);
-	};
-
-	const handleSearchChange = (value: string) => {
-		setSearchQuery(value);
-		setCurrentPage(1);
-	};
-
-	const handlePageChange = (page: number) => {
-		setCurrentPage(page);
-		if (typeof window !== "undefined") {
-			window.scrollTo({ top: 0, behavior: "smooth" });
-		}
-	};
+		postsPerPage,
+		featuredPost,
+		gridPosts,
+		handleCategoryChange,
+		handleSearchChange,
+		handlePageChange,
+	} = useBlogList(posts);
 
 	return (
 		<Container size={1200} className={styles.container}>
@@ -171,7 +131,7 @@ export function BlogListView({ posts }: BlogListViewProps) {
 								{i18n._("Showing {from}–{to} of {total} articles", {
 									from: pageStartIndex + 1,
 									to: Math.min(
-										pageStartIndex + POSTS_PER_PAGE,
+										pageStartIndex + postsPerPage,
 										filteredPosts.length,
 									),
 									total: filteredPosts.length,
@@ -183,7 +143,8 @@ export function BlogListView({ posts }: BlogListViewProps) {
 								onChange={handlePageChange}
 								radius="md"
 								size="sm"
-								withEdges
+								siblings={isMobile ? 0 : 1}
+								withEdges={!isMobile}
 								classNames={{
 									control: styles.paginationControl,
 									dots: styles.paginationDots,
