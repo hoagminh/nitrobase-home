@@ -1,26 +1,29 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, notFound } from "@tanstack/react-router";
 import { allLegals } from "content-collections";
-import { Footer } from "#/components/landing/Footer/Footer";
-import { Navbar } from "#/components/landing/Navbar/Navbar";
 import { LegalDocumentView } from "#/components/legal/LegalDocumentView";
-import type { Locale } from "#/libs/i18n";
+import { PageShell } from "#/components/shared/PageShell";
+import { resolveLocale } from "#/libs/i18n";
 import {
 	generatePageHead,
 	getLocalizedSeoUrls,
 	type PageSeo,
+	SITE_ORIGIN,
 } from "#/libs/seo";
 
 export const Route = createFileRoute("/{-$locale}/terms-of-service")({
 	loader: ({ context }) => {
-		const locale = (context.i18n.locale as Locale) || "en";
+		const locale = resolveLocale(context.i18n.locale);
 		const globalSeoData = context.globalSeoData;
 		const doc =
 			allLegals.find((l) => l.slug === "terms" && l.locale === locale) ||
-			allLegals.find((l) => l.slug === "terms" && l.locale === "en") ||
-			allLegals[0];
+			allLegals.find((l) => l.slug === "terms" && l.locale === "en");
+
+		if (!doc) {
+			throw notFound();
+		}
 
 		const { canonicalUrl, alternates } = getLocalizedSeoUrls(
-			"https://nitrobase.app",
+			SITE_ORIGIN,
 			"/terms-of-service",
 			locale,
 		);
@@ -47,14 +50,8 @@ function TermsOfServicePage() {
 	const { doc } = Route.useLoaderData();
 
 	return (
-		<div
-			style={{ minHeight: "100vh", display: "flex", flexDirection: "column" }}
-		>
-			<Navbar />
-			<main style={{ flex: 1 }}>
-				<LegalDocumentView doc={doc} activeSlug="terms" />
-			</main>
-			<Footer />
-		</div>
+		<PageShell>
+			<LegalDocumentView doc={doc} activeSlug="terms" />
+		</PageShell>
 	);
 }

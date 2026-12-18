@@ -10,49 +10,27 @@ import {
 	useMantineColorScheme,
 } from "@mantine/core";
 import { useLocation } from "@tanstack/react-router";
-import {
-	ArrowRight,
-	CheckCircle2,
-	Loader2,
-	Mail,
-	ShieldCheck,
-} from "lucide-react";
-import { useState } from "react";
+import { ShieldCheck } from "lucide-react";
+import { GitHubIcon } from "#/components/shared/GitHubIcon";
 import { FOOTER_SECTIONS } from "#/constants/landing";
+import { NewsletterForm } from "#/features/newsletter/NewsletterForm";
 import { LocalizedLink } from "#/libs/i18n";
+import { isHomePath } from "#/libs/navigation";
+import type { IFooterLink } from "#/types/landing";
 import styles from "./Footer.module.css";
 
 interface ISocialLink {
 	id: string;
 	label: MessageDescriptor;
 	href: string;
-	icon: React.FC;
+	icon: React.FC<{ size?: number }>;
 }
 
-function GitHubIcon() {
+function DiscordIcon({ size = 16 }: { size?: number }) {
 	return (
 		<svg
-			width="16"
-			height="16"
-			viewBox="0 0 24 24"
-			fill="none"
-			stroke="currentColor"
-			strokeWidth="2"
-			strokeLinecap="round"
-			strokeLinejoin="round"
-			aria-hidden="true"
-		>
-			<path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4" />
-			<path d="M9 18c-4.51 2-5-2-7-2" />
-		</svg>
-	);
-}
-
-function DiscordIcon() {
-	return (
-		<svg
-			width="16"
-			height="16"
+			width={size}
+			height={size}
 			viewBox="0 0 24 24"
 			fill="none"
 			stroke="currentColor"
@@ -83,60 +61,49 @@ const SOCIAL_LINKS: readonly ISocialLink[] = [
 	},
 ];
 
+function renderFooterLink(
+	link: IFooterLink,
+	isHomePage: boolean,
+	label: string,
+) {
+	if (link.href.startsWith("/")) {
+		return (
+			<LocalizedLink key={link.id} to={link.href} className={styles.link}>
+				{label}
+			</LocalizedLink>
+		);
+	}
+
+	if (link.href.startsWith("#") && link.href.length > 1 && !isHomePage) {
+		return (
+			<LocalizedLink
+				key={link.id}
+				to="/"
+				hash={link.href.slice(1)}
+				className={styles.link}
+			>
+				{label}
+			</LocalizedLink>
+		);
+	}
+
+	return (
+		<a key={link.id} href={link.href} className={styles.link}>
+			{label}
+		</a>
+	);
+}
+
+/**
+ * Global site footer with brand summary, social links, navigation columns, and newsletter signup.
+ */
 export function Footer() {
 	const { i18n } = useLingui();
 	const location = useLocation();
 	const { colorScheme } = useMantineColorScheme();
-	const [email, setEmail] = useState("");
-	const [website, setWebsite] = useState("");
-	const [isSubscribing, setIsSubscribing] = useState(false);
-	const [isSubscribed, setIsSubscribed] = useState(false);
-	const [subscribeError, setSubscribeError] = useState<string | null>(null);
 
 	const isDark = colorScheme === "dark";
-	const isHomePage = /^\/(?:[a-z]{2}\/?)?$/.test(location.pathname);
-
-	const handleSubscribe = async (e: React.FormEvent) => {
-		e.preventDefault();
-		const trimmedEmail = email.trim();
-		if (!trimmedEmail || isSubscribing) {
-			return;
-		}
-
-		setSubscribeError(null);
-		setIsSubscribing(true);
-
-		try {
-			const response = await fetch("/api/subscribe", {
-				method: "POST",
-				headers: { "Content-Type": "application/json" },
-				body: JSON.stringify({
-					email: trimmedEmail,
-					website,
-				}),
-			});
-
-			if (!response.ok) {
-				setSubscribeError(
-					i18n._("Could not subscribe right now. Please try again."),
-				);
-				return;
-			}
-
-			setIsSubscribed(true);
-			setEmail("");
-			setWebsite("");
-			setTimeout(() => {
-				setIsSubscribed(false);
-			}, 5000);
-		} catch {
-			setSubscribeError(
-				i18n._("Network error. Please check your connection and try again."),
-			);
-		} finally {
-			setIsSubscribing(false);
-		}
-	};
+	const isHomePage = isHomePath(location.pathname);
 
 	return (
 		<Box component="footer" className={styles.footer}>
@@ -159,7 +126,6 @@ export function Footer() {
 							"Nitrobase is a fair-source self-hosted PaaS & BaaS control panel. Connect any VPS, deploy Supabase, Appwrite, PocketBase, databases, or Git apps in minutes, and own your infrastructure 100%.",
 						)}
 					</Text>
-
 					<Group gap={12} className={styles.socialRow}>
 						{SOCIAL_LINKS.map((item) => {
 							const Icon = item.icon;
@@ -168,12 +134,12 @@ export function Footer() {
 									key={item.id}
 									href={item.href}
 									target="_blank"
-									rel="noreferrer"
+									rel="noopener noreferrer"
 									className={styles.socialBox}
 									aria-label={i18n._(item.label)}
 								>
 									<span className={styles.srOnly}>{i18n._(item.label)}</span>
-									<Icon />
+									<Icon size={16} />
 								</a>
 							);
 						})}
@@ -184,129 +150,14 @@ export function Footer() {
 					<div key={section.id} className={styles.linksCol}>
 						<h4 className={styles.colTitle}>{i18n._(section.title)}</h4>
 						<div className={styles.linksList}>
-							{section.links.map((link) => {
-								if (link.href.startsWith("/")) {
-									return (
-										<LocalizedLink
-											key={link.id}
-											to={link.href}
-											className={styles.link}
-										>
-											{i18n._(link.label)}
-										</LocalizedLink>
-									);
-								}
-
-								if (link.href.startsWith("#") && link.href.length > 1) {
-									if (isHomePage) {
-										return (
-											<a key={link.id} href={link.href} className={styles.link}>
-												{i18n._(link.label)}
-											</a>
-										);
-									}
-
-									return (
-										<LocalizedLink
-											key={link.id}
-											to="/"
-											hash={link.href.slice(1)}
-											className={styles.link}
-										>
-											{i18n._(link.label)}
-										</LocalizedLink>
-									);
-								}
-
-								return (
-									<a key={link.id} href={link.href} className={styles.link}>
-										{i18n._(link.label)}
-									</a>
-								);
-							})}
+							{section.links.map((link) =>
+								renderFooterLink(link, isHomePage, i18n._(link.label)),
+							)}
 						</div>
 					</div>
 				))}
 
-				<div className={styles.newsletterCol}>
-					<h4 className={styles.colTitle}>{i18n._("STAY UPDATED")}</h4>
-					<div className={styles.newsletterTitle}>
-						{i18n._("Get the latest updates")}
-					</div>
-					<p className={styles.newsletterDesc}>
-						{i18n._(
-							"Be the first to know about new features, product updates and more.",
-						)}
-					</p>
-
-					{isSubscribed ? (
-						<div className={styles.newsletterSuccess}>
-							<CheckCircle2 size={18} className={styles.successIcon} />
-							<Text size="sm" className={styles.successText}>
-								{i18n._("Thank you for subscribing! Check your inbox.")}
-							</Text>
-						</div>
-					) : (
-						<>
-							<form
-								onSubmit={handleSubscribe}
-								className={styles.newsletterForm}
-							>
-								<Mail size={16} className={styles.mailIcon} />
-								<input
-									type="text"
-									name="website"
-									tabIndex={-1}
-									autoComplete="off"
-									aria-hidden="true"
-									value={website}
-									onChange={(e) => setWebsite(e.target.value)}
-									style={{
-										position: "absolute",
-										left: "-9999px",
-										width: "1px",
-										height: "1px",
-										opacity: 0,
-										pointerEvents: "none",
-									}}
-								/>
-								<input
-									id="newsletter-email"
-									name="email"
-									type="email"
-									autoComplete="email"
-									aria-label={i18n._("Enter your email")}
-									placeholder={i18n._("Enter your email")}
-									value={email}
-									onChange={(e) => {
-										setEmail(e.target.value);
-										if (subscribeError) setSubscribeError(null);
-									}}
-									className={styles.emailInput}
-									disabled={isSubscribing}
-									required
-								/>
-								<button
-									type="submit"
-									className={styles.arrowBtn}
-									aria-label={i18n._("Subscribe")}
-									disabled={isSubscribing}
-								>
-									{isSubscribing ? (
-										<Loader2 size={16} className="animate-spin" />
-									) : (
-										<ArrowRight size={16} />
-									)}
-								</button>
-							</form>
-							{subscribeError && (
-								<Text size="xs" c="red" mt={8}>
-									{subscribeError}
-								</Text>
-							)}
-						</>
-					)}
-				</div>
+				<NewsletterForm styles={styles} />
 			</div>
 
 			<Group
@@ -316,7 +167,7 @@ export function Footer() {
 			>
 				<Text component="span" className={styles.copyright}>
 					{i18n._("© {year} Nitrobase. All rights reserved.", {
-						year: new Date().getFullYear(),
+						year: new Date().getUTCFullYear(),
 					})}
 				</Text>
 				<Group gap={8} align="center">

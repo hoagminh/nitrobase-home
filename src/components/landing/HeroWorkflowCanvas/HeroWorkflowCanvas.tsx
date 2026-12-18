@@ -1,38 +1,23 @@
 import { useLingui } from "@lingui/react";
 import { useMantineColorScheme } from "@mantine/core";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+	getPolylinePosition,
+	pushBoundedRipple,
+} from "#/features/landing/hero-canvas/geometry";
+import { NodeInspectorCard } from "#/features/landing/hero-canvas/NodeInspectorCard";
+import { TelemetryCommandPill } from "#/features/landing/hero-canvas/TelemetryCommandPill";
+import type {
+	CircuitPacket,
+	Ripple,
+	StationId,
+	WorkflowStation,
+} from "#/features/landing/hero-canvas/types";
 import styles from "./HeroWorkflowCanvas.module.css";
 
-interface Ripple {
-	x: number;
-	y: number;
-	radius: number;
-	maxRadius: number;
-	alpha: number;
-}
-
-interface CircuitPacket {
-	conduitIndex: number;
-	waypoints: { x: number; y: number }[];
-	progress: number;
-	speed: number;
-	color: string;
-	size: number;
-}
-
-interface WorkflowStation {
-	id: string;
-	stageNumber: string;
-	name: string;
-	badgeTitle: string;
-	subtitle: string;
-	status: string;
-	statusColor: string;
-	accentColor: string;
-	description: string;
-	specs: string[];
-}
-
+/**
+ * Interactive architectural workflow canvas illustrating Nitrobase's VPS → Forge → Stack → Backup pipeline.
+ */
 export function HeroWorkflowCanvas() {
 	const { i18n } = useLingui();
 	const { colorScheme } = useMantineColorScheme();
@@ -41,16 +26,18 @@ export function HeroWorkflowCanvas() {
 	const canvasRef = useRef<HTMLCanvasElement | null>(null);
 	const containerRef = useRef<HTMLDivElement | null>(null);
 
-	const [selectedStationId, setSelectedStationId] = useState<string | null>(
+	const [selectedStationId, setSelectedStationId] = useState<StationId | null>(
 		null,
 	);
-	const [hoveredStationId, setHoveredStationId] = useState<string | null>(null);
+	const [hoveredStationId, setHoveredStationId] = useState<StationId | null>(
+		null,
+	);
 	const [simulating, setSimulating] = useState(false);
 	const [activeStageIndex, setActiveStageIndex] = useState<number | null>(null);
 	const [currentLogIndex, setCurrentLogIndex] = useState(0);
 
-	const hoveredStationRef = useRef<string | null>(null);
-	const selectedStationRef = useRef<string | null>(null);
+	const hoveredStationRef = useRef<StationId | null>(null);
+	const selectedStationRef = useRef<StationId | null>(null);
 	const activeStageRef = useRef<number | null>(null);
 
 	useEffect(() => {
@@ -188,13 +175,22 @@ export function HeroWorkflowCanvas() {
 		return () => clearInterval(interval);
 	}, [simulating, logs.length]);
 
+	const deployTimersRef = useRef<Array<ReturnType<typeof setTimeout>>>([]);
+
+	useEffect(() => {
+		return () => {
+			for (const t of deployTimersRef.current) clearTimeout(t);
+			deployTimersRef.current = [];
+		};
+	}, []);
+
 	// Trigger automated simulated deployment pipeline
 	const handleSimulateDeploy = useCallback(() => {
 		if (simulating) return;
+		for (const t of deployTimersRef.current) clearTimeout(t);
 		setSimulating(true);
 
-		// Animate through all 4 pipeline stages sequentially
-		const timeouts = [
+		deployTimersRef.current = [
 			setTimeout(() => {
 				setActiveStageIndex(0);
 				setCurrentLogIndex(0);
@@ -218,12 +214,9 @@ export function HeroWorkflowCanvas() {
 			setTimeout(() => {
 				setActiveStageIndex(null);
 				setSimulating(false);
+				deployTimersRef.current = [];
 			}, 5800),
 		];
-
-		return () => {
-			for (const t of timeouts) clearTimeout(t);
-		};
 	}, [simulating]);
 
 	useEffect(() => {
@@ -314,14 +307,15 @@ export function HeroWorkflowCanvas() {
 			mouseY = e.clientY - rect.top;
 
 			const layout = getLayout(width, height);
-			const targets = [
-				{ id: "vps", x: layout.vps.x, y: layout.vps.y, r: 42 },
-				{ id: "forge", x: layout.forge.x, y: layout.forge.y, r: 40 },
-				{ id: "stack", x: layout.stack.x, y: layout.stack.y, r: 65 },
-				{ id: "backup", x: layout.backup.x, y: layout.backup.y, r: 42 },
-			];
+			const targets: Array<{ id: StationId; x: number; y: number; r: number }> =
+				[
+					{ id: "vps", x: layout.vps.x, y: layout.vps.y, r: 42 },
+					{ id: "forge", x: layout.forge.x, y: layout.forge.y, r: 40 },
+					{ id: "stack", x: layout.stack.x, y: layout.stack.y, r: 65 },
+					{ id: "backup", x: layout.backup.x, y: layout.backup.y, r: 42 },
+				];
 
-			let hId: string | null = null;
+			let hId: StationId | null = null;
 			for (const t of targets) {
 				if (Math.hypot(mouseX - t.x, mouseY - t.y) < t.r) {
 					hId = t.id;
@@ -344,38 +338,33 @@ export function HeroWorkflowCanvas() {
 			const cx = clientX - rect.left;
 			const cy = clientY - rect.top;
 
-			ripples.push({
-				x: cx,
-				y: cy,
-				radius: 0,
-				maxRadius: 220,
-				alpha: 1,
-			});
+			pushBoundedRipple(ripples, cx, cy);
 
 			const layout = getLayout(width, height);
-			const targets = [
-				{ id: "vps", x: layout.vps.x, y: layout.vps.y, r: 48 * layout.scale },
-				{
-					id: "forge",
-					x: layout.forge.x,
-					y: layout.forge.y,
-					r: 46 * layout.scale,
-				},
-				{
-					id: "stack",
-					x: layout.stack.x,
-					y: layout.stack.y,
-					r: 70 * layout.scale,
-				},
-				{
-					id: "backup",
-					x: layout.backup.x,
-					y: layout.backup.y,
-					r: 48 * layout.scale,
-				},
-			];
+			const targets: Array<{ id: StationId; x: number; y: number; r: number }> =
+				[
+					{ id: "vps", x: layout.vps.x, y: layout.vps.y, r: 48 * layout.scale },
+					{
+						id: "forge",
+						x: layout.forge.x,
+						y: layout.forge.y,
+						r: 46 * layout.scale,
+					},
+					{
+						id: "stack",
+						x: layout.stack.x,
+						y: layout.stack.y,
+						r: 70 * layout.scale,
+					},
+					{
+						id: "backup",
+						x: layout.backup.x,
+						y: layout.backup.y,
+						r: 48 * layout.scale,
+					},
+				];
 
-			let hitId: string | null = null;
+			let hitId: StationId | null = null;
 			for (const t of targets) {
 				if (Math.hypot(cx - t.x, cy - t.y) < t.r) {
 					hitId = t.id;
@@ -646,43 +635,14 @@ export function HeroWorkflowCanvas() {
 			// =====================================================================
 			// 5. DRAW FLOWING LASER PACKETS WITH TRAILING GRADIENTS
 			// =====================================================================
-			const getPolylinePos = (
-				wps: { x: number; y: number }[],
-				progress: number,
-			) => {
-				let totalDist = 0;
-				for (let i = 0; i < wps.length - 1; i++) {
-					totalDist += Math.hypot(
-						wps[i + 1].x - wps[i].x,
-						wps[i + 1].y - wps[i].y,
-					);
-				}
-				let targetDist = progress * totalDist;
-				for (let i = 0; i < wps.length - 1; i++) {
-					const segDist = Math.hypot(
-						wps[i + 1].x - wps[i].x,
-						wps[i + 1].y - wps[i].y,
-					);
-					if (targetDist <= segDist) {
-						const ratio = targetDist / segDist;
-						return {
-							x: wps[i].x + (wps[i + 1].x - wps[i].x) * ratio,
-							y: wps[i].y + (wps[i + 1].y - wps[i].y) * ratio,
-						};
-					}
-					targetDist -= segDist;
-				}
-				return wps[wps.length - 1];
-			};
-
 			packets.forEach((pkt) => {
 				const isPktActive = activeStage === pkt.conduitIndex;
 				pkt.progress =
 					(pkt.progress + (isPktActive ? pkt.speed * 2.2 : pkt.speed)) % 1;
 
-				const pos = getPolylinePos(pkt.waypoints, pkt.progress);
+				const pos = getPolylinePosition(pkt.waypoints, pkt.progress);
 				const trailProgress = Math.max(0, pkt.progress - 0.035);
-				const trailPos = getPolylinePos(pkt.waypoints, trailProgress);
+				const trailPos = getPolylinePosition(pkt.waypoints, trailProgress);
 
 				// Laser gradient tail (only drawn when moving forward, eliminating any wrap-around cross-screen flash)
 				if (pkt.progress > 0.005) {
@@ -1338,15 +1298,53 @@ export function HeroWorkflowCanvas() {
 				backup.y + 20,
 				isHovered("backup") || activeStage === 3,
 			);
-
-			animationFrameId = requestAnimationFrame(render);
 		};
 
-		animationFrameId = requestAnimationFrame(render);
+		let isInViewport = true;
+		let isTabVisible = document.visibilityState === "visible";
+
+		const scheduleNextFrame = () => {
+			if (isDestroyed || !isInViewport || !isTabVisible) return;
+			animationFrameId = requestAnimationFrame(renderLoop);
+		};
+
+		const renderLoop = (timestamp: number) => {
+			if (isDestroyed || !isInViewport || !isTabVisible) return;
+			render(timestamp);
+			scheduleNextFrame();
+		};
+
+		const handleVisibilityChange = () => {
+			isTabVisible = document.visibilityState === "visible";
+			if (isTabVisible && isInViewport) {
+				cancelAnimationFrame(animationFrameId);
+				scheduleNextFrame();
+			}
+		};
+
+		const intersectionObserver =
+			typeof IntersectionObserver !== "undefined"
+				? new IntersectionObserver(
+						(entries) => {
+							isInViewport = entries.some((entry) => entry.isIntersecting);
+							if (isInViewport && isTabVisible) {
+								cancelAnimationFrame(animationFrameId);
+								scheduleNextFrame();
+							}
+						},
+						{ threshold: 0.05 },
+					)
+				: null;
+		intersectionObserver?.observe(container);
+		document.addEventListener("visibilitychange", handleVisibilityChange);
+
+		scheduleNextFrame();
 
 		return () => {
 			isDestroyed = true;
 			cancelAnimationFrame(animationFrameId);
+			intersectionObserver?.disconnect();
+			document.removeEventListener("visibilitychange", handleVisibilityChange);
 			window.removeEventListener("resize", handleResize);
 			canvas.removeEventListener("mousemove", onMouseMove);
 			canvas.removeEventListener("mouseleave", onMouseLeave);
@@ -1371,74 +1369,23 @@ export function HeroWorkflowCanvas() {
 				<canvas ref={canvasRef} className={styles.canvas} />
 			</div>
 
-			{/* Floating Node Inspector Card (Cal.com Blueprint popup on hover/click) */}
 			{activeStation && (
-				<div
-					className={`${styles.nodeInspector} ${
-						activeStation.id === "vps"
-							? styles.inspectorVps
-							: activeStation.id === "stack"
-								? styles.inspectorStack
-								: activeStation.id === "forge"
-									? styles.inspectorForge
-									: styles.inspectorBackup
-					}`}
-				>
-					<div className={styles.inspectorHeader}>
-						<div className={styles.inspectorTitle}>
-							<span>{activeStation.name}</span>
-						</div>
-						<div className={styles.inspectorControls}>
-							<span
-								className={styles.inspectorStatus}
-								style={{
-									color: activeStation.statusColor,
-									backgroundColor: `${activeStation.statusColor}18`,
-								}}
-							>
-								{activeStation.status}
-							</span>
-							<button
-								type="button"
-								className={styles.inspectorCloseBtn}
-								onClick={(e) => {
-									e.stopPropagation();
-									setSelectedStationId(null);
-									setHoveredStationId(null);
-								}}
-								aria-label={i18n._("Close inspector")}
-							>
-								×
-							</button>
-						</div>
-					</div>
-					<div className={styles.inspectorDesc}>
-						{activeStation.description}
-					</div>
-					<div className={styles.inspectorSpecList}>
-						{activeStation.specs.map((spec) => (
-							<div key={spec} className={styles.inspectorSpecItem}>
-								{spec}
-							</div>
-						))}
-					</div>
-				</div>
+				<NodeInspectorCard
+					station={activeStation}
+					styles={styles}
+					onClose={() => {
+						setSelectedStationId(null);
+						setHoveredStationId(null);
+					}}
+				/>
 			)}
 
-			{/* Floating Telemetry Command Pill at Bottom */}
-			<button
-				type="button"
-				className={styles.telemetryPill}
-				onClick={handleSimulateDeploy}
-				title={i18n._("Click to simulate full deployment workflow")}
-			>
-				<span className={styles.pillDot} />
-				<span className={styles.pillTag}>{logs[currentLogIndex].tag}</span>
-				<span className={styles.pillText}>{logs[currentLogIndex].text}</span>
-				<span className={styles.pillAction}>
-					{simulating ? i18n._("Simulating...") : i18n._("Simulate")}
-				</span>
-			</button>
+			<TelemetryCommandPill
+				log={logs[currentLogIndex]}
+				simulating={simulating}
+				styles={styles}
+				onSimulate={handleSimulateDeploy}
+			/>
 		</div>
 	);
 }

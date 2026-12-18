@@ -10,17 +10,17 @@ import layoutStyles from "#/components/landing/LandingLayout.module.css";
 import { Navbar } from "#/components/landing/Navbar/Navbar";
 import { SectionDivider } from "#/components/landing/SectionDivider/SectionDivider";
 import { TechStackSection } from "#/components/landing/TechStackSection/TechStackSection";
-// import { TestimonialsSection } from "#/components/landing/TestimonialsSection/TestimonialsSection";
-import type { Locale } from "#/libs/i18n";
+import { resolveLocale } from "#/libs/i18n";
 import {
 	generatePageHead,
 	getLocalizedSeoUrls,
 	type PageSeo,
+	SITE_ORIGIN,
 } from "#/libs/seo";
 
 export const Route = createFileRoute("/{-$locale}/")({
 	loader: ({ context }) => {
-		const locale = (context.i18n.locale as Locale) || "en";
+		const locale = resolveLocale(context.i18n.locale);
 		const globalSeoData = context.globalSeoData;
 
 		const title =
@@ -31,7 +31,7 @@ export const Route = createFileRoute("/{-$locale}/")({
 			"Self-hosted PaaS & BaaS control panel. Connect any VPS over SSH, bootstrap Docker & Traefik v3, and deploy Supabase, Appwrite, PocketBase, databases, or Git apps with AES-256-GCM secrets, verified backups, Cloud Sync, and MCP server.";
 
 		const { canonicalUrl, alternates } = getLocalizedSeoUrls(
-			"https://nitrobase.app",
+			SITE_ORIGIN,
 			"/",
 			locale,
 		);
@@ -72,12 +72,8 @@ function LandingPage() {
 
 	useEffect(() => {
 		const hash = location.hash || window.location.hash.replace(/^#/, "");
-		if (hash) {
-			const element = document.getElementById(hash);
-			if (element) {
-				element.scrollIntoView({ behavior: "smooth" });
-			}
-		}
+		if (!hash) return;
+		document.getElementById(hash)?.scrollIntoView({ behavior: "smooth" });
 	}, [location.hash]);
 
 	return (

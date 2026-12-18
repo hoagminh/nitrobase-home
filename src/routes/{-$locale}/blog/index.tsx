@@ -1,23 +1,23 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { BlogListView } from "#/components/blog/BlogListView";
-import { Footer } from "#/components/landing/Footer/Footer";
-import { Navbar } from "#/components/landing/Navbar/Navbar";
+import { PageShell } from "#/components/shared/PageShell";
 import { getLocalizedPosts } from "#/libs/blog";
-import type { Locale } from "#/libs/i18n";
+import { resolveLocale } from "#/libs/i18n";
 import {
 	generatePageHead,
 	getLocalizedSeoUrls,
 	type PageSeo,
+	SITE_ORIGIN,
 } from "#/libs/seo";
 
 export const Route = createFileRoute("/{-$locale}/blog/")({
 	loader: ({ context }) => {
-		const locale = (context.i18n.locale as Locale) || "en";
+		const locale = resolveLocale(context.i18n.locale);
 		const globalSeoData = context.globalSeoData;
 		const posts = getLocalizedPosts(locale);
 
 		const { canonicalUrl, alternates } = getLocalizedSeoUrls(
-			"https://nitrobase.app",
+			SITE_ORIGIN,
 			"/blog",
 			locale,
 		);
@@ -46,14 +46,8 @@ function BlogListPage() {
 	const { posts } = Route.useLoaderData();
 
 	return (
-		<div
-			style={{ minHeight: "100vh", display: "flex", flexDirection: "column" }}
-		>
-			<Navbar />
-			<main style={{ flex: 1 }}>
-				<BlogListView posts={posts} />
-			</main>
-			<Footer />
-		</div>
+		<PageShell>
+			<BlogListView posts={posts} />
+		</PageShell>
 	);
 }

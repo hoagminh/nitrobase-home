@@ -1,18 +1,18 @@
 import { createFileRoute, notFound } from "@tanstack/react-router";
 import { BlogPostView } from "#/components/blog/BlogPostView";
-import { Footer } from "#/components/landing/Footer/Footer";
-import { Navbar } from "#/components/landing/Navbar/Navbar";
+import { PageShell } from "#/components/shared/PageShell";
 import { getPostBySlug } from "#/libs/blog";
-import type { Locale } from "#/libs/i18n";
+import { resolveLocale } from "#/libs/i18n";
 import {
 	generatePageHead,
 	getLocalizedSeoUrls,
 	type PageSeo,
+	SITE_ORIGIN,
 } from "#/libs/seo";
 
 export const Route = createFileRoute("/{-$locale}/blog/$slug")({
 	loader: ({ context, params }) => {
-		const locale = (context.i18n.locale as Locale) || "en";
+		const locale = resolveLocale(context.i18n.locale);
 		const globalSeoData = context.globalSeoData;
 		const result = getPostBySlug(params.slug, locale);
 
@@ -22,7 +22,7 @@ export const Route = createFileRoute("/{-$locale}/blog/$slug")({
 
 		const { post, author, relatedPosts, prevPost, nextPost } = result;
 		const { canonicalUrl, alternates } = getLocalizedSeoUrls(
-			"https://nitrobase.app",
+			SITE_ORIGIN,
 			`/blog/${post.slug}`,
 			locale,
 		);
@@ -55,7 +55,7 @@ export const Route = createFileRoute("/{-$locale}/blog/$slug")({
 				publisher: {
 					"@type": "Organization",
 					name: "Nitrobase",
-					url: "https://nitrobase.app",
+					url: SITE_ORIGIN,
 				},
 				mainEntityOfPage: {
 					"@type": "WebPage",
@@ -75,20 +75,14 @@ function BlogPostPage() {
 		Route.useLoaderData();
 
 	return (
-		<div
-			style={{ minHeight: "100vh", display: "flex", flexDirection: "column" }}
-		>
-			<Navbar />
-			<main style={{ flex: 1 }}>
-				<BlogPostView
-					post={post}
-					author={author}
-					relatedPosts={relatedPosts}
-					prevPost={prevPost}
-					nextPost={nextPost}
-				/>
-			</main>
-			<Footer />
-		</div>
+		<PageShell>
+			<BlogPostView
+				post={post}
+				author={author}
+				relatedPosts={relatedPosts}
+				prevPost={prevPost}
+				nextPost={nextPost}
+			/>
+		</PageShell>
 	);
 }

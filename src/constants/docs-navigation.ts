@@ -1,17 +1,40 @@
 import type { MessageDescriptor } from "@lingui/core";
 import { msg } from "@lingui/core/macro";
 
+/**
+ * Supported top-level documentation section identifiers.
+ */
+export type DocSectionId =
+	| "getting-started"
+	| "core-concepts"
+	| "server-networking"
+	| "apps-templates"
+	| "guides"
+	| "backup-recovery"
+	| "maintenance"
+	| "api-reference"
+	| "contributing";
+
+/**
+ * Single documentation page entry in the sidebar navigation.
+ */
 export interface DocNavItem {
 	slug: string;
 	title: MessageDescriptor;
 }
 
+/**
+ * Grouped documentation section containing ordered navigation items.
+ */
 export interface DocSection {
-	id: string;
+	id: DocSectionId;
 	title: MessageDescriptor;
 	items: DocNavItem[];
 }
 
+/**
+ * Ordered sidebar navigation sections for Nitrobase documentation.
+ */
 export const DOC_SECTIONS: DocSection[] = [
 	{
 		id: "getting-started",
@@ -217,3 +240,33 @@ export const DOC_SECTIONS: DocSection[] = [
 		],
 	},
 ];
+
+/**
+ * Precomputed flat list of all documentation items in reading order.
+ */
+export const FLAT_DOC_ITEMS: readonly DocNavItem[] = DOC_SECTIONS.flatMap(
+	(section) => section.items,
+);
+
+/**
+ * Resolves the current section, previous item, and next item for a given doc slug.
+ */
+export function getDocNavigationContext(currentSlug: string): {
+	currentSection: DocSection | undefined;
+	prevItem: DocNavItem | null;
+	nextItem: DocNavItem | null;
+} {
+	const currentIndex = FLAT_DOC_ITEMS.findIndex(
+		(item) => item.slug === currentSlug,
+	);
+	const prevItem = currentIndex > 0 ? FLAT_DOC_ITEMS[currentIndex - 1] : null;
+	const nextItem =
+		currentIndex >= 0 && currentIndex < FLAT_DOC_ITEMS.length - 1
+			? FLAT_DOC_ITEMS[currentIndex + 1]
+			: null;
+	const currentSection = DOC_SECTIONS.find((section) =>
+		section.items.some((item) => item.slug === currentSlug),
+	);
+
+	return { currentSection, prevItem, nextItem };
+}

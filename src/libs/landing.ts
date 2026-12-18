@@ -7,9 +7,12 @@ import {
 	landingTestimonial,
 	landingWorkflowStep,
 } from "content-collections";
-import type { Locale } from "#/libs/i18n";
+import { type Locale, resolveLocale } from "#/libs/i18n";
 import type { LandingContentData } from "../../collections/landing";
 
+/**
+ * Returns localized landing page sections with English fallbacks.
+ */
 export function getLandingContent(locale: Locale = "en"): LandingContentData {
 	return {
 		techPartners:
@@ -25,9 +28,12 @@ export function getLandingContent(locale: Locale = "en"): LandingContentData {
 	};
 }
 
+/**
+ * React hook returning localized landing page content for the active Lingui locale.
+ */
 export function useLandingContent(): LandingContentData {
 	const { i18n } = useLingui();
-	const locale = (i18n.locale as Locale) || "en";
+	const locale = resolveLocale(i18n.locale);
 	return getLandingContent(locale);
 }
 

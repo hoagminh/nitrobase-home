@@ -28,18 +28,16 @@ import {
 	Server,
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { DOC_SECTIONS } from "#/constants/docs-navigation";
+import {
+	DOC_SECTIONS,
+	type DocSectionId,
+	getDocNavigationContext,
+} from "#/constants/docs-navigation";
+import { useMarkdownEnhancements } from "#/features/markdown/useMarkdownEnhancements";
 import { LocalizedLink } from "#/libs/i18n";
 import styles from "./DocsView.module.css";
 
-const SECTION_ICONS: Record<
-	string,
-	React.ComponentType<{
-		size?: number;
-		className?: string;
-		strokeWidth?: number;
-	}>
-> = {
+const SECTION_ICONS = {
 	"getting-started": Rocket,
 	"core-concepts": Boxes,
 	"server-networking": Server,
@@ -49,175 +47,42 @@ const SECTION_ICONS: Record<
 	maintenance: Activity,
 	"api-reference": Code2,
 	contributing: GitPullRequest,
-};
+} satisfies Record<
+	DocSectionId,
+	React.ComponentType<{
+		size?: number;
+		className?: string;
+		strokeWidth?: number;
+	}>
+>;
 
 interface DocsViewProps {
 	doc: Doc;
 	currentSlug: string;
 }
 
+/**
+ * Technical documentation viewer with collapsible sidebar navigation, Markdown enhancements, and pagination.
+ */
 export function DocsView({ doc, currentSlug }: DocsViewProps) {
 	const { i18n } = useLingui();
 	const { colorScheme } = useMantineColorScheme();
 	const contentRef = useRef<HTMLDivElement>(null);
 
-	// biome-ignore lint/correctness/useExhaustiveDependencies: Re-run effect when document content or colorScheme changes
-	useEffect(() => {
-		const root = contentRef.current;
-		if (!root) return;
-
-		// 1. Wrap tables in responsive horizontal scroll container
-		const tables = root.querySelectorAll("table");
-		for (const table of tables) {
-			if (
-				!table.parentElement?.classList.contains(styles.tableScrollContainer)
-			) {
-				const wrapper = document.createElement("div");
-				wrapper.className = styles.tableScrollContainer;
-				table.parentNode?.insertBefore(wrapper, table);
-				wrapper.appendChild(table);
-			}
-		}
-
-		// 2. Render Mermaid diagrams
-		const mermaidTargets = root.querySelectorAll<HTMLElement>(
-			"pre:has(code.language-mermaid), pre.language-mermaid, div[data-mermaid-code]",
-		);
-
-		if (mermaidTargets.length > 0) {
-			import("mermaid").then(({ default: mermaid }) => {
-				const isDark =
-					colorScheme === "dark" ||
-					document.documentElement.getAttribute("data-mantine-color-scheme") ===
-						"dark";
-
-				mermaid.initialize({
-					startOnLoad: false,
-					theme: isDark ? "dark" : "default",
-					themeVariables: isDark
-						? {
-								fontFamily: "Inter, sans-serif",
-								primaryColor: "#1e293b",
-								primaryTextColor: "#f1f5f9",
-								primaryBorderColor: "#334155",
-								lineColor: "#94a3b8",
-								secondaryColor: "#0f172a",
-								tertiaryColor: "#1e293b",
-							}
-						: {
-								fontFamily: "Inter, sans-serif",
-								primaryColor: "#f8fafc",
-								primaryTextColor: "#0f172a",
-								primaryBorderColor: "#cbd5e1",
-								lineColor: "#64748b",
-								secondaryColor: "#f1f5f9",
-								tertiaryColor: "#ffffff",
-							},
-					securityLevel: "loose",
-				});
-
-				mermaidTargets.forEach(async (target, idx) => {
-					let code = target.dataset.mermaidCode;
-					if (!code) {
-						const codeEl = target.querySelector("code");
-						code = codeEl?.textContent || target.textContent || "";
-					}
-					if (!code) return;
-
-					const id = `mermaid-${isDark ? "dark" : "light"}-${idx}-${Date.now()}`;
-
-					try {
-						const { svg } = await mermaid.render(id, code.trim());
-						let container: HTMLDivElement;
-
-						if (target.dataset.mermaidCode) {
-							container = target as HTMLDivElement;
-						} else {
-							container = document.createElement("div");
-							container.className = styles.mermaidContainer;
-							container.dataset.mermaidCode = code.trim();
-							target.parentNode?.replaceChild(container, target);
-						}
-
-						container.innerHTML = svg;
-					} catch (e) {
-						console.error("Mermaid render error:", e);
-					}
-				});
-			});
-		}
-
-		// 3. Process Code blocks (Copy button, language badge, ASCII diagrams)
-		const preNodes = root.querySelectorAll("pre");
-
-		for (const pre of preNodes) {
-			// Skip if already has copy button or is a mermaid container
-			if (
-				pre.querySelector(".codeCopyButton") ||
-				pre.querySelector("code.language-mermaid") ||
-				pre.classList.contains("language-mermaid")
-			) {
-				continue;
-			}
-
-			pre.style.position = "relative";
-
-			const code = pre.querySelector("code");
-			const className = code?.className || pre.className || "";
-			const langMatch = className.match(/language-([a-zA-Z0-9_-]+)/);
-			let lang = langMatch ? langMatch[1].toUpperCase() : "";
-
-			// Detect ASCII box-drawing diagrams
-			const isAsciiDiagram = /(\+[-=]{4,}\+|[┌├└][─┬┴]{4,}[┐┤┘])/.test(
-				code?.textContent || "",
-			);
-			if (isAsciiDiagram) {
-				pre.classList.add(styles.asciiDiagramBlock);
-				lang = i18n._("DIAGRAM");
-			}
-
-			if (lang && !pre.querySelector(".codeLangBadge")) {
-				const langBadge = document.createElement("span");
-				langBadge.className = "codeLangBadge";
-				langBadge.textContent = lang;
-				pre.appendChild(langBadge);
-				pre.style.paddingTop = "34px";
-			}
-
-			const btn = document.createElement("button");
-			btn.className = "codeCopyButton";
-			btn.type = "button";
-			btn.setAttribute("aria-label", i18n._("Copy code"));
-			btn.innerHTML = `
-				<svg class="copySvg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
-				<svg class="checkSvg" style="display:none;" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
-				<span class="copyText">${i18n._("Copy")}</span>
-			`;
-
-			btn.addEventListener("click", async () => {
-				const text = code?.innerText || pre.innerText;
-				await navigator.clipboard.writeText(text);
-
-				const copySvg = btn.querySelector(".copySvg") as HTMLElement;
-				const checkSvg = btn.querySelector(".checkSvg") as HTMLElement;
-				const copyText = btn.querySelector(".copyText") as HTMLElement;
-
-				if (copySvg && checkSvg && copyText) {
-					copySvg.style.display = "none";
-					checkSvg.style.display = "inline";
-					copyText.textContent = i18n._("Copied!");
-
-					setTimeout(() => {
-						copySvg.style.display = "inline";
-						checkSvg.style.display = "none";
-						copyText.textContent = i18n._("Copy");
-					}, 2000);
-				}
-			});
-
-			pre.appendChild(btn);
-		}
-	}, [doc.html, i18n, colorScheme]);
+	useMarkdownEnhancements({
+		rootRef: contentRef,
+		html: doc.html,
+		isDark: colorScheme === "dark",
+		tableScrollClass: styles.tableScrollContainer,
+		mermaidContainerClass: styles.mermaidContainer,
+		codeBlocks: {
+			asciiDiagramClass: styles.asciiDiagramBlock,
+			diagramLabel: i18n._("DIAGRAM"),
+			copyLabel: i18n._("Copy"),
+			copiedLabel: i18n._("Copied!"),
+			copyAriaLabel: i18n._("Copy code"),
+		},
+	});
 
 	// Navigation accordion state
 	const [openedSections, setOpenedSections] = useState<Record<string, boolean>>(
@@ -251,18 +116,8 @@ export function DocsView({ doc, currentSlug }: DocsViewProps) {
 		}
 	}, [currentSlug]);
 
-	// Flatten all navigation items to compute Prev/Next links
-	const flatItems = DOC_SECTIONS.flatMap((s) => s.items);
-	const currentIndex = flatItems.findIndex((item) => item.slug === currentSlug);
-	const prevItem = currentIndex > 0 ? flatItems[currentIndex - 1] : null;
-	const nextItem =
-		currentIndex >= 0 && currentIndex < flatItems.length - 1
-			? flatItems[currentIndex + 1]
-			: null;
-
-	const currentSection = DOC_SECTIONS.find((s) =>
-		s.items.some((item) => item.slug === currentSlug),
-	);
+	const { currentSection, prevItem, nextItem } =
+		getDocNavigationContext(currentSlug);
 
 	return (
 		<Container size={1320} className={styles.container}>

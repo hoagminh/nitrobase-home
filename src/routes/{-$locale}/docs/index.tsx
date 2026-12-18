@@ -1,18 +1,18 @@
 import { createFileRoute, notFound } from "@tanstack/react-router";
 import { allDocs } from "content-collections";
 import { DocsView } from "#/components/docs/DocsView";
-import { Footer } from "#/components/landing/Footer/Footer";
-import { Navbar } from "#/components/landing/Navbar/Navbar";
-import type { Locale } from "#/libs/i18n";
+import { PageShell } from "#/components/shared/PageShell";
+import { resolveLocale } from "#/libs/i18n";
 import {
 	generatePageHead,
 	getLocalizedSeoUrls,
 	type PageSeo,
+	SITE_ORIGIN,
 } from "#/libs/seo";
 
 export const Route = createFileRoute("/{-$locale}/docs/")({
 	loader: ({ context }) => {
-		const locale = (context.i18n.locale as Locale) || "en";
+		const locale = resolveLocale(context.i18n.locale);
 		const globalSeoData = context.globalSeoData;
 		const splat = "getting-started/introduction";
 
@@ -25,14 +25,15 @@ export const Route = createFileRoute("/{-$locale}/docs/")({
 		}
 
 		const { canonicalUrl, alternates } = getLocalizedSeoUrls(
-			"https://nitrobase.dev",
+			SITE_ORIGIN,
 			"/docs",
 			locale,
 		);
 
 		const pageSeo: PageSeo = {
 			title: `${doc.title}`,
-			description: doc.description || "Nitrobase Technical Documentation",
+			description:
+				doc.description || context.i18n._("Nitrobase Technical Documentation"),
 			type: "article",
 			canonicalUrl,
 			locale,
@@ -52,14 +53,8 @@ function DocsIndexPage() {
 	const { doc, splat } = Route.useLoaderData();
 
 	return (
-		<div
-			style={{ minHeight: "100vh", display: "flex", flexDirection: "column" }}
-		>
-			<Navbar />
-			<main style={{ flex: 1 }}>
-				<DocsView doc={doc} currentSlug={splat} />
-			</main>
-			<Footer />
-		</div>
+		<PageShell>
+			<DocsView doc={doc} currentSlug={splat} />
+		</PageShell>
 	);
 }

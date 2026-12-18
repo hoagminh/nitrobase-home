@@ -4,6 +4,9 @@ import { getGlobalStartContext } from "@tanstack/react-start";
 import { routerWithI18n } from "./libs/i18n";
 import { routeTree } from "./routeTree.gen";
 
+/**
+ * Creates the TanStack Router instance wrapped with Lingui i18n context.
+ */
 export function getRouter() {
 	const context = getGlobalStartContext();
 	const i18n = context?.i18n ?? setupI18n();
@@ -14,11 +17,6 @@ export function getRouter() {
 		scrollRestoration: true,
 		defaultPreload: "intent",
 		defaultPreloadStaleTime: 0,
-
-		// rewrite: {
-		// 	input: ({ url }) => deLocalizeUrl(url),
-		// 	output: ({ url }) => localizeUrl(url),
-		// },
 	});
 
 	const router = routerWithI18n(createRouter, i18n);

@@ -36,9 +36,15 @@ function formatLegalDate(dateStr: string, locale: string): string {
 	if (Number.isNaN(parsed.getTime())) {
 		return dateStr;
 	}
-	return new Intl.DateTimeFormat(locale, { dateStyle: "long" }).format(parsed);
+	return new Intl.DateTimeFormat(locale, {
+		dateStyle: "long",
+		timeZone: "UTC",
+	}).format(parsed);
 }
 
+/**
+ * Renders a localized legal document (Privacy Policy or Terms of Service) with sidebar navigation.
+ */
 export function LegalDocumentView({ doc, activeSlug }: LegalDocumentViewProps) {
 	const { i18n } = useLingui();
 
@@ -101,11 +107,7 @@ export function LegalDocumentView({ doc, activeSlug }: LegalDocumentViewProps) {
 
 			<Grid gap={48}>
 				<Grid.Col span={{ base: 12, md: 8 }}>
-					<Paper
-						// p={{ base: "lg", sm: 24 }}
-						bg="transparent"
-						radius="lg"
-					>
+					<Paper bg="transparent" radius="lg">
 						<Box
 							className={styles.markdownBody}
 							// biome-ignore lint/security/noDangerouslySetInnerHtml: Trusted HTML compiled from internal markdown collection

@@ -18,6 +18,7 @@ import {
 	ShieldCheck,
 	Zap,
 } from "lucide-react";
+import type { ComponentType } from "react";
 import { LocalizedLink } from "#/libs/i18n";
 import { useLandingContent } from "#/libs/landing";
 import styles from "./FeaturesSection.module.css";
@@ -29,29 +30,26 @@ const FEATURE_DOC_LINKS: Record<string, string> = {
 	"enterprise-security": "/docs/core-concepts/security-encryption",
 };
 
+const FEATURE_ICONS: Record<string, ComponentType<{ size?: number }>> = {
+	zap: Zap,
+	server: Server,
+	database: Database,
+	"grid-2x2": Grid2x2,
+	"refresh-cw": RefreshCw,
+	"shield-check": ShieldCheck,
+	boxes: Boxes,
+};
+
+/**
+ * Landing page bento grid highlighting core Nitrobase capabilities.
+ */
 export function FeaturesSection() {
 	const { i18n } = useLingui();
 	const { benefitItems } = useLandingContent();
 
 	const renderIcon = (name: string) => {
-		switch (name) {
-			case "zap":
-				return <Zap size={20} />;
-			case "server":
-				return <Server size={20} />;
-			case "database":
-				return <Database size={20} />;
-			case "grid-2x2":
-				return <Grid2x2 size={20} />;
-			case "refresh-cw":
-				return <RefreshCw size={20} />;
-			case "shield-check":
-				return <ShieldCheck size={20} />;
-			case "boxes":
-				return <Boxes size={20} />;
-			default:
-				return null;
-		}
+		const IconComponent = FEATURE_ICONS[name];
+		return IconComponent ? <IconComponent size={20} /> : null;
 	};
 
 	return (
