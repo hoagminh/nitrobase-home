@@ -1,6 +1,7 @@
 {
 	"Sign in": "Se connecter",
 	"Sign in to your Nitrobase account to deploy and manage Supabase and backend instances.": "Connectez-vous à votre compte Nitrobase pour déployer et gérer vos instances Supabase et backend.",
+	"Nitrobase Blog": "Blog Nitrobase",
 	"Blog": "Blog",
 	"Release notes, engineering deep dives, and self-hosting guides from the Nitrobase team.": "Notes de version, analyses techniques et guides d'auto-hébergement par l'équipe Nitrobase.",
 	"All Posts": "Tous les articles",
@@ -189,7 +190,6 @@
 	"Previous": "Précédent",
 	"Next": "Suivant",
 	"Engineering & Releases": "Ingénierie & Versions",
-	"Nitrobase Blog": "Blog Nitrobase",
 	"Release notes, architecture deep dives, and practical self-hosting guides for running PostgreSQL and Supabase on your own VPS.": "Notes de version, plongées architecturales et guides pratiques pour héberger PostgreSQL et Supabase sur votre propre VPS.",
 	"Search articles...": "Rechercher des articles...",
 	"Search articles": "Rechercher des articles",

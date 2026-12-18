@@ -1,4 +1,4 @@
-﻿---
+---
 title: "The Hard Part of a Browser SSH Terminal Is Closing It"
 description: "A browser terminal looks like a straightforward UI feature:    xterm.js in browser ..."
 publishedAt: "2026-11-22"
@@ -17,7 +17,7 @@ draft: false
 A browser terminal looks like a straightforward UI feature:
 
 ```text
-xterm.js in browser  <â”€â”€WebSocketâ”€â”€>  SSH PTY on VPS
+xterm.js in browser  <──WebSocket──>  SSH PTY on VPS
 ```
 
 Most tutorials implement it in fifty lines. Upgrade a WebSocket, connect an SSH client, pipe stdin in one direction, pipe stdout in the other.
@@ -46,7 +46,7 @@ WebSocket upgrades behave differently. Any third-party page can attempt:
 new WebSocket("wss://your-panel.example.com/api/servers/<id>/terminal");
 ```
 
-If the user is signed in to your panel, the browser automatically attaches the session cookie to that WebSocket handshake. Without an explicit origin check, a malicious website could connect to your panel's shell endpoint on the user's behalfâ€”an attack known as **Cross-Site WebSocket Hijacking (CSWSH)**.
+If the user is signed in to your panel, the browser automatically attaches the session cookie to that WebSocket handshake. Without an explicit origin check, a malicious website could connect to your panel's shell endpoint on the user's behalf—an attack known as **Cross-Site WebSocket Hijacking (CSWSH)**.
 
 Nitrobase checks `Origin` before accepting the upgrade:
 
@@ -87,7 +87,7 @@ When a session expires or the member loses the `server.terminal` or `app.termina
 
 ## Closing a tab mid-handshake leaks remote shells
 
-Connecting to a remote VPS over SSH takes timeâ€”network latency, key authentication, and spawning a PTY on the server all happen asynchronously after the WebSocket `open` event fires.
+Connecting to a remote VPS over SSH takes time—network latency, key authentication, and spawning a PTY on the server all happen asynchronously after the WebSocket `open` event fires.
 
 If the user refreshes the page or closes the browser tab 200 milliseconds after clicking "Terminal," the WebSocket `close` event fires *before* `executor.shell()` finishes resolving:
 
@@ -121,7 +121,7 @@ Nitrobase validates and bounds every frame in `parseTerminalMessage()`:
 
 Notice that last distinction: browser windows resize when a laptop docks or splits screen. Resetting the idle timer on `resize` frames could keep an abandoned terminal open accidentally, so only interactive input resets it.
 
-Also, if a user starts typing commands while the SSH session is still connecting (`t=100ms`), `message` awaits `state.ready` so those initial keystrokes are queued cleanly and delivered once the PTY is readyâ€”or discarded if the connection failed.
+Also, if a user starts typing commands while the SSH session is still connecting (`t=100ms`), `message` awaits `state.ready` so those initial keystrokes are queued cleanly and delivered once the PTY is ready—or discarded if the connection failed.
 
 ## Container shells vs. host shells are separate permissions
 

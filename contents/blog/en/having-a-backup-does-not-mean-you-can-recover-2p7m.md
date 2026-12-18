@@ -1,4 +1,4 @@
-﻿---
+---
 title: "Having a Backup Does Not Mean You Can Recover"
 description: "For a while, my definition of a successful backup was simple: an archive was created on schedule, its..."
 publishedAt: "2026-11-07"
@@ -26,7 +26,7 @@ Nitrobase has only recently launched and is currently in **Beta**. At this stage
 
 ## Copying a volume may not save a database
 
-The first backup method many people think of â€” myself included â€” is to archive a container volume and copy it somewhere else.
+The first backup method many people think of — myself included — is to archive a container volume and copy it somewhere else.
 
 That may be enough for static files. Databases are different.
 
@@ -42,7 +42,7 @@ This is why Nitrobase approaches backup according to the type of application ins
 4. preserve the metadata needed for recovery;
 5. move the backup away from the server running the application.
 
-The goal of Nitrobase templates is to describe which data must be saved and how a database should be prepared. To me, solving that problem matters much more than simply adding a â€œBackupâ€ button to a dashboard.
+The goal of Nitrobase templates is to describe which data must be saved and how a database should be prepared. To me, solving that problem matters much more than simply adding a “Backup” button to a dashboard.
 
 ## A backup should live outside the failure zone
 
@@ -78,7 +78,7 @@ The process I want is straightforward:
 3. check the data and critical functionality;
 4. move traffic only after the restored application is ready.
 
-A periodic restore test usually tells me more than dozens of â€œbackup successfulâ€ notifications.
+A periodic restore test usually tells me more than dozens of “backup successful” notifications.
 
 ## Application updates also need a way back
 

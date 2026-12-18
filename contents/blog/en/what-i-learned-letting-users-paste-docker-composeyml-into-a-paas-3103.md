@@ -1,4 +1,4 @@
-﻿---
+---
 title: "What I Learned Letting Users Paste docker-compose.yml Into a PaaS"
 description: "Supporting custom Docker Compose looked simple when I first thought about it:   let the user paste a..."
 publishedAt: "2026-11-12"
@@ -19,31 +19,31 @@ Supporting custom Docker Compose looked simple when I first thought about it:
 1. let the user paste a `docker-compose.yml`;
 2. save it on the VPS;
 3. run `docker compose up -d`;
-4. celebrate. ðŸŽ‰
+4. celebrate. 🎉
 
 The problem is that a Compose file is not just a list of containers.
 
-It can mount the host filesystem, join the host network, access devices, add Linux capabilities, reuse another application's network, publish arbitrary ports, or mount the Docker socketâ€”which is effectively control over the Docker host.
+It can mount the host filesystem, join the host network, access devices, add Linux capabilities, reuse another application's network, publish arbitrary ports, or mount the Docker socket—which is effectively control over the Docker host.
 
 So the real workflow cannot be this:
 
 ```text
-Compose file â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â–º Docker daemon
+Compose file ──────────────────────────► Docker daemon
 ```
 
 It needs a boundary in the middle:
 
 ```text
 Compose file
-     â”‚
-     â–¼
-â”Œâ”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”
-â”‚ Parse â†’ Normalize â†’ Inspect  â”‚
-â”‚ Transform â†’ Resolve â†’ Check  â”‚
-â””â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”˜
-     â”‚                    â”‚
-     â”‚ accepted           â””â”€â”€â”€â”€â–º refused with a reason
-     â–¼
+     │
+     ▼
+┌──────────────────────────────┐
+│ Parse → Normalize → Inspect  │
+│ Transform → Resolve → Check  │
+└──────────────────────────────┘
+     │                    │
+     │ accepted           └────► refused with a reason
+     ▼
 Docker daemon
 ```
 
@@ -122,24 +122,24 @@ Nitrobase removes ordinary published ports from the generated application Compos
 
 ```text
 Internet
-   â”‚
-   â–¼
+   │
+   ▼
 Traefik :443
-   â”‚  route: app.example.com
-   â–¼
+   │  route: app.example.com
+   ▼
 web:8080 on a private Docker network
 ```
 
 This avoids giving every application an unrelated public entrypoint beside the managed domain route.
 
-When an application genuinely needs a raw TCP portâ€”for example, a database connectionâ€”the port must be declared and enabled explicitly. Nitrobase then checks for reserved ports, ports already used by another application, and ports already listening on the server.
+When an application genuinely needs a raw TCP port—for example, a database connection—the port must be declared and enabled explicitly. Nitrobase then checks for reserved ports, ports already used by another application, and ports already listening on the server.
 
 The distinction is useful:
 
 ```text
-â€œThe Compose file contains a portâ€
-                 â‰ 
-â€œThat port should be exposed on the public hostâ€
+“The Compose file contains a port”
+                 ≠
+“That port should be exposed on the public host”
 ```
 
 ## Relative paths should stay relative to the application
@@ -168,8 +168,8 @@ That is why Nitrobase checks the policy twice:
 2. against the fully resolved `docker compose config --format json` model, then verifies bind sources on the server.
 
 ```text
-./data â”€â”€â–º /opt/apps/my-app/data          âœ…
-./data â”€â”€â–º symlink â”€â”€â–º /etc               âŒ
+./data ──► /opt/apps/my-app/data          ✅
+./data ──► symlink ──► /etc               ❌
 ```
 
 Text inspection alone is not enough when the final path depends on the target filesystem.
@@ -205,15 +205,15 @@ A reliable check therefore needs to inspect both intent and result:
 
 ```text
 Raw YAML
-   â”‚
-   â”œâ”€â–º reject unsafe fields and interpolation locations
-   â”‚
-   â–¼
+   │
+   ├─► reject unsafe fields and interpolation locations
+   │
+   ▼
 Resolved Compose model
-   â”‚
-   â”œâ”€â–º verify the final networks, mounts, namespaces and ports
-   â”‚
-   â–¼
+   │
+   ├─► verify the final networks, mounts, namespaces and ports
+   │
+   ▼
 Host filesystem checks
 ```
 
@@ -277,14 +277,14 @@ Custom Compose support is valuable because it lets people bring applications tha
 The Nitrobase policy tries to preserve both sides:
 
 ```text
-Bring your own application     âœ…
-Bring arbitrary host control   âŒ
+Bring your own application     ✅
+Bring arbitrary host control   ❌
 ```
 
 It remains part of Nitrobase Beta. Compose has a large surface area, Docker evolves, and unusual real-world files will continue to reveal cases that need clearer errors or additional checks.
 
 The principle, however, is unlikely to change:
 
-> A deployment platform should understand the infrastructure it is about to executeâ€”not merely pass it to Docker and hope for the best.
+> A deployment platform should understand the infrastructure it is about to execute—not merely pass it to Docker and hope for the best.
 
 Nitrobase source code: [https://github.com/AydenGroup/nitrobase](https://github.com/AydenGroup/nitrobase)

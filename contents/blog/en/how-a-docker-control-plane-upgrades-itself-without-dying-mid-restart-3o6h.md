@@ -1,4 +1,4 @@
-﻿---
+---
 title: "How a Docker Control Plane Upgrades Itself Without Dying Mid-Restart"
 description: "If you build a self-hosted control plane that runs inside Docker, users will eventually ask for a..."
 publishedAt: "2026-12-05"
@@ -40,9 +40,9 @@ Updater owns:                             switching -> health -> succeeded
 Separating ownership along the `handoff` line buys two major guarantees:
 
 1. **Nothing changes before `handoff`.** If `preflight`, database `backup`, or `docker pull` fails, the upgrade terminates cleanly inside the panel before `.env` or any running container is touched.
-2. **Every transition is forward-only.** The updater prints structured markers (`@@nitrobase-upgrade <phase>`) to stdout. When whichever panel survives replays the log (`replayPhases`), out-of-order or duplicate markers are ignoredâ€”a marker can never move the upgrade backward or past a terminal phase (`succeeded`, `rolled_back`, `failed`).
+2. **Every transition is forward-only.** The updater prints structured markers (`@@nitrobase-upgrade <phase>`) to stdout. When whichever panel survives replays the log (`replayPhases`), out-of-order or duplicate markers are ignored—a marker can never move the upgrade backward or past a terminal phase (`succeeded`, `rolled_back`, `failed`).
 
-## 2. Hand off to a detached updater containerâ€”with zero shell interpolation
+## 2. Hand off to a detached updater container—with zero shell interpolation
 
 When the panel reaches `handoff`, it first runs `updaterClearCommand` to make sure no previous updater container is still running (refusing if one is active, removing a finished one otherwise).
 
@@ -59,7 +59,7 @@ One subtle Docker detail: at launch time, the panel knows its own container *ID*
 
 Inside `UPDATER_SCRIPT`, every step is designed to fail safely even if the registry or network disappears mid-upgrade:
 
-1. **Precondition refusal (`exit 2`):** Before mutating anything, the updater verifies `.env` exists and `docker image inspect "$SB_IMAGE_REPO:$SB_TARGET"` succeeds locally. If not, it exits with `UPDATER_EXIT.refused (2)`â€”nothing was touched.
+1. **Precondition refusal (`exit 2`):** Before mutating anything, the updater verifies `.env` exists and `docker image inspect "$SB_IMAGE_REPO:$SB_TARGET"` succeeds locally. If not, it exits with `UPDATER_EXIT.refused (2)`—nothing was touched.
 2. **Atomic `.env` rewrite:** It copies `.env` to `.env.before-upgrade` (`cp -p`), edits a temporary `.env.upgrade-tmp`, sets `chmod 600`, and atomically replaces `.env` with `mv -f`.
 3. **Offline switch (`--pull never`):** It runs:
    ```sh
@@ -74,7 +74,7 @@ Inside `UPDATER_SCRIPT`, every step is designed to fail safely even if the regis
 
 Notice that `updaterRunCommand` deliberately omits `--rm`.
 
-When the updater finishes, its stopped container stays behind long enough for whichever panel is now aliveâ€”the new version on success, the restored version on rollback, or the original version if `handoff` refusedâ€”to inspect it via `updaterStateCommand` (`docker inspect` status, exit code, and `upgrade` label):
+When the updater finishes, its stopped container stays behind long enough for whichever panel is now alive—the new version on success, the restored version on rollback, or the original version if `handoff` refused—to inspect it via `updaterStateCommand` (`docker inspect` status, exit code, and `upgrade` label):
 
 | Updater exit code | Last replayed phase | Mapped outcome (`outcomeOfUpdater`) | Meaning |
 |---|---|---|---|
@@ -87,7 +87,7 @@ The surviving panel replays the `@@nitrobase-upgrade <phase>` markers from `dock
 
 ## What this design does not magically solve
 
-An automated container rollback restores the previous image and `.env`, **not** a destructive database schema migration. If a new release drops a column or alters a table in a way the previous binary cannot read, rolling back the image alone is not enoughâ€”which is why `backup` runs as a mandatory phase *before* `pull` and `handoff`, so the operator still has a pre-upgrade snapshot on disk.
+An automated container rollback restores the previous image and `.env`, **not** a destructive database schema migration. If a new release drops a column or alters a table in a way the previous binary cannot read, rolling back the image alone is not enough—which is why `backup` runs as a mandatory phase *before* `pull` and `handoff`, so the operator still has a pre-upgrade snapshot on disk.
 
 ## My checklist for self-upgrading a Dockerized service
 

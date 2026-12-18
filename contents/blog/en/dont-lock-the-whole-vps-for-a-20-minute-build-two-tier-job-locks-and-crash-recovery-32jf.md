@@ -1,4 +1,4 @@
-﻿---
+---
 title: "Don't Lock the Whole VPS for a 20-Minute Build: Two-Tier Job Locks and Crash Recovery"
 description: "When you build a control plane that runs SSH and Docker commands against a VPS, your first..."
 publishedAt: "2026-12-01"
@@ -18,7 +18,7 @@ When you build a control plane that runs SSH and Docker commands against a VPS, 
 
 The obvious fix is a single mutex per server (`lock(serverId)`).
 
-That stops overlapping deploysâ€”and immediately creates a new operational headache. The moment App A kicks off a 20-minute Git Docker build or a long scheduled maintenance task, the entire server is locked. You cannot edit App B's environment variables, add a domain to App C, or run App D's backup until App A finishes.
+That stops overlapping deploys—and immediately creates a new operational headache. The moment App A kicks off a 20-minute Git Docker build or a long scheduled maintenance task, the entire server is locked. You cannot edit App B's environment variables, add a domain to App C, or run App D's backup until App A finishes.
 
 Meanwhile, a second problem hides until your first unexpected panel restart: what happens if the control plane process dies halfway through a backup or restore that had already run `docker compose stop` on Postgres?
 
@@ -39,21 +39,21 @@ The two scopes cross-block asymmetrically depending on whether an operation affe
 |---|---|---|---|
 | **App-scoped job** (build / task for App A) | Only if held by a server-wide job (`appId: null`), another job for App A, or a bare `withServerLock` mutation | Only if `app:A` is already locked | Two builds on App A cannot overlap, but App B's tasks and settings stay free |
 | **Server-level job for App B** (deploy / backup) | Yes (including any `alsoLock` server) | Only if `app:B` is locked | App A's 20-minute build does not block deploying App B |
-| **Server-wide job (`appId: null`)** (bootstrap, orphan wipe) | Yes | Yesâ€”blocked by *any* active `app:*` lock on that server | Host-wide operations never fight running builds or tasks |
+| **Server-wide job (`appId: null`)** (bootstrap, orphan wipe) | Yes | Yes—blocked by *any* active `app:*` lock on that server | Host-wide operations never fight running builds or tasks |
 | **`withServerLock` mutation** (settings, domains, resources) | Yes | Only `app:<appId>` when `appId` is passed; *all* app locks when server-wide | Editing App B's domains stays responsive while App A compiles |
 
-When a long Git build finishes compiling under its `app:<appId>` lock and is ready for the short cutover phase, it temporarily upgrades via `ctx.withServerLock(step)`â€”waiting cleanly until no server-level job holds `<serverId>` without having blocked the server for the previous 20 minutes.
+When a long Git build finishes compiling under its `app:<appId>` lock and is ready for the short cutover phase, it temporarily upgrades via `ctx.withServerLock(step)`—waiting cleanly until no server-level job holds `<serverId>` without having blocked the server for the previous 20 minutes.
 
 ## 2. Cancel-safe critical sections and persisted side effects
 
-Clicking **Cancel** on a running deploy is usefulâ€”until a user clicks it halfway through a restore between `docker compose down` and loading the backup dump.
+Clicking **Cancel** on a running deploy is useful—until a user clicks it halfway through a restore between `docker compose down` and loading the backup dump.
 
 Nitrobase's `JobContext` separates normal interruptible steps from atomic ones:
 
 - **`ctx.critical(label, step)`:** Marks a step that must not be torn in half. If a cancel request arrives during a critical section, `cancelPending` is recorded and cancellation waits until the critical step finishes.
 - **Persisted side-effect ledger (`servicesStopped`, `setWorkDir`, `setRollback`):** Before a job stops containers (for example, stopping a database before a cold backup) or creates a staging directory on the VPS, it persists those exact service names and folder paths to the deployment row *before* returning.
 
-Even if the job finishes with an errorâ€”or the Node process is killed with `SIGKILL` five milliseconds laterâ€”the database already knows which services were left stopped and which staging folder was left behind.
+Even if the job finishes with an error—or the Node process is killed with `SIGKILL` five milliseconds later—the database already knows which services were left stopped and which staging folder was left behind.
 
 ## 3. Boot-time crash recovery (and adoption)
 
@@ -63,20 +63,20 @@ On startup, `recoverOrphanedJobs()` runs once (`deployments.server.ts` + `jobs/r
 
 ```text
 Control plane boots
-        â”‚
-        â”œâ”€â”€ Instance paused (restored/cloned DB)? â”€â”€â–º skip recovery (never fight the live owner!)
-        â”‚
+        │
+        ├── Instance paused (restored/cloned DB)? ──► skip recovery (never fight the live owner!)
+        │
         v
 1. hook.adopt()
-        â””â”€ Let features claim surviving jobs (e.g. a panel self-upgrade finished by the new panel)
+        └─ Let features claim surviving jobs (e.g. a panel self-upgrade finished by the new panel)
         v
 2. Mark remaining pending/running rows failed (JOB_INTERRUPTED)
         v
 3. hook.onInterrupted(ids) + hook.removeWorkDir(...)
-        â””â”€ Notify owning features & delete orphaned staging folders on remote VPSes
+        └─ Notify owning features & delete orphaned staging folders on remote VPSes
         v
-4. Group stoppedServices per app â”€â”€â–º launch one locked `app_recover` job per affected app
-        â””â”€ Brings back ONLY the services the dead job had stopped
+4. Group stoppedServices per app ──► launch one locked `app_recover` job per affected app
+        └─ Brings back ONLY the services the dead job had stopped
 ```
 
 Notice two quiet details that prevent recovery itself from causing damage:
@@ -91,7 +91,7 @@ What happens when you change Traefik routes on an app while another job currentl
 Rather than rejecting the edit or spinning up a separate background queue daemon, Nitrobase records `routesPending` and attaches an idle listener (`jobs/idle-hooks.ts`) that fires inside `releaseServer(serverId)` whenever the server lock drops:
 
 1. `pendingRoutesListener` picks the **oldest** app with `routesPending` whose cooldown has elapsed and starts *one* routes job.
-2. When that job finishes and releases the server lock, `releaseServer` notifies the listener againâ€”draining pending apps strictly one after another with zero extra queue infrastructure.
+2. When that job finishes and releases the server lock, `releaseServer` notifies the listener again—draining pending apps strictly one after another with zero extra queue infrastructure.
 3. To guarantee a broken route update can never spin in an infinite loop, each app has an in-memory `backoffMs` cooldown (`attempts`). If starting the job fails only because another job grabbed the lock first, the cooldown entry is immediately cleared so it runs on the very next lock release; if the job actually ran and failed, it backs off and the UI keeps offering a manual "Apply routes" button.
 
 ## What an in-process job runner still does not give you

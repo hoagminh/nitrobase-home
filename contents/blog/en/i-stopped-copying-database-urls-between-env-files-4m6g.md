@@ -1,4 +1,4 @@
-﻿---
+---
 title: "I Stopped Copying Database URLs Between .env Files"
 description: "Connecting an application to a database sounds like one configuration..."
 publishedAt: "2026-11-16"
@@ -48,10 +48,10 @@ DATABASE_URL=postgresql://app:secret@database:5432/app
 That value is useful only if `database` resolves to the correct container and the application can reach it.
 
 ```text
-Application configuration   âœ… has DATABASE_URL
-Docker networking           â“ can â€œdatabaseâ€ be resolved?
-Database permissions        â“ can this login access â€œappâ€?
-Runtime state               â“ has the application been restarted?
+Application configuration   ✅ has DATABASE_URL
+Docker networking           ❓ can “database” be resolved?
+Database permissions        ❓ can this login access “app”?
+Runtime state               ❓ has the application been restarted?
 ```
 
 The opposite is also possible: two containers share a network, but the application has no credential with which to authenticate.
@@ -72,19 +72,19 @@ The workflow looks like this:
 
 ```text
 Choose database + application
-             â”‚
-             â–¼
+             │
+             ▼
 Create a private per-link Docker network
-             â”‚
-      â”Œâ”€â”€â”€â”€â”€â”€â”´â”€â”€â”€â”€â”€â”€â”
-      â–¼             â–¼
+             │
+      ┌──────┴──────┐
+      ▼             ▼
 attach database   attach app services
-      â”‚             â”‚
-      â””â”€â”€â”€â”€â”€â”€â”¬â”€â”€â”€â”€â”€â”€â”˜
-             â–¼
+      │             │
+      └──────┬──────┘
+             ▼
 Generate DATABASE_URL and selected env values
-             â”‚
-             â–¼
+             │
+             ▼
 Redeploy the app so it receives them
 ```
 
@@ -109,17 +109,17 @@ Instead, each link receives its own internal Docker network:
 
 ```text
                 VPS
-â”Œâ”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”
-â”‚                                          â”‚
-â”‚  app-a â”€â”€â”€â”€â”€ private link A â”€â”€â”€â”€â”€â”       â”‚
-â”‚                                  â–¼       â”‚
-â”‚                              PostgreSQL  â”‚
-â”‚                                  â–²       â”‚
-â”‚  app-b â”€â”€â”€â”€â”€ private link B â”€â”€â”€â”€â”€â”˜       â”‚
-â”‚                                          â”‚
-â”‚  app-c âœ• no link, no database network    â”‚
-â”‚                                          â”‚
-â””â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”˜
+┌──────────────────────────────────────────┐
+│                                          │
+│  app-a ───── private link A ─────┐       │
+│                                  ▼       │
+│                              PostgreSQL  │
+│                                  ▲       │
+│  app-b ───── private link B ─────┘       │
+│                                          │
+│  app-c ✕ no link, no database network    │
+│                                          │
+└──────────────────────────────────────────┘
 ```
 
 `app-a` and `app-b` can reach the database because each has an explicit link. `app-c` does not receive access merely because it happens to run on the same VPS.
@@ -128,13 +128,13 @@ The networks are created as internal networks. The database remains unavailable 
 
 | Connection path | Available by default? |
 |---|---:|
-| Linked application â†’ database | Yes |
-| Unlinked application â†’ database | No |
-| Internet â†’ database port | No |
-| SSH tunnel â†’ loopback-published port | Only when configured |
-| External network â†’ published port | Only when explicitly enabled |
+| Linked application → database | Yes |
+| Unlinked application → database | No |
+| Internet → database port | No |
+| SSH tunnel → loopback-published port | Only when configured |
+| External network → published port | Only when explicitly enabled |
 
-This keeps â€œthe database exists on this serverâ€ separate from â€œthe database should accept connections from the network.â€
+This keeps “the database exists on this server” separate from “the database should accept connections from the network.”
 
 ## Why the network does not use a friendly shared service name
 
@@ -154,16 +154,16 @@ It becomes risky on a network shared by unrelated Compose projects.
 Imagine two applications, both with a service named `db`. If those services join the same shared network under that alias, the name may no longer identify the intended database reliably.
 
 ```text
-app-one/db â”€â”€â”
-             â”œâ”€â”€ shared alias â€œdbâ€ â”€â”€â–º ambiguous
-app-two/db â”€â”€â”˜
+app-one/db ──┐
+             ├── shared alias “db” ──► ambiguous
+app-two/db ──┘
 ```
 
 Nitrobase avoids declaring the link network directly in either Compose file. After deployment, it attaches containers by their unique container names. The generated connection URL uses the database container's unique name rather than a generic service alias.
 
 ```text
-db                                      âŒ potentially ambiguous
-database-a1b2c3d4-db                    âœ… identifies one container
+db                                      ❌ potentially ambiguous
+database-a1b2c3d4-db                    ✅ identifies one container
 ```
 
 It is a small implementation detail, but it prevents one application's ordinary service name from colliding with another application's database path.
@@ -179,14 +179,14 @@ Nitrobase can link with either:
 
 ```text
 Main database login
-â”œâ”€â”€ administrative access
-â”œâ”€â”€ maintenance operations
-â””â”€â”€ broad permissions
+├── administrative access
+├── maintenance operations
+└── broad permissions
 
 Application login
-â”œâ”€â”€ one application
-â”œâ”€â”€ one database
-â””â”€â”€ only the permissions it needs
+├── one application
+├── one database
+└── only the permissions it needs
 ```
 
 The second model reduces the impact of an application credential being exposed. It also makes ownership clearer: when the application is retired, its database login can be removed without rotating the credential used by every other service.
@@ -199,19 +199,19 @@ Every time a connection string is copied, it gains another place where it can re
 
 ```text
 database page
-    â†“ copy
+    ↓ copy
 clipboard history
-    â†“ paste
+    ↓ paste
 local notes
-    â†“ paste
+    ↓ paste
 .env file
-    â†“ maybe commit
+    ↓ maybe commit
 repository history
 ```
 
 Nitrobase stores database passwords and link credentials encrypted. When an application is rendered for deployment, the link produces the environment values that application needs.
 
-The goal is not to claim the secret never reaches the applicationâ€”it must, or authentication cannot work. The goal is to reduce unnecessary handling and avoid turning the connection URL into a value that people repeatedly move through browsers, chat, notes, and repositories.
+The goal is not to claim the secret never reaches the application—it must, or authentication cannot work. The goal is to reduce unnecessary handling and avoid turning the connection URL into a value that people repeatedly move through browsers, chat, notes, and repositories.
 
 ## Linking and redeploying are separate decisions
 
@@ -221,14 +221,14 @@ The application needs to be recreated with the new environment:
 
 ```text
 Create link
-    â”‚
-    â”œâ”€â”€ network can be prepared
-    â””â”€â”€ env is part of next application render
-             â”‚
-             â–¼
+    │
+    ├── network can be prepared
+    └── env is part of next application render
+             │
+             ▼
           redeploy
-             â”‚
-             â–¼
+             │
+             ▼
 application starts with DATABASE_URL
 ```
 
@@ -241,7 +241,7 @@ This distinction avoids pretending that updating configuration in a control pane
 A Docker network exists on one Docker host. It cannot privately attach a container running on another VPS.
 
 ```text
-VPS A: application â”€â”€â”€â”€â”€â”€â•³â”€â”€â”€â”€â”€â”€ database : VPS B
+VPS A: application ──────╳────── database : VPS B
                          no shared local Docker network
 ```
 
@@ -253,7 +253,7 @@ For applications on another server, the choices are different:
 2. publish the database port and protect it with a firewall or private network;
 3. use an external tunnel or VPN designed for cross-server connectivity.
 
-I prefer an explicit limitation here. Calling a public database address a â€œprivate linkâ€ would hide a meaningful change in the security boundary.
+I prefer an explicit limitation here. Calling a public database address a “private link” would hide a meaningful change in the security boundary.
 
 ## What happens when the database moves?
 
@@ -267,7 +267,7 @@ If the database is restored as a new application or moved to another server, som
 
 The link is useful because Nitrobase knows which application and database the relationship belongs to. When the application is rendered, the connection values are derived from the current internal endpoint and stored login rather than from a string somebody copied months ago.
 
-This does not eliminate every migration stepâ€”cross-server networking still needs an explicit designâ€”but it gives the platform a structured relationship to update instead of an opaque value hidden in an `.env` file.
+This does not eliminate every migration step—cross-server networking still needs an explicit design—but it gives the platform a structured relationship to update instead of an opaque value hidden in an `.env` file.
 
 ## My checklist before connecting an application
 
@@ -299,6 +299,6 @@ Nitrobase tries to make those answers part of one managed relationship instead o
 
 It is still a Beta feature and needs testing with more frameworks, database clients, and unusual connection formats. But the principle is simple:
 
-> Connecting an application to a database should establish both the route and the credentialâ€”not leave half of the relationship in someone's clipboard.
+> Connecting an application to a database should establish both the route and the credential—not leave half of the relationship in someone's clipboard.
 
 Nitrobase source code: [https://github.com/AydenGroup/nitrobase](https://github.com/AydenGroup/nitrobase)

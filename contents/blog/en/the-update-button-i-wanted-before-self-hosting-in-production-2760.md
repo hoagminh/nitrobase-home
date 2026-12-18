@@ -1,4 +1,4 @@
-﻿---
+---
 title: "The Update Button I Wanted Before Self-Hosting in Production"
 description: "The first deployment is rarely the moment that makes me nervous.  The application is new, there is..."
 publishedAt: "2026-11-09"
@@ -18,7 +18,7 @@ The first deployment is rarely the moment that makes me nervous.
 
 The application is new, there is little data, and if something goes wrong I can usually start again. The uncomfortable moment comes months later, when the application is already useful and a new version is available.
 
-At that point, â€œpull the latest image and restart the containerâ€ no longer feels like a complete update plan.
+At that point, “pull the latest image and restart the container” no longer feels like a complete update plan.
 
 What if the new container starts but never becomes healthy? What if an environment variable changed? What if the update migrated the database and the previous image can no longer read it? And if I need to go back, which version and which data state should I return to?
 
@@ -58,7 +58,7 @@ The most important step happens before the update begins.
 
 If I only think about recovery after a failed deployment, I may discover that the data I need has already changed. Taking the backup first turns rollback from a hopeful idea into an actual option.
 
-## â€œThe container is runningâ€ is not enough
+## “The container is running” is not enough
 
 Docker can report a container as running even when the application inside it cannot serve requests.
 
@@ -66,7 +66,7 @@ The process may still be warming up, waiting for a database, restarting a worker
 
 Nitrobase waits for the application health check after deploying the new version. If the application does not become healthy within the expected period, the update is considered unsuccessful.
 
-This is a small distinction, but it changes the meaning of the update button. Success is not â€œDocker accepted the command.â€ Success is â€œthe new application can do the job it was deployed to do.â€
+This is a small distinction, but it changes the meaning of the update button. Success is not “Docker accepted the command.” Success is “the new application can do the job it was deployed to do.”
 
 ## Not every rollback means the same thing
 
@@ -86,7 +86,7 @@ The right strategy depends on the application. Nitrobase does not try to pretend
 
 ## Automatic updates still need boundaries
 
-Once manual updates have a recovery path, automatic updates become less intimidatingâ€”but they should still be constrained.
+Once manual updates have a recovery path, automatic updates become less intimidating—but they should still be constrained.
 
 In Nitrobase, an application can be configured to apply patch or minor releases during a maintenance window. Automatic updates always create a backup first, and versions that cannot be interpreted safely are not applied automatically.
 

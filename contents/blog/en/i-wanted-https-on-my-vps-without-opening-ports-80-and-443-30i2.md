@@ -1,4 +1,4 @@
-﻿---
+---
 title: "I Wanted HTTPS on My VPS Without Opening Ports 80 and 443"
 description: "Deploying an application on my own VPS usually ends with the same checklist:   point a domain at the..."
 publishedAt: "2026-11-11"
@@ -35,36 +35,36 @@ Nitrobase has only recently launched and is still in **Beta**. This feature is n
 With a traditional public route, the browser connects directly to the VPS:
 
 ```text
-ðŸŒ Browser
-    â”‚
-    â”‚ HTTPS :443
-    â–¼
-â”Œâ”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ VPS â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”
-â”‚  Public port 443                            â”‚
-â”‚       â”‚                                     â”‚
-â”‚       â–¼                                     â”‚
-â”‚    Traefik â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â–º Application     â”‚
-â””â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”˜
+🌍 Browser
+    │
+    │ HTTPS :443
+    ▼
+┌──────────────────── VPS ────────────────────┐
+│  Public port 443                            │
+│       │                                     │
+│       ▼                                     │
+│    Traefik ───────────────► Application     │
+└─────────────────────────────────────────────┘
 ```
 
 With a tunnel-only route, the direction of the first connection changes:
 
 ```text
-ðŸŒ Browser
-    â”‚
-    â–¼
-â˜ï¸ Cloudflare edge
-    â”‚
-    â”‚ Existing outbound tunnel
-    â–¼
-â”Œâ”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ VPS â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”
-â”‚  cloudflared                                â”‚
-â”‚       â”‚ private Docker network              â”‚
-â”‚       â–¼                                     â”‚
-â”‚  Traefik :8081 â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â–º Application      â”‚
-â”‚                                             â”‚
-â”‚  Public :80 / :443  âœ• closed                â”‚
-â””â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”˜
+🌍 Browser
+    │
+    ▼
+☁️ Cloudflare edge
+    │
+    │ Existing outbound tunnel
+    ▼
+┌──────────────────── VPS ────────────────────┐
+│  cloudflared                                │
+│       │ private Docker network              │
+│       ▼                                     │
+│  Traefik :8081 ──────────► Application      │
+│                                             │
+│  Public :80 / :443  ✕ closed                │
+└─────────────────────────────────────────────┘
 ```
 
 The VPS does not wait for a new inbound connection on a public web port. The `cloudflared` connector running on the server establishes an outbound connection to Cloudflare, and requests return through that connection.
@@ -88,7 +88,7 @@ Traefik then applies the route associated with the requested domain and forwards
 The path becomes:
 
 ```text
-hostname â†’ Cloudflare Tunnel â†’ private Traefik route â†’ application
+hostname → Cloudflare Tunnel → private Traefik route → application
 ```
 
 The public and tunnel paths can therefore use the same application-level routing model without exposing the tunnel entrypoint on the host.
@@ -115,20 +115,20 @@ Cloudflare Access can protect a hostname, but that protection only applies to tr
 If the same application remains reachable through the VPS public IP, a visitor may be able to bypass that layer by using the origin directly. The exact risk depends on the domain, proxy rules, and firewall, but the architecture now has two possible doors:
 
 ```text
-Door A: Cloudflare â†’ Access policy â†’ Tunnel â†’ Application
-Door B: Public VPS IP â†’ Traefik â†’ Application
+Door A: Cloudflare → Access policy → Tunnel → Application
+Door B: Public VPS IP → Traefik → Application
 ```
 
 Nitrobase provides a **Tunnel only** option for servers that should use only Door A. In this mode, Traefik keeps the private tunnel entrypoint but does not publish ports `80` and `443` on the host.
 
 ```text
-Door A: âœ… available
-Door B: ðŸ”’ not published
+Door A: ✅ available
+Door B: 🔒 not published
 ```
 
 That is more meaningful than adding a tunnel while leaving the original public path untouched.
 
-## What Nitrobase configuresâ€”and what it deliberately does not
+## What Nitrobase configures—and what it deliberately does not
 
 I chose a connector-token flow rather than asking Nitrobase for broad Cloudflare account access.
 
@@ -143,7 +143,7 @@ The setup is split between the two systems:
 
 ### In Nitrobase
 
-1. Open **Server â†’ Settings â†’ Cloudflare Tunnel**.
+1. Open **Server → Settings → Cloudflare Tunnel**.
 2. Paste the connector token.
 3. Enable the tunnel.
 4. Optionally enable **Tunnel only**.
@@ -167,7 +167,7 @@ Nitrobase checks the connector's readiness endpoint and exposes states such as:
 - stopped;
 - not configured.
 
-This helps distinguish â€œthe container existsâ€ from â€œthe edge can actually send traffic through it.â€
+This helps distinguish “the container exists” from “the edge can actually send traffic through it.”
 
 ## Public ports or a tunnel?
 

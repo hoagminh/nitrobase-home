@@ -1,4 +1,4 @@
-﻿---
+---
 title: "Why docker compose up -d Returning 0 Does Not Mean Your App Is Ready"
 description: "Almost every VPS deployment script ends the same way:    docker compose up -d        Enter fullscreen..."
 publishedAt: "2026-11-26"
@@ -22,11 +22,11 @@ docker compose up -d
 
 Docker exits with code `0`. Your CI pipeline turns green. Thirty seconds later, your monitoring alerts fire because the API container is stuck in a crash loop.
 
-`docker compose up -d` only tells you that Docker *started* the containers. Even adding a single `docker inspect` check right afterward still liesâ€”a crash-looping container alternates between `restarting` and `running`, so a poll that happens to land during the one second it is `running` reports a false success.
+`docker compose up -d` only tells you that Docker *started* the containers. Even adding a single `docker inspect` check right afterward still lies—a crash-looping container alternates between `restarting` and `running`, so a poll that happens to land during the one second it is `running` reports a false success.
 
 This is the problem behind **deploy readiness and OOM diagnostics** in Nitrobase.
 
-Nitrobase has only recently launched and is still in **Beta**. Its readiness tracker is not a full APM or distributed tracing suite. Its job is narrower: watch a multi-container Compose stack over time so a deploy only turns green when every service actually stays upâ€”and when it fails, tell you *why* instead of leaving you staring at a generic timeout.
+Nitrobase has only recently launched and is still in **Beta**. Its readiness tracker is not a full APM or distributed tracing suite. Its job is narrower: watch a multi-container Compose stack over time so a deploy only turns green when every service actually stays up—and when it fails, tell you *why* instead of leaving you staring at a generic timeout.
 
 ## One sample is never enough: require a stable window
 
@@ -41,12 +41,12 @@ docker compose up -d
 Poll docker inspect every 5s (ReadinessTracker)
         |
         +--> Boot phase: all services not up together yet
-        |      â””â”€ backstop limit: 3x restartLimit (default: 18)
+        |      └─ backstop limit: 3x restartLimit (default: 18)
         |
         +--> All services ready at once -> reset post-boot restart baseline
-        |      â”œâ”€ any service hits restartLimit (default: 6) -> fail: APP_RESTART_LOOP
-        |      â”œâ”€ same container unhealthy >= 60s & >= 3 polls -> fail: APP_UNHEALTHY
-        |      â””â”€ all ready, 0 new restarts for >= 20s & >= 3 polls -> container ready
+        |      ├─ any service hits restartLimit (default: 6) -> fail: APP_RESTART_LOOP
+        |      ├─ same container unhealthy >= 60s & >= 3 polls -> fail: APP_UNHEALTHY
+        |      └─ all ready, 0 new restarts for >= 20s & >= 3 polls -> container ready
         |
         v
 Run HTTP health probe (throwaway curl container on proxy network)
@@ -70,8 +70,8 @@ Nitrobase solves this by splitting restart tracking into two phases:
 
 | Phase | When it applies | Failure threshold | Why |
 |---|---|---|---|
-| **Boot phase** | Before *every* service is ready simultaneously | `3 Ã— restartLimit` (default `18`) | Allows legitimate dependency retries while still failing fast instead of waiting out the full 5-minute timeout |
-| **Post-boot phase** | Starts on the first sample where *every* service is ready at once (fresh `RestartCounter` baseline) | `restartLimit` (default `6`) | Catches true crash loops once the stack has booted; fewer restarts still emit a `job.warning` naming the service (`api (â†»2)`) |
+| **Boot phase** | Before *every* service is ready simultaneously | `3 × restartLimit` (default `18`) | Allows legitimate dependency retries while still failing fast instead of waiting out the full 5-minute timeout |
+| **Post-boot phase** | Starts on the first sample where *every* service is ready at once (fresh `RestartCounter` baseline) | `restartLimit` (default `6`) | Catches true crash loops once the stack has booted; fewer restarts still emit a `job.warning` naming the service (`api (↻2)`) |
 
 If a container is recreated mid-wait and Docker resets its `RestartCount` to `0`, `RestartCounter` automatically re-bases so deltas never go negative.
 
@@ -85,16 +85,16 @@ Rather than failing on the first `unhealthy` poll, `ReadinessTracker` tracks a p
 - If the container restarts or recovers, its unhealthy streak resets.
 - `dead` containers fail immediately.
 
-Once the container stability window passes, Nitrobase runs an isolated HTTP probe from a throwaway `curl` container attached to the proxy networkâ€”and then runs **one final `docker inspect` sample** afterward, because a slow probe can take several seconds during which a fragile service might crash.
+Once the container stability window passes, Nitrobase runs an isolated HTTP probe from a throwaway `curl` container attached to the proxy network—and then runs **one final `docker inspect` sample** afterward, because a slow probe can take several seconds during which a fragile service might crash.
 
 ## Catching silent OOM kills without falling for stale flags
 
-When a container hits its memory limit, the Linux kernel terminates it with `SIGKILL`. Often the application never gets a chance to flush a single error line to logsâ€”you just see exit code `137` and a restart loop.
+When a container hits its memory limit, the Linux kernel terminates it with `SIGKILL`. Often the application never gets a chance to flush a single error line to logs—you just see exit code `137` and a restart loop.
 
 Docker exposes `State.OOMKilled`, which looks straightforward until you run into two traps:
 
 1. **`State.OOMKilled` is sticky.** Docker sets it for the container's *last exit* and keeps it `true` until the container exits again or is recreated. If a container was OOM-killed three days ago and fails today because of a bad config change, naively reading `State.OOMKilled` blames memory when memory had nothing to do with it.
-2. **Host vs. container OOM.** If `HostConfig.Memory` is `0` (no container limit configured), the *host* ran out of RAMâ€”telling the user to "raise the container's memory limit" is wrong advice.
+2. **Host vs. container OOM.** If `HostConfig.Memory` is `0` (no container limit configured), the *host* ran out of RAM—telling the user to "raise the container's memory limit" is wrong advice.
 
 Nitrobase's `composeOomCommand` inspects only container labels and state (never env vars or secrets) and prints the **host's own clock first**:
 

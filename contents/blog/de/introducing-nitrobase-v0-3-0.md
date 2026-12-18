@@ -1,6 +1,6 @@
-﻿---
+---
 title: "Nitrobase v0.3.0: Automatisierte Restore Drills & 68 MCP-Tools"
-description: "ÃœberprÃ¼fen Sie Ihre PostgreSQL- und Supabase-Backups mit isolierten Restore Drills, mehrsprachigen Benachrichtigungen und erweiterten KI-Agent-Tools."
+description: "Überprüfen Sie Ihre PostgreSQL- und Supabase-Backups mit isolierten Restore Drills, mehrsprachigen Benachrichtigungen und erweiterten KI-Agent-Tools."
 publishedAt: "2026-12-17"
 author: "nitrobase"
 category: "release"
@@ -14,25 +14,31 @@ featured: true
 draft: false
 ---
 
-Ein Backup, das nie getestet wurde, ist nur Hoffnung. Mit **Nitrobase v0.3.0** fÃ¼hren wir **Automated Restore Drills** ein, um jedes Backup in einem isolierten Container Ende-zu-Ende zu prÃ¼fen.
+Ein Backup, das nie getestet wurde, ist nur Hoffnung. Mit **Nitrobase v0.3.0** führen wir **Automated Restore Drills** ein, um jedes Backup in einem isolierten Container Ende-zu-Ende zu prüfen.
 
 ## Warum automatisierte Restore Drills wichtig sind
 
-1. Startet einen temporÃ¤ren PostgreSQL-Container auf Ihrem VPS.
-2. Stellt das neueste verschlÃ¼sselte Backup in dieser isolierten Instanz wieder her.
-3. FÃ¼hrt IntegritÃ¤ts- und GesundheitsprÃ¼fungen durch.
-4. RÃ¤umt den temporÃ¤ren Container automatisch auf und protokolliert das Ergebnis.
+1. Startet einen temporären PostgreSQL-Container auf Ihrem VPS.
+2. Stellt das neueste verschlüsselte Backup in dieser isolierten Instanz wieder her.
+3. Führt Integritäts- und Gesundheitsprüfungen durch.
+4. Räumt den temporären Container automatisch auf und protokolliert das Ergebnis.
 
 :::tip[Keine Auswirkung auf Produktion]
-Restore Drills laufen vollstÃ¤ndig isoliert. Ihre produktiven PostgreSQL- oder Supabase-Datenbanken werden nicht unterbrochen.
+Restore Drills laufen vollständig isoliert. Ihre produktiven PostgreSQL- oder Supabase-Datenbanken werden nicht unterbrochen.
 :::
 
-## Drill per API auslÃ¶sen
+## Drill per API auslösen
 
 ```bash
 curl -X POST https://your-vps.example.com/api/apps/my-postgres/backups/drill \
   -H "Authorization: Bearer $NITROBASE_TOKEN"
 ```
+
+## 68 MCP-Tools & Mehrsprachige Benachrichtigungen
+
+Nitrobase v0.3.0 erweitert den integrierten MCP-Server auf **68 Tools**, sodass KI-Agenten den Serverstatus prüfen, Restore Drills auslösen und App-Deployments sicher mit RBAC-Berechtigungen verwalten können.
+
+Darüber hinaus unterstützen Webhook- und Alarmbenachrichtigungen jetzt `NOTIFY_LOCALE` für `en`, `vi`, `de` und `fr` – passend zur bevorzugten Sprache Ihres Teams.
 
 ## Auf v0.3.0 aktualisieren
 

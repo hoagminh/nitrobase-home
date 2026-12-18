@@ -1,6 +1,7 @@
 {
 	"Sign in": "Đăng nhập",
 	"Sign in to your Nitrobase account to deploy and manage Supabase and backend instances.": "Đăng nhập vào tài khoản Nitrobase của bạn để triển khai và quản lý các phiên bản Supabase cùng backend.",
+	"Nitrobase Blog": "Blog Nitrobase",
 	"Blog": "Blog",
 	"Release notes, engineering deep dives, and self-hosting guides from the Nitrobase team.": "Ghi chú phát hành, bài viết kỹ thuật chuyên sâu và hướng dẫn tự vận hành từ đội ngũ Nitrobase.",
 	"All Posts": "Tất cả bài viết",
@@ -189,7 +190,6 @@
 	"Previous": "Trang trước",
 	"Next": "Trang tiếp theo",
 	"Engineering & Releases": "Kỹ thuật & Phát hành",
-	"Nitrobase Blog": "Blog Nitrobase",
 	"Release notes, architecture deep dives, and practical self-hosting guides for running PostgreSQL and Supabase on your own VPS.": "Ghi chú phát hành, phân tích kiến trúc và hướng dẫn thực tế để tự vận hành PostgreSQL và Supabase trên VPS của bạn.",
 	"Search articles...": "Tìm kiếm bài viết...",
 	"Search articles": "Tìm kiếm bài viết",

@@ -1,4 +1,4 @@
-﻿---
+---
 title: "I Backed Up Every Application and Forgot the Control Plane"
 description: "I used to think my recovery plan was complete because every application had a backup.  The database..."
 publishedAt: "2026-11-13"
@@ -51,20 +51,20 @@ An application backup and a control-plane backup answer different questions.
 The relationship looks like this:
 
 ```text
-â”Œâ”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ Nitrobase panel â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”
-â”‚ Servers Â· Apps Â· Secrets Â· Domains Â· Schedules      â”‚
-â”‚ Monitoring Â· Teams Â· Jobs Â· Backup destinations     â”‚
-â””â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”¬â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”˜
-                         â”‚ manages
-             â”Œâ”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”´â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”
-             â–¼                       â–¼
+┌────────────────── Nitrobase panel ──────────────────┐
+│ Servers · Apps · Secrets · Domains · Schedules      │
+│ Monitoring · Teams · Jobs · Backup destinations     │
+└────────────────────────┬─────────────────────────────┘
+                         │ manages
+             ┌───────────┴───────────┐
+             ▼                       ▼
       Application VPS A       Application VPS B
       database + volumes      database + volumes
-             â”‚                       â”‚
-             â–¼                       â–¼
+             │                       │
+             ▼                       ▼
         app backup A             app backup B
 
-             Panel state â”€â”€â”€â”€â”€â–º self-backup
+             Panel state ─────► self-backup
 ```
 
 If I keep only the two application backups, I still have the data. What I lose is the operational state required to manage it in the same way.
@@ -80,11 +80,11 @@ Nitrobase stores its desired state in PostgreSQL. The self-backup creates:
 
 ```text
 PostgreSQL + manifest
-          â”‚
-          â–¼
+          │
+          ▼
       tar.gz archive
-          â”‚
-          â–¼  encrypt with ENCRYPTION_KEY
+          │
+          ▼  encrypt with ENCRYPTION_KEY
    *.tar.gz.enc + SHA-256 checksum
 ```
 
@@ -100,7 +100,7 @@ This creates an important recovery rule:
 
 ```text
 encrypted backup + encryption key = recoverable state
-encrypted backup âˆ’ encryption key = unreadable archive
+encrypted backup − encryption key = unreadable archive
 ```
 
 The key must not be stored only on the same machine as the backup source.
@@ -124,27 +124,27 @@ The recovery path is:
 
 ```text
 Panel VPS fails
-      â”‚
-      â–¼
+      │
+      ▼
 Install a fresh Nitrobase instance
-      â”‚
-      â–¼
-Choose â€œRestore from a backupâ€ during setup
-      â”‚
-      â–¼
+      │
+      ▼
+Choose “Restore from a backup” during setup
+      │
+      ▼
 Upload archive + checksum + old ENCRYPTION_KEY
-      â”‚
-      â–¼
-Verify â†’ decrypt â†’ import â†’ migrate â†’ re-encrypt
-      â”‚
-      â–¼
+      │
+      ▼
+Verify → decrypt → import → migrate → re-encrypt
+      │
+      ▼
 Restored panel starts PAUSED
-      â”‚
-      â–¼
+      │
+      ▼
 Stop the old panel permanently, verify the new one
-      â”‚
-      â–¼
-Confirm â€œThis database was moved â€” resume hereâ€
+      │
+      ▼
+Confirm “This database was moved — resume here”
 ```
 
 The restore process verifies the checksum before trusting the archive. It loads the SQL through an unprivileged database role, applies the migrations required by the installed Nitrobase version, and re-encrypts stored secrets for the new installation's key.
@@ -166,14 +166,14 @@ A control panel is not only a database viewer. It actively runs jobs:
 If the original panel is still alive and a restored copy starts running the same schedules, two control planes may act on the same servers.
 
 ```text
-                 â”Œâ”€â”€â”€â”€â–º backup job
-Old panel â”€â”€â”€â”€â”€â”€â”€â”¤
-                 â””â”€â”€â”€â”€â–º deploy/update
-                         â–²
-                         â”‚ same VPS
-                 â”Œâ”€â”€â”€â”€â–º deploy/update
-New panel â”€â”€â”€â”€â”€â”€â”€â”¤
-                 â””â”€â”€â”€â”€â–º monitoring repair
+                 ┌────► backup job
+Old panel ───────┤
+                 └────► deploy/update
+                         ▲
+                         │ same VPS
+                 ┌────► deploy/update
+New panel ───────┤
+                 └────► monitoring repair
 ```
 
 This is a split-brain problem. Even if both panels contain identical data, their in-memory locks and schedulers are independent.
@@ -196,9 +196,9 @@ The applications live on their managed VPSs, not inside the Nitrobase panel cont
 If only the panel server fails, existing application containers can continue running. What stops temporarily is centralized management, monitoring, and scheduled operations.
 
 ```text
-Panel unavailable      âŒ deploys, schedules, monitoring
-Application VPS        âœ… existing containers may keep running
-Public application     âœ… remains available if its own server is healthy
+Panel unavailable      ❌ deploys, schedules, monitoring
+Application VPS        ✅ existing containers may keep running
+Public application     ✅ remains available if its own server is healthy
 ```
 
 This separation buys time, but it should not create complacency. A missed backup window, an unreported disk alert, or an application failure will remain unnoticed until the panel returns or another monitoring system detects it.
@@ -210,9 +210,9 @@ Encryption keys should be rotatable, but old backups remain encrypted with the k
 Suppose the key changes from `K1` to `K2`:
 
 ```text
-older backups â”€â”€ encrypted with K1
-new panel data â”€ encrypted with K2
-newer backups â”€â”€ encrypted with K2
+older backups ── encrypted with K1
+new panel data ─ encrypted with K2
+newer backups ── encrypted with K2
 ```
 
 Deleting `K1` immediately makes the older recovery points unreadable.
@@ -234,13 +234,13 @@ The upgrade sequence is:
 
 ```text
 wait for active jobs
-        â†“
+        ↓
 mandatory self-backup
-        â†“
+        ↓
 pull and start the new panel version
-        â†“
+        ↓
 health check
-   â†™          â†˜
+   ↙          ↘
 healthy      failed
 keep it      return to previous image
 ```
@@ -251,7 +251,7 @@ Application version rollback and database recovery are different tools. The same
 
 ## A backup is not verified until recovery has been rehearsed
 
-A green â€œbackup completedâ€ badge proves that a file was written. It does not prove that I possess the key, can access the destination from a new machine, understand the takeover step, or can restore within an acceptable time.
+A green “backup completed” badge proves that a file was written. It does not prove that I possess the key, can access the destination from a new machine, understand the takeover step, or can restore within an acceptable time.
 
 My practical test looks like this:
 

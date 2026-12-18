@@ -31,7 +31,7 @@ export const Route = createFileRoute("/{-$locale}/blog/$slug")({
 			post.coverImage || globalSeoData?.image || "/uploads/hero-preview.png";
 
 		const pageSeo: PageSeo = {
-			title: `${post.title} — Nitrobase Blog`,
+			title: `${post.title} — ${context.i18n._("Nitrobase Blog")}`,
 			description: post.description,
 			keywords: post.tags.join(", "),
 			type: "article",

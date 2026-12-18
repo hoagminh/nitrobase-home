@@ -1,4 +1,4 @@
-﻿---
+---
 title: "Cron Was the Easy Part: Running Scheduled Tasks Safely Inside Containers"
 description: "I wanted to add scheduled tasks to Nitrobase because almost every real application eventually needs..."
 publishedAt: "2026-11-19"
@@ -135,7 +135,7 @@ I prefer the argument-list mode whenever it can express the job. Shell mode is u
 
 ## What if a deployment starts at the same time?
 
-This was the first question that turned â€œadd cronâ€ into an operations feature.
+This was the first question that turned “add cron” into an operations feature.
 
 Imagine a task starts rebuilding a search index while a deployment replaces its container. Or a backup stops database writers while a scheduled import is inserting rows.
 
@@ -167,7 +167,7 @@ For a five-minute cache refresh, skipping one run may be fine. For a daily invoi
 
 The important part is that the collision becomes a visible state, not a race between two unrelated shell processes.
 
-## â€œSkippedâ€ is not the same as â€œfailedâ€
+## “Skipped” is not the same as “failed”
 
 I originally thought a run needed only three states: running, success, and failed.
 
@@ -194,7 +194,7 @@ skipped -> inspect scheduling and lock policy
 killed  -> inspect signals and container lifecycle
 ```
 
-Treating all five as â€œcron failedâ€ would hide the information needed to fix them.
+Treating all five as “cron failed” would hide the information needed to fix them.
 
 ## Timeouts need two boundaries
 
@@ -216,7 +216,7 @@ Images without a shell still work in direct-argument mode; they simply rely on t
 
 The default run limit is five minutes, and the installation can configure its maximum. A task that legitimately needs longer can request it within that limit.
 
-The goal is not to guess the perfect duration. It is to make â€œunboundedâ€ an explicit decision rather than an accidental default.
+The goal is not to guess the perfect duration. It is to make “unbounded” an explicit decision rather than an accidental default.
 
 ## An exit code cannot always explain an OOM kill
 
@@ -233,7 +233,7 @@ OOM counter after run:   5
 
 When the counter is unavailable, it falls back to the Docker state transition.
 
-It is a small implementation detail, but it produces a much more useful message than â€œprocess exited 137.â€
+It is a small implementation detail, but it produces a much more useful message than “process exited 137.”
 
 ## Output is useful, until it becomes a secret leak
 

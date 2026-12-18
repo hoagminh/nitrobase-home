@@ -1,4 +1,4 @@
-﻿---
+---
 title: "Why Closing an SSH Channel Does Not Kill the Command Running Inside It"
 description: "When you build a self-hosted PaaS, nearly everything important travels over SSH.  Bootstrapping..."
 publishedAt: "2026-11-23"
@@ -116,7 +116,7 @@ Many SSH client examples include one fatal shortcut:
 hostVerifier: () => true
 ```
 
-Disabling host-key checks turns every automated deployment into an unauthenticated connection vulnerable to man-in-the-middle interceptionâ€”even if the VPS was reprovisioned cleanly with a brand new identity that the administrator expects to verify.
+Disabling host-key checks turns every automated deployment into an unauthenticated connection vulnerable to man-in-the-middle interception—even if the VPS was reprovisioned cleanly with a brand new identity that the administrator expects to verify.
 
 Nitrobase uses **Trust On First Use (TOFU)** via `openClient()`:
 
@@ -137,7 +137,7 @@ Opening a fresh SSH TCP handshake and key exchange for every small `docker inspe
 
 An executor guarantees how Nitrobase sends commands, cancels them, writes files under `/etc/nitrobase`, and checks host keys.
 
-It does not restrict what commands are valid once authenticated as the SSH userâ€”if an attacker compromises the control plane database and encryption key, or already holds root on the VPS, host-key pinning and `managedWriteScript` cannot prevent deliberate misuse. Security at that layer still depends on protecting the control plane and VPS credentials.
+It does not restrict what commands are valid once authenticated as the SSH user—if an attacker compromises the control plane database and encryption key, or already holds root on the VPS, host-key pinning and `managedWriteScript` cannot prevent deliberate misuse. Security at that layer still depends on protecting the control plane and VPS credentials.
 
 ## My checklist for running remote commands over SSH
 

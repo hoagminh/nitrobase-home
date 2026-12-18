@@ -1,4 +1,4 @@
-﻿---
+---
 title: "The Hidden Docker Compose DNS Trap Behind Shared Traefik Networks"
 description: "Almost every self-hosting tutorial for Traefik and Docker Compose shows the same pattern: create one..."
 publishedAt: "2026-11-27"
@@ -25,19 +25,19 @@ services:
       - proxy
 ```
 
-It works cleanly for your first app. It even looks fine for your second appâ€”until two separate apps on the same VPS happen to share a Compose service name like `kong`, `web`, `api`, `app`, or `db`.
+It works cleanly for your first app. It even looks fine for your second app—until two separate apps on the same VPS happen to share a Compose service name like `kong`, `web`, `api`, `app`, or `db`.
 
-What most people miss is that **Docker Compose registers the short service name as a DNS alias on *every* network declared in that Compose file**â€”not just the app's private `default` network, but the shared `proxy` network too.
+What most people miss is that **Docker Compose registers the short service name as a DNS alias on *every* network declared in that Compose file**—not just the app's private `default` network, but the shared `proxy` network too.
 
 If App A and App B both have a service named `kong` attached to `proxy` through `docker-compose.yml`, Docker's embedded DNS maps `kong` on `proxy` to *both* containers. When App A's internal dashboard resolves `http://kong:8000`, it can land on **App B's container** and send App A's `service_role` key straight to the wrong app's gateway.
 
-We hit this exact class of cross-app DNS collision while building **Nitrobase**â€”and solving it meant changing how shared networks are attached across every container lifecycle command.
+We hit this exact class of cross-app DNS collision while building **Nitrobase**—and solving it meant changing how shared networks are attached across every container lifecycle command.
 
 Nitrobase has only recently launched and is still in **Beta**. This pattern is not full Kubernetes network policy or L7 service mesh isolation. Its goal is narrower and practical for a single VPS: make sure containers sharing a reverse-proxy or database-link network can never accidentally resolve another app's service name.
 
 ## Why `docker network connect` behaves differently from Compose
 
-Traefik, Nitrobase's health probe, and database links never need bare service names like `kong` or `web` on a shared networkâ€”they address containers by their unique **container name** (for example, `myapp-kong`).
+Traefik, Nitrobase's health probe, and database links never need bare service names like `kong` or `web` on a shared network—they address containers by their unique **container name** (for example, `myapp-kong`).
 
 Unlike `docker compose`, running plain:
 
@@ -56,7 +56,7 @@ The obvious naive fix is:
 1. Run `docker compose up -d`
 2. Run `docker network connect` afterward
 
-That creates an immediate startup race. A container that needs its database link network at bootâ€”or needs to be reachable by Traefik from second zeroâ€”starts *before* `docker network connect` has run.
+That creates an immediate startup race. A container that needs its database link network at boot—or needs to be reachable by Traefik from second zero—starts *before* `docker network connect` has run.
 
 Instead, every `compose up` in Nitrobase (`composeLifecycleCommand`) runs in three steps:
 
@@ -76,7 +76,7 @@ Instead, every `compose up` in Nitrobase (`composeLifecycleCommand`) runs in thr
 
 Notice two subtle safeguards in that flow:
 
-- **`--force-recreate` is stripped before Step 3.** If you passed `--force-recreate` to both phases, Step 3 would immediately recreate the containers a second timeâ€”wiping out the network attachments you just applied in Step 2!
+- **`--force-recreate` is stripped before Step 3.** If you passed `--force-recreate` to both phases, Step 3 would immediately recreate the containers a second time—wiping out the network attachments you just applied in Step 2!
 - **Ownership verification before attaching.** Before running `docker network connect`, the script checks that the container name starts with the app's `<folder>-` prefix *and* that its `nitrobase.app` Docker label matches the expected app ID. Another container squatting a predicted name causes the attach step to fail instead of silently joining the wrong network.
 
 For `start` and `restart`, Nitrobase attaches *before* starting (stopped containers retain their network attachments). For `create`, it attaches right after.
@@ -105,11 +105,11 @@ While building the network inspector, we hit a surprisingly subtle Docker CLI qu
 {{.Id}}   <-- JSON key name (fails typed lookup -> Docker falls back to raw JSON!)
 ```
 
-When a `docker inspect --format` template uses `.Id` instead of `.ID`, Docker fails to evaluate the Go struct template and silently falls back to evaluating the template against the raw JSON map. On containers *without* a healthcheck, the raw JSON omits `State.Health` completelyâ€”causing `{{if .State.Health}}` to error and silently drop that container from the entire inspect output. Sticking strictly to Go struct field names (`.ID`, `.Name`, `.NetworkSettings.Networks`) keeps evaluation on the typed struct path and avoids missing rows.
+When a `docker inspect --format` template uses `.Id` instead of `.ID`, Docker fails to evaluate the Go struct template and silently falls back to evaluating the template against the raw JSON map. On containers *without* a healthcheck, the raw JSON omits `State.Health` completely—causing `{{if .State.Health}}` to error and silently drop that container from the entire inspect output. Sticking strictly to Go struct field names (`.ID`, `.Name`, `.NetworkSettings.Networks`) keeps evaluation on the typed struct path and avoids missing rows.
 
 ## What removing Compose aliases still does not isolate
 
-Removing shared service-name aliases prevents accidental cross-app DNS collisions and hostname hijacking across apps on the same proxy network. It does **not** block raw IP-to-IP TCP traffic between two containers that are both attached to the same bridge networkâ€”if App A is compromised and actively scans the bridge subnet, it can still reach another container's port on that bridge unless you enforce L3 firewall/network isolation or separate hosts.
+Removing shared service-name aliases prevents accidental cross-app DNS collisions and hostname hijacking across apps on the same proxy network. It does **not** block raw IP-to-IP TCP traffic between two containers that are both attached to the same bridge network—if App A is compromised and actively scans the bridge subnet, it can still reach another container's port on that bridge unless you enforce L3 firewall/network isolation or separate hosts.
 
 ## My checklist for multi-app Traefik + Docker Compose hosts
 
