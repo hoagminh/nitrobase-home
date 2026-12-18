@@ -4,6 +4,9 @@ import { PageShell } from "#/components/shared/PageShell";
 import { getLocalizedPosts } from "#/libs/blog";
 import { resolveLocale } from "#/libs/i18n";
 import {
+	buildBlogSchema,
+	buildBreadcrumbSchema,
+	buildJsonLdGraph,
 	generatePageHead,
 	getLocalizedSeoUrls,
 	type PageSeo,
@@ -21,12 +24,19 @@ export const Route = createFileRoute("/{-$locale}/blog/")({
 			"/blog",
 			locale,
 		);
+		const { canonicalUrl: homeUrl } = getLocalizedSeoUrls(
+			SITE_ORIGIN,
+			"/",
+			locale,
+		);
+		const blogLabel = context.i18n._("Blog");
+		const description = context.i18n._(
+			"Release notes, engineering deep dives, and self-hosting guides from the Nitrobase team.",
+		);
 
 		const pageSeo: PageSeo = {
-			title: `Nitrobase - ${context.i18n._("Blog")}`,
-			description: context.i18n._(
-				"Release notes, engineering deep dives, and self-hosting guides from the Nitrobase team.",
-			),
+			title: `Nitrobase - ${blogLabel}`,
+			description,
 			type: "website",
 			canonicalUrl,
 			locale,
@@ -34,6 +44,18 @@ export const Route = createFileRoute("/{-$locale}/blog/")({
 			twitterHandle: globalSeoData?.twitter_handle || "@nitrobase",
 			imageUrl: globalSeoData?.image || "/uploads/hero-preview.png",
 			alternates,
+			jsonLd: buildJsonLdGraph(
+				buildBlogSchema({
+					name: context.i18n._("Nitrobase Blog"),
+					description,
+					url: canonicalUrl,
+					locale,
+				}),
+				buildBreadcrumbSchema([
+					{ name: "Nitrobase", url: homeUrl },
+					{ name: blogLabel, url: canonicalUrl },
+				]),
+			),
 		};
 
 		return { pageSeo, posts };

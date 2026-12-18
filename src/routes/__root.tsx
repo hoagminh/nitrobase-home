@@ -91,6 +91,18 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
 					rel: "manifest",
 					href: "/manifest.json",
 				},
+				{
+					rel: "alternate",
+					type: "application/rss+xml",
+					title: "Nitrobase Blog RSS",
+					href: "/rss.xml",
+				},
+				{
+					rel: "alternate",
+					type: "text/plain",
+					title: "LLMs.txt",
+					href: "/llms.txt",
+				},
 			],
 		};
 	},

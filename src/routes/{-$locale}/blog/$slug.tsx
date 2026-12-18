@@ -4,6 +4,9 @@ import { PageShell } from "#/components/shared/PageShell";
 import { getPostBySlug } from "#/libs/blog";
 import { resolveLocale } from "#/libs/i18n";
 import {
+	buildBlogPostingSchema,
+	buildBreadcrumbSchema,
+	buildJsonLdGraph,
 	generatePageHead,
 	getLocalizedSeoUrls,
 	type PageSeo,
@@ -26,6 +29,16 @@ export const Route = createFileRoute("/{-$locale}/blog/$slug")({
 			`/blog/${post.slug}`,
 			locale,
 		);
+		const { canonicalUrl: homeUrl } = getLocalizedSeoUrls(
+			SITE_ORIGIN,
+			"/",
+			locale,
+		);
+		const { canonicalUrl: blogIndexUrl } = getLocalizedSeoUrls(
+			SITE_ORIGIN,
+			"/blog",
+			locale,
+		);
 
 		const imageUrl =
 			post.coverImage || globalSeoData?.image || "/uploads/hero-preview.png";
@@ -41,27 +54,33 @@ export const Route = createFileRoute("/{-$locale}/blog/$slug")({
 			twitterHandle: globalSeoData?.twitter_handle || "@nitrobase",
 			imageUrl,
 			alternates,
-			jsonLd: {
-				"@context": "https://schema.org",
-				"@type": "BlogPosting",
-				headline: post.title,
-				description: post.description,
-				datePublished: post.publishedAt,
-				...(post.updatedAt ? { dateModified: post.updatedAt } : {}),
-				author: {
-					"@type": "Person",
-					name: author?.name || "Nitrobase Team",
-				},
-				publisher: {
-					"@type": "Organization",
-					name: "Nitrobase",
-					url: SITE_ORIGIN,
-				},
-				mainEntityOfPage: {
-					"@type": "WebPage",
-					"@id": canonicalUrl,
-				},
-			},
+			meta: [
+				{ property: "article:published_time", content: post.publishedAt },
+				...(post.updatedAt
+					? [{ property: "article:modified_time", content: post.updatedAt }]
+					: []),
+				{ property: "article:section", content: post.category },
+				...post.tags.map((tag) => ({ property: "article:tag", content: tag })),
+			],
+			jsonLd: buildJsonLdGraph(
+				buildBlogPostingSchema({
+					headline: post.title,
+					description: post.description,
+					url: canonicalUrl,
+					locale,
+					datePublished: post.publishedAt,
+					dateModified: post.updatedAt,
+					authorName: author?.name || "Nitrobase Team",
+					imageUrl,
+					category: post.category,
+					tags: post.tags,
+				}),
+				buildBreadcrumbSchema([
+					{ name: "Nitrobase", url: homeUrl },
+					{ name: context.i18n._("Blog"), url: blogIndexUrl },
+					{ name: post.title, url: canonicalUrl },
+				]),
+			),
 		};
 
 		return { pageSeo, post, author, relatedPosts, prevPost, nextPost };

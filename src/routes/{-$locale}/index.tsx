@@ -11,7 +11,13 @@ import { Navbar } from "#/components/landing/Navbar/Navbar";
 import { SectionDivider } from "#/components/landing/SectionDivider/SectionDivider";
 import { TechStackSection } from "#/components/landing/TechStackSection/TechStackSection";
 import { resolveLocale } from "#/libs/i18n";
+import { getLandingContent } from "#/libs/landing";
 import {
+	buildFaqPageSchema,
+	buildJsonLdGraph,
+	buildOrganizationSchema,
+	buildSoftwareApplicationSchema,
+	buildWebSiteSchema,
 	generatePageHead,
 	getLocalizedSeoUrls,
 	type PageSeo,
@@ -22,6 +28,7 @@ export const Route = createFileRoute("/{-$locale}/")({
 	loader: ({ context }) => {
 		const locale = resolveLocale(context.i18n.locale);
 		const globalSeoData = context.globalSeoData;
+		const { faqItems } = getLandingContent(locale);
 
 		const title =
 			globalSeoData?.title ||
@@ -46,19 +53,12 @@ export const Route = createFileRoute("/{-$locale}/")({
 			canonicalUrl,
 			locale,
 			alternates,
-			jsonLd: {
-				"@context": "https://schema.org",
-				"@type": "SoftwareApplication",
-				name: "Nitrobase",
-				operatingSystem: "Linux (Ubuntu, Debian), Docker",
-				applicationCategory: "DeveloperApplication",
-				description,
-				offers: {
-					"@type": "Offer",
-					price: "0",
-					priceCurrency: "USD",
-				},
-			},
+			jsonLd: buildJsonLdGraph(
+				buildOrganizationSchema(),
+				buildWebSiteSchema(locale),
+				buildSoftwareApplicationSchema(description),
+				buildFaqPageSchema(faqItems),
+			),
 		};
 
 		return { pageSeo };
