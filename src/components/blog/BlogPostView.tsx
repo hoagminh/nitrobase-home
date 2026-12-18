@@ -14,6 +14,7 @@ import {
 import type { Author, Post } from "content-collections";
 import { ArrowLeft, ArrowRight, Calendar, Clock } from "lucide-react";
 import { useRef } from "react";
+import { BlogQuickstartCta } from "#/features/blog/BlogQuickstartCta";
 import { useMarkdownEnhancements } from "#/features/markdown/useMarkdownEnhancements";
 import { BLOG_CATEGORY_LABELS, formatBlogDate } from "#/libs/blog";
 import { LocalizedLink } from "#/libs/i18n";
@@ -126,6 +127,8 @@ export function BlogPostView({
 						// biome-ignore lint/security/noDangerouslySetInnerHtml: Compiled markdown HTML from trusted local content-collections
 						dangerouslySetInnerHTML={{ __html: post.html }}
 					/>
+
+					<BlogQuickstartCta styles={styles} />
 
 					{(prevPost || nextPost) && (
 						<div className={styles.postNavigation}>
