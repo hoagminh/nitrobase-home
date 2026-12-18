@@ -15,10 +15,15 @@ export type PageShellProps = {
 export function PageShell({ children }: PageShellProps) {
 	return (
 		<div
-			style={{ minHeight: "100vh", display: "flex", flexDirection: "column" }}
+			style={{
+				minHeight: "100vh",
+				display: "flex",
+				flexDirection: "column",
+				overflowX: "clip",
+			}}
 		>
 			<Navbar />
-			<main style={{ flex: 1 }}>{children}</main>
+			<main style={{ flex: 1, minWidth: 0, width: "100%" }}>{children}</main>
 			<Footer />
 		</div>
 	);
