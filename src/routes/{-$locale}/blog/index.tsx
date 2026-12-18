@@ -23,7 +23,7 @@ export const Route = createFileRoute("/{-$locale}/blog/")({
 		);
 
 		const pageSeo: PageSeo = {
-			title: `${context.i18n._("Blog")} — Nitrobase`,
+			title: `Nitrobase - ${context.i18n._("Blog")}`,
 			description: context.i18n._(
 				"Release notes, engineering deep dives, and self-hosting guides from the Nitrobase team.",
 			),
