@@ -3,7 +3,6 @@ import {
 	Avatar,
 	Badge,
 	Box,
-	Container,
 	Grid,
 	Group,
 	SimpleGrid,
@@ -50,7 +49,7 @@ export function BlogPostView({
 	const hasToc = post.headings.length > 0;
 
 	return (
-		<Container size={1200} className={styles.container}>
+		<Box className={styles.container}>
 			<LocalizedLink to="/blog" className={styles.backLink}>
 				<ArrowLeft size={16} />
 				<span>{i18n._("Back to Blog")}</span>
@@ -232,6 +231,6 @@ export function BlogPostView({
 					</SimpleGrid>
 				</section>
 			)}
-		</Container>
+		</Box>
 	);
 }

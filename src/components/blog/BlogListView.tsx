@@ -3,7 +3,6 @@ import {
 	Avatar,
 	Badge,
 	Box,
-	Container,
 	Group,
 	Pagination,
 	SimpleGrid,
@@ -50,7 +49,7 @@ export function BlogListView({ posts }: BlogListViewProps) {
 	} = useBlogList(posts);
 
 	return (
-		<Container size={1200} className={styles.container}>
+		<Box className={styles.container}>
 			<header className={styles.headerSection}>
 				<div className={styles.badgeTag}>
 					<Newspaper size={14} className={styles.badgeIcon} />
@@ -154,7 +153,7 @@ export function BlogListView({ posts }: BlogListViewProps) {
 					)}
 				</>
 			)}
-		</Container>
+		</Box>
 	);
 }
 

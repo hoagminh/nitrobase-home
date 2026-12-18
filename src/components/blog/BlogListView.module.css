@@ -1,8 +1,8 @@
 .container {
-	padding-top: 48px;
-	padding-bottom: 96px;
+	max-width: 1440px;
+	margin: 0 auto;
+	padding: 48px clamp(16px, 5vw, 64px) 96px;
 	width: 100%;
-	max-width: 100%;
 	overflow-x: clip;
 }
 

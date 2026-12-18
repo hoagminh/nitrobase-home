@@ -1,6 +1,7 @@
 .container {
-	padding-top: 40px;
-	padding-bottom: 96px;
+	max-width: 1440px;
+	margin: 0 auto;
+	padding: 40px clamp(16px, 5vw, 64px) 96px;
 	width: 100%;
 }
 
