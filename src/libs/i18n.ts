@@ -39,3 +39,13 @@ export const {
 	createCookieHeader,
 	stripLocalePrefix,
 } = i18n;
+
+/**
+ * Safely narrows an arbitrary locale string to a supported `Locale`, falling back to `defaultLocale`.
+ */
+export function resolveLocale(value: string | null | undefined): Locale {
+	if (value && isValidLocale(value)) {
+		return value;
+	}
+	return defaultLocale;
+}

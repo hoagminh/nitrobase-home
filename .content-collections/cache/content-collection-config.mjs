@@ -26,10 +26,56 @@ var authors = defineCollection({
 
 // collections/blog.ts
 import { defineCollection as defineCollection2 } from "@content-collections/core";
+import { z as z2 } from "zod";
+
+// collections/markdown.ts
 import { compileMarkdown } from "@content-collections/markdown";
 import rehypeShiki from "@shikijs/rehype";
 import remarkGfm from "remark-gfm";
-import { z as z2 } from "zod";
+var CALLOUT_REGEX = /:::(note|tip|caution|warning|info|danger)(?:\[(.*?)\])?\r?\n([\s\S]*?):::/g;
+function escapeCalloutTitle(value) {
+  return value.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;").replaceAll("'", "&#39;");
+}
+function transformCallouts(markdown) {
+  return markdown.replace(
+    CALLOUT_REGEX,
+    (_, rawType, rawTitle, body) => {
+      const type = rawType.toLowerCase();
+      const title = escapeCalloutTitle(rawTitle?.trim() || type.toUpperCase());
+      return `<div class="docCallout docCallout-${type}"><div class="docCalloutHeader"><span class="docCalloutBadge">${type.toUpperCase()}</span><span class="docCalloutTitle">${title}</span></div><div class="docCalloutContent">
+
+${body.trim()}
+
+</div></div>`;
+    }
+  );
+}
+async function compileRichMarkdown(context, doc) {
+  const contentWithCallouts = transformCallouts(doc.content);
+  return compileMarkdown(
+    context,
+    { ...doc, content: contentWithCallouts },
+    {
+      allowDangerousHtml: true,
+      remarkPlugins: [remarkGfm],
+      rehypePlugins: [
+        [
+          rehypeShiki,
+          {
+            themes: {
+              light: "github-light",
+              dark: "github-dark"
+            },
+            defaultColor: false,
+            addLanguageClass: true
+          }
+        ]
+      ]
+    }
+  );
+}
+
+// collections/blog.ts
 function slugifyHeading(text) {
   return text.toLowerCase().replace(/<[^>]+>/g, "").replace(/[^\p{L}\p{N}\s-]/gu, "").trim().replace(/\s+/g, "-");
 }
@@ -44,13 +90,12 @@ function extractHeadings(markdown) {
     }
     if (inCodeBlock) continue;
     const match = line.match(/^(#{2,3})\s+(.+)$/);
-    if (match) {
-      const level = match[1].length;
-      const rawText = match[2].replace(/\s+#*$/, "").trim();
-      const id = slugifyHeading(rawText);
-      if (id) {
-        headings.push({ id, text: rawText, level });
-      }
+    if (!match) continue;
+    const level = match[1].length === 2 ? 2 : 3;
+    const rawText = match[2].replace(/\s+#*$/, "").trim();
+    const id = slugifyHeading(rawText);
+    if (id) {
+      headings.push({ id, text: rawText, level });
     }
   }
   return headings;
@@ -74,42 +119,11 @@ var posts = defineCollection2({
     tags: z2.array(z2.string()).default([]),
     coverImage: z2.string().nullable().optional(),
     featured: z2.boolean().optional().default(false),
-    draft: z2.boolean().optional().default(false)
+    draft: z2.boolean().optional().default(false),
+    content: z2.string()
   }),
   transform: async (doc, context) => {
-    const contentWithCallouts = doc.content.replace(
-      /:::(note|tip|caution|warning|info|danger)(?:\[(.*?)\])?\r?\n([\s\S]*?):::/g,
-      (_, rawType, rawTitle, body) => {
-        const type = rawType.toLowerCase();
-        const title = rawTitle?.trim() || type.toUpperCase();
-        return `<div class="docCallout docCallout-${type}"><div class="docCalloutHeader"><span class="docCalloutBadge">${type.toUpperCase()}</span><span class="docCalloutTitle">${title}</span></div><div class="docCalloutContent">
-
-${body.trim()}
-
-</div></div>`;
-      }
-    );
-    const html = await compileMarkdown(
-      context,
-      { ...doc, content: contentWithCallouts },
-      {
-        allowDangerousHtml: true,
-        remarkPlugins: [remarkGfm],
-        rehypePlugins: [
-          [
-            rehypeShiki,
-            {
-              themes: {
-                light: "github-light",
-                dark: "github-dark"
-              },
-              defaultColor: false,
-              addLanguageClass: true
-            }
-          ]
-        ]
-      }
-    );
+    const html = await compileRichMarkdown(context, doc);
     const normalized = doc._meta.path.replace(/\\/g, "/");
     const pathParts = normalized.split("/");
     const locale = pathParts[0] || "en";
@@ -129,9 +143,6 @@ ${body.trim()}
 
 // collections/docs.ts
 import { defineCollection as defineCollection3 } from "@content-collections/core";
-import { compileMarkdown as compileMarkdown2 } from "@content-collections/markdown";
-import rehypeShiki2 from "@shikijs/rehype";
-import remarkGfm2 from "remark-gfm";
 import { z as z3 } from "zod";
 var docs = defineCollection3({
   name: "docs",
@@ -140,42 +151,11 @@ var docs = defineCollection3({
   schema: z3.object({
     title: z3.string(),
     description: z3.string().nullable().optional(),
-    order: z3.number().nullable().optional()
+    order: z3.number().nullable().optional(),
+    content: z3.string()
   }),
   transform: async (doc, context) => {
-    const contentWithCallouts = doc.content.replace(
-      /:::(note|tip|caution|warning|info|danger)(?:\[(.*?)\])?\r?\n([\s\S]*?):::/g,
-      (_, rawType, rawTitle, body) => {
-        const type = rawType.toLowerCase();
-        const title = rawTitle?.trim() || type.toUpperCase();
-        return `<div class="docCallout docCallout-${type}"><div class="docCalloutHeader"><span class="docCalloutBadge">${type.toUpperCase()}</span><span class="docCalloutTitle">${title}</span></div><div class="docCalloutContent">
-
-${body.trim()}
-
-</div></div>`;
-      }
-    );
-    const html = await compileMarkdown2(
-      context,
-      { ...doc, content: contentWithCallouts },
-      {
-        allowDangerousHtml: true,
-        remarkPlugins: [remarkGfm2],
-        rehypePlugins: [
-          [
-            rehypeShiki2,
-            {
-              themes: {
-                light: "github-light",
-                dark: "github-dark"
-              },
-              defaultColor: false,
-              addLanguageClass: true
-            }
-          ]
-        ]
-      }
-    );
+    const html = await compileRichMarkdown(context, doc);
     const normalized = doc._meta.path.replace(/\\/g, "/");
     const pathParts = normalized.split("/");
     const locale = pathParts[0] || "en";
@@ -336,7 +316,7 @@ var landingFaq = defineSingleton({
 
 // collections/legal.ts
 import { defineCollection as defineCollection4 } from "@content-collections/core";
-import { compileMarkdown as compileMarkdown3 } from "@content-collections/markdown";
+import { compileMarkdown as compileMarkdown2 } from "@content-collections/markdown";
 import { z as z5 } from "zod";
 var legals = defineCollection4({
   name: "legals",
@@ -347,10 +327,11 @@ var legals = defineCollection4({
     description: z5.string().optional(),
     lastUpdated: z5.union([z5.string(), z5.date()]).transform(
       (v) => typeof v === "string" ? v : v.toISOString().slice(0, 10)
-    ).optional()
+    ).optional(),
+    content: z5.string()
   }),
   transform: async (doc, context) => {
-    const html = await compileMarkdown3(context, doc);
+    const html = await compileMarkdown2(context, doc);
     const pathParts = doc._meta.path.replace(/\\/g, "/").split("/");
     let locale = "en";
     let slug = doc._meta.fileName.replace(/\.md$/, "");

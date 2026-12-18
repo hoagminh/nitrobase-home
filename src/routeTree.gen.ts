@@ -13,7 +13,6 @@ import { Route as Char123LocaleChar125RouteRouteImport } from './routes/{-$local
 import { Route as ApiSubscribeRouteImport } from './routes/api/subscribe'
 import { Route as ApiSupportRouteImport } from './routes/api/support'
 import { Route as Char123LocaleChar125IndexRouteImport } from './routes/{-$locale}/index'
-import { Route as Char123LocaleChar125LoginRouteImport } from './routes/{-$locale}/login'
 import { Route as Char123LocaleChar125PolicyRouteImport } from './routes/{-$locale}/policy'
 import { Route as Char123LocaleChar125TermsOfServiceRouteImport } from './routes/{-$locale}/terms-of-service'
 import { Route as ApiAuthIndexRouteImport } from './routes/api/auth/index'
@@ -44,12 +43,6 @@ const Char123LocaleChar125IndexRoute =
   Char123LocaleChar125IndexRouteImport.update({
     id: '/',
     path: '/',
-    getParentRoute: () => Char123LocaleChar125RouteRoute,
-  } as any)
-const Char123LocaleChar125LoginRoute =
-  Char123LocaleChar125LoginRouteImport.update({
-    id: '/login',
-    path: '/login',
     getParentRoute: () => Char123LocaleChar125RouteRoute,
   } as any)
 const Char123LocaleChar125PolicyRoute =
@@ -108,7 +101,6 @@ export interface FileRoutesByFullPath {
   '/{-$locale}': typeof Char123LocaleChar125RouteRouteWithChildren
   '/api/subscribe': typeof ApiSubscribeRoute
   '/api/support': typeof ApiSupportRoute
-  '/{-$locale}/login': typeof Char123LocaleChar125LoginRoute
   '/{-$locale}/policy': typeof Char123LocaleChar125PolicyRoute
   '/{-$locale}/terms-of-service': typeof Char123LocaleChar125TermsOfServiceRoute
   '/{-$locale}/': typeof Char123LocaleChar125IndexRoute
@@ -123,7 +115,6 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/api/subscribe': typeof ApiSubscribeRoute
   '/api/support': typeof ApiSupportRoute
-  '/{-$locale}/login': typeof Char123LocaleChar125LoginRoute
   '/{-$locale}/policy': typeof Char123LocaleChar125PolicyRoute
   '/{-$locale}/terms-of-service': typeof Char123LocaleChar125TermsOfServiceRoute
   '/{-$locale}': typeof Char123LocaleChar125IndexRoute
@@ -140,7 +131,6 @@ export interface FileRoutesById {
   '/{-$locale}': typeof Char123LocaleChar125RouteRouteWithChildren
   '/api/subscribe': typeof ApiSubscribeRoute
   '/api/support': typeof ApiSupportRoute
-  '/{-$locale}/login': typeof Char123LocaleChar125LoginRoute
   '/{-$locale}/policy': typeof Char123LocaleChar125PolicyRoute
   '/{-$locale}/terms-of-service': typeof Char123LocaleChar125TermsOfServiceRoute
   '/{-$locale}/': typeof Char123LocaleChar125IndexRoute
@@ -158,7 +148,6 @@ export interface FileRouteTypes {
     | '/{-$locale}'
     | '/api/subscribe'
     | '/api/support'
-    | '/{-$locale}/login'
     | '/{-$locale}/policy'
     | '/{-$locale}/terms-of-service'
     | '/{-$locale}/'
@@ -173,7 +162,6 @@ export interface FileRouteTypes {
   to:
     | '/api/subscribe'
     | '/api/support'
-    | '/{-$locale}/login'
     | '/{-$locale}/policy'
     | '/{-$locale}/terms-of-service'
     | '/{-$locale}'
@@ -189,7 +177,6 @@ export interface FileRouteTypes {
     | '/{-$locale}'
     | '/api/subscribe'
     | '/api/support'
-    | '/{-$locale}/login'
     | '/{-$locale}/policy'
     | '/{-$locale}/terms-of-service'
     | '/{-$locale}/'
@@ -239,13 +226,6 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/{-$locale}/'
       preLoaderRoute: typeof Char123LocaleChar125IndexRouteImport
-      parentRoute: typeof Char123LocaleChar125RouteRoute
-    }
-    '/{-$locale}/login': {
-      id: '/{-$locale}/login'
-      path: '/login'
-      fullPath: '/{-$locale}/login'
-      preLoaderRoute: typeof Char123LocaleChar125LoginRouteImport
       parentRoute: typeof Char123LocaleChar125RouteRoute
     }
     '/{-$locale}/policy': {
@@ -315,7 +295,6 @@ declare module '@tanstack/react-router' {
 }
 
 interface Char123LocaleChar125RouteRouteChildren {
-  Char123LocaleChar125LoginRoute: typeof Char123LocaleChar125LoginRoute
   Char123LocaleChar125PolicyRoute: typeof Char123LocaleChar125PolicyRoute
   Char123LocaleChar125TermsOfServiceRoute: typeof Char123LocaleChar125TermsOfServiceRoute
   Char123LocaleChar125IndexRoute: typeof Char123LocaleChar125IndexRoute
@@ -327,7 +306,6 @@ interface Char123LocaleChar125RouteRouteChildren {
 
 const Char123LocaleChar125RouteRouteChildren: Char123LocaleChar125RouteRouteChildren =
   {
-    Char123LocaleChar125LoginRoute: Char123LocaleChar125LoginRoute,
     Char123LocaleChar125PolicyRoute: Char123LocaleChar125PolicyRoute,
     Char123LocaleChar125TermsOfServiceRoute:
       Char123LocaleChar125TermsOfServiceRoute,

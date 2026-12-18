@@ -57,13 +57,18 @@ export function getLocalizedPosts(locale: Locale): Post[] {
 	});
 }
 
+/**
+ * Resolves an author record by slug, falling back to the default `"nitrobase"` author.
+ */
 export function resolveAuthor(authorSlug?: string): Author | undefined {
 	const target = authorSlug || "nitrobase";
-	return (
-		allAuthors.find((a) => a.slug === target) ||
-		allAuthors.find((a) => a.slug === "nitrobase") ||
-		allAuthors[0]
-	);
+	const direct = allAuthors.find((a) => a.slug === target);
+	if (direct) return direct;
+	if (target !== "nitrobase") {
+		const fallback = allAuthors.find((a) => a.slug === "nitrobase");
+		if (fallback) return fallback;
+	}
+	return allAuthors[0];
 }
 
 export function getPostBySlug(
@@ -96,7 +101,13 @@ export function getPostBySlug(
 	return { post, author, relatedPosts, prevPost, nextPost };
 }
 
-export function formatBlogDate(dateStr: string, locale: string): string {
+/**
+ * Formats an ISO/date string in UTC so SSR and browser renders match across time zones.
+ */
+export function formatBlogDate(
+	dateStr: string,
+	locale: Locale | string,
+): string {
 	const parsed = new Date(dateStr);
 	if (Number.isNaN(parsed.getTime())) {
 		return dateStr;
@@ -105,5 +116,6 @@ export function formatBlogDate(dateStr: string, locale: string): string {
 		year: "numeric",
 		month: "short",
 		day: "numeric",
+		timeZone: "UTC",
 	}).format(parsed);
 }

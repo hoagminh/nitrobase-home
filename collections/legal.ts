@@ -15,6 +15,7 @@ export const legals = defineCollection({
 				typeof v === "string" ? v : v.toISOString().slice(0, 10),
 			)
 			.optional(),
+		content: z.string(),
 	}),
 	transform: async (doc, context) => {
 		const html = await compileMarkdown(context, doc);

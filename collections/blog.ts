@@ -1,16 +1,20 @@
 import { defineCollection } from "@content-collections/core";
-import { compileMarkdown } from "@content-collections/markdown";
-import rehypeShiki from "@shikijs/rehype";
-import remarkGfm from "remark-gfm";
 import { z } from "zod";
+import { compileRichMarkdown } from "./markdown";
 
+/**
+ * Table-of-contents heading extracted from a blog post's Markdown source.
+ */
 export type BlogHeading = {
 	id: string;
 	text: string;
 	level: 2 | 3;
 };
 
-function slugifyHeading(text: string): string {
+/**
+ * Converts a heading string into a URL-safe anchor slug.
+ */
+export function slugifyHeading(text: string): string {
 	return text
 		.toLowerCase()
 		.replace(/<[^>]+>/g, "")
@@ -19,7 +23,10 @@ function slugifyHeading(text: string): string {
 		.replace(/\s+/g, "-");
 }
 
-function extractHeadings(markdown: string): BlogHeading[] {
+/**
+ * Extracts level-2 and level-3 headings from Markdown while ignoring fenced code blocks.
+ */
+export function extractHeadings(markdown: string): BlogHeading[] {
 	const headings: BlogHeading[] = [];
 	const lines = markdown.split(/\r?\n/);
 	let inCodeBlock = false;
@@ -32,20 +39,23 @@ function extractHeadings(markdown: string): BlogHeading[] {
 		if (inCodeBlock) continue;
 
 		const match = line.match(/^(#{2,3})\s+(.+)$/);
-		if (match) {
-			const level = match[1].length as 2 | 3;
-			const rawText = match[2].replace(/\s+#*$/, "").trim();
-			const id = slugifyHeading(rawText);
-			if (id) {
-				headings.push({ id, text: rawText, level });
-			}
+		if (!match) continue;
+
+		const level: 2 | 3 = match[1].length === 2 ? 2 : 3;
+		const rawText = match[2].replace(/\s+#*$/, "").trim();
+		const id = slugifyHeading(rawText);
+		if (id) {
+			headings.push({ id, text: rawText, level });
 		}
 	}
 
 	return headings;
 }
 
-function estimateReadingTimeMinutes(markdown: string): number {
+/**
+ * Estimates reading time in minutes at ~200 words per minute (minimum 1 minute).
+ */
+export function estimateReadingTimeMinutes(markdown: string): number {
 	const plainText = markdown
 		.replace(/```[\s\S]*?```/g, " ")
 		.replace(/`[^`]*`/g, " ")
@@ -57,6 +67,9 @@ function estimateReadingTimeMinutes(markdown: string): number {
 	return Math.max(1, Math.ceil(words / 200));
 }
 
+/**
+ * Multilingual blog posts content collection (`contents/blog/<locale>/*.md`).
+ */
 export const posts = defineCollection({
 	name: "posts",
 	directory: "contents/blog",
@@ -74,39 +87,10 @@ export const posts = defineCollection({
 		coverImage: z.string().nullable().optional(),
 		featured: z.boolean().optional().default(false),
 		draft: z.boolean().optional().default(false),
+		content: z.string(),
 	}),
 	transform: async (doc, context) => {
-		const contentWithCallouts = doc.content.replace(
-			/:::(note|tip|caution|warning|info|danger)(?:\[(.*?)\])?\r?\n([\s\S]*?):::/g,
-			(_, rawType, rawTitle, body) => {
-				const type = rawType.toLowerCase();
-				const title = rawTitle?.trim() || type.toUpperCase();
-				return `<div class="docCallout docCallout-${type}"><div class="docCalloutHeader"><span class="docCalloutBadge">${type.toUpperCase()}</span><span class="docCalloutTitle">${title}</span></div><div class="docCalloutContent">\n\n${body.trim()}\n\n</div></div>`;
-			},
-		);
-
-		const html = await compileMarkdown(
-			context,
-			{ ...doc, content: contentWithCallouts },
-			{
-				allowDangerousHtml: true,
-				remarkPlugins: [remarkGfm],
-				rehypePlugins: [
-					[
-						rehypeShiki,
-						{
-							themes: {
-								light: "github-light",
-								dark: "github-dark",
-							},
-							defaultColor: false,
-							addLanguageClass: true,
-						},
-					],
-				],
-			},
-		);
-
+		const html = await compileRichMarkdown(context, doc);
 		const normalized = doc._meta.path.replace(/\\/g, "/");
 		const pathParts = normalized.split("/");
 		const locale = pathParts[0] || "en";

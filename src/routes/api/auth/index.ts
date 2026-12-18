@@ -1,33 +1,60 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { config, randomString, scopes } from "#/libs/auth";
+import {
+	generateOAuthState,
+	isOAuthProvider,
+	OAUTH_STATE_COOKIE,
+	resolveOAuthConfig,
+	resolveSiteOrigin,
+} from "#/libs/auth";
 
 export const Route = createFileRoute("/api/auth/")({
 	server: {
 		handlers: {
 			GET: async ({ request }) => {
-				const { searchParams } = new URL(request.url);
-				const provider = searchParams.get("provider");
+				const requestUrl = new URL(request.url);
+				const provider = requestUrl.searchParams.get("provider");
 
-				if (provider === "github" || provider === "gitlab") {
-					const authConfig = config(provider);
+				if (!isOAuthProvider(provider)) {
+					return new Response("Provider not found!", { status: 404 });
+				}
 
-					const data = {
+				try {
+					const authConfig = resolveOAuthConfig(provider);
+					const siteOrigin = resolveSiteOrigin(requestUrl.origin);
+					const state = generateOAuthState();
+
+					const params = new URLSearchParams({
 						client_id: authConfig.client.id,
-						redirect_uri: `${process.env.SITE_URL}/api/auth/callback?provider=${provider}`,
-						scope: scopes[provider],
-						state: randomString(),
-					};
+						redirect_uri: `${siteOrigin}/api/auth/callback?provider=${provider}`,
+						scope: authConfig.scope,
+						state,
+					});
 
 					const authorizationUri = new URL(
-						`${authConfig.auth.tokenHost}${
-							authConfig.auth.authorizePath
-						}?${new URLSearchParams(data).toString()}`,
+						`${authConfig.auth.tokenHost}${authConfig.auth.authorizePath}?${params.toString()}`,
 					);
 
-					return Response.redirect(authorizationUri.toString(), 302);
-				} else {
-					return new Response("Provider not found!", {
-						status: 404,
+					const isSecure = siteOrigin.startsWith("https:");
+					const cookieParts = [
+						`${OAUTH_STATE_COOKIE}=${state}`,
+						"HttpOnly",
+						"SameSite=Lax",
+						"Path=/api/auth",
+						"Max-Age=600",
+						...(isSecure ? ["Secure"] : []),
+					];
+
+					return new Response(null, {
+						status: 302,
+						headers: {
+							Location: authorizationUri.toString(),
+							"Set-Cookie": cookieParts.join("; "),
+							"Cache-Control": "no-store",
+						},
+					});
+				} catch {
+					return new Response("OAuth provider is not configured.", {
+						status: 500,
 					});
 				}
 			},

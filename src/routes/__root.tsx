@@ -1,4 +1,5 @@
 import type { I18n } from "@lingui/core";
+import { useLingui } from "@lingui/react";
 import { ColorSchemeScript, MantineProvider } from "@mantine/core";
 import { TanStackDevtools } from "@tanstack/react-devtools";
 import {
@@ -8,7 +9,7 @@ import {
 } from "@tanstack/react-router";
 import { TanStackRouterDevtoolsPanel } from "@tanstack/react-router-devtools";
 import { globalSeo } from "content-collections";
-import type { Locale } from "#/libs/i18n";
+import { type Locale, resolveLocale } from "#/libs/i18n";
 import { mantineTheme } from "#/theme/theme";
 import appCss from "../styles.css?url";
 
@@ -19,7 +20,7 @@ interface MyRouterContext {
 
 export const Route = createRootRouteWithContext<MyRouterContext>()({
 	beforeLoad: ({ context }) => {
-		const locale = (context.i18n.locale as Locale) || "en";
+		const locale = resolveLocale(context.i18n.locale);
 		const globalSeoData = globalSeo[locale] || globalSeo.en;
 		return {
 			locale,
@@ -94,17 +95,22 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
 		};
 	},
 	shellComponent: RootDocument,
-	notFoundComponent: () => (
+	notFoundComponent: RootNotFound,
+});
+
+function RootNotFound() {
+	const { i18n } = useLingui();
+	return (
 		<div className="flex h-screen items-center justify-center p-4">
 			<div className="text-center">
-				<h1 className="text-4xl font-bold">404 - Not Found</h1>
+				<h1 className="text-4xl font-bold">{i18n._("404 - Not Found")}</h1>
 				<p className="mt-2 text-slate-600">
-					The page you are looking for does not exist.
+					{i18n._("The page you are looking for does not exist.")}
 				</p>
 			</div>
 		</div>
-	),
-});
+	);
+}
 
 function RootDocument({ children }: { children: React.ReactNode }) {
 	const { i18n } = Route.useRouteContext();
@@ -118,17 +124,19 @@ function RootDocument({ children }: { children: React.ReactNode }) {
 				<MantineProvider theme={mantineTheme} defaultColorScheme="dark">
 					{children}
 				</MantineProvider>
-				<TanStackDevtools
-					config={{
-						position: "bottom-right",
-					}}
-					plugins={[
-						{
-							name: "Tanstack Router",
-							render: <TanStackRouterDevtoolsPanel />,
-						},
-					]}
-				/>
+				{import.meta.env.DEV && (
+					<TanStackDevtools
+						config={{
+							position: "bottom-right",
+						}}
+						plugins={[
+							{
+								name: "Tanstack Router",
+								render: <TanStackRouterDevtoolsPanel />,
+							},
+						]}
+					/>
+				)}
 				<Scripts />
 			</body>
 		</html>

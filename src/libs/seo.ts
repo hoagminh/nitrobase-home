@@ -1,10 +1,16 @@
 import { defaultLocale, type Locale, locales } from "#/libs/i18n";
 
+/**
+ * Alternate hreflang link entry for multilingual SEO.
+ */
 export type AlternateEntry = {
-	hrefLang: string;
+	hrefLang: Locale | "x-default";
 	href: string;
 };
 
+/**
+ * Structured SEO metadata for a page route.
+ */
 export type PageSeo = {
 	title: string;
 	description?: string;
@@ -18,19 +24,35 @@ export type PageSeo = {
 	twitterHandle?: string;
 	siteName?: string;
 	meta?: Array<Record<string, string>>;
-	jsonLd?: unknown;
+	jsonLd?: Record<string, unknown>;
 };
 
+/**
+ * Canonical public site origin used across SEO metadata and sitemaps.
+ */
+export const SITE_ORIGIN = "https://nitrobase.app";
+
+/**
+ * Safely serializes JSON-LD so `</script>` cannot break out of a script tag.
+ */
+export function serializeJsonLd(data: Record<string, unknown>): string {
+	return JSON.stringify(data).replaceAll("<", "\\u003c");
+}
+
+/**
+ * Builds canonical and hreflang alternate URLs for a localized route path.
+ */
 export function getLocalizedSeoUrls(
 	origin: string,
 	path: string,
 	locale: Locale,
 ): { canonicalUrl: string; alternates: AlternateEntry[] } {
+	const normalizedOrigin = origin.replace(/\/+$/, "");
 	const normalizedPath = path.startsWith("/") ? path : `/${path}`;
 	const urlFor = (loc: Locale) =>
 		loc === defaultLocale
-			? `${origin}${normalizedPath}`
-			: `${origin}/${loc}${normalizedPath}`;
+			? `${normalizedOrigin}${normalizedPath}`
+			: `${normalizedOrigin}/${loc}${normalizedPath}`;
 
 	return {
 		canonicalUrl: urlFor(locale),
@@ -44,6 +66,9 @@ export function getLocalizedSeoUrls(
 	};
 }
 
+/**
+ * Converts structured `PageSeo` metadata into TanStack Router `head()` tags.
+ */
 export function generatePageHead(seo?: PageSeo) {
 	if (!seo) return { meta: [], links: [], scripts: [] };
 
@@ -110,7 +135,7 @@ export function generatePageHead(seo?: PageSeo) {
 			? [
 					{
 						type: "application/ld+json",
-						children: JSON.stringify(seo.jsonLd),
+						children: serializeJsonLd(seo.jsonLd),
 					},
 				]
 			: [],
