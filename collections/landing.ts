@@ -74,7 +74,10 @@ export const landingTechPartners = defineSingleton({
 				};
 				return acc;
 			},
-			{} as Record<Locale, { techPartners: z.infer<typeof techPartnerSchema>[] }>,
+			{} as Record<
+				Locale,
+				{ techPartners: z.infer<typeof techPartnerSchema>[] }
+			>,
 		);
 	},
 });
