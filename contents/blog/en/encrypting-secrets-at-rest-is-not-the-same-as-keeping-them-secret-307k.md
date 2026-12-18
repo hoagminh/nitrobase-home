@@ -1,8 +1,8 @@
----
+﻿---
 title: "Encrypting Secrets at Rest Is Not the Same as Keeping Them Secret"
 description: "Every deployment platform eventually asks for something sensitive.  An SSH private key to reach a..."
 publishedAt: "2026-11-17"
-author: "hoagminh"
+author: "nitrobase"
 category: "engineering"
 tags:
   - "security"
@@ -20,7 +20,7 @@ An SSH private key to reach a server. A database password. An S3 credential for 
 
 The easy security claim would be:
 
-> “Everything is encrypted.”
+> â€œEverything is encrypted.â€
 
 That sentence sounds reassuring, but it leaves out the questions that actually matter:
 
@@ -42,12 +42,12 @@ Before choosing between hashing and encryption, I ask what Nitrobase must do wit
 
 ```text
 Does Nitrobase need the original value again?
-                  │
-          ┌───────┴───────┐
-          │               │
+                  â”‚
+          â”Œâ”€â”€â”€â”€â”€â”€â”€â”´â”€â”€â”€â”€â”€â”€â”€â”
+          â”‚               â”‚
          No              Yes
-          │               │
-          ▼               ▼
+          â”‚               â”‚
+          â–¼               â–¼
         Hash            Encrypt
 ```
 
@@ -64,7 +64,7 @@ Examples make the distinction clearer:
 | Application environment secret | Yes | Encrypted |
 | TOTP seed | Yes | Encrypted |
 
-If Nitrobase only needs to answer “does this submitted value match?”, storing the original would add unnecessary risk.
+If Nitrobase only needs to answer â€œdoes this submitted value match?â€, storing the original would add unnecessary risk.
 
 If Nitrobase must later authenticate to a VPS or generate an application's runtime environment, a one-way hash is not enough. The original value must be recoverable, so encryption is required.
 
@@ -78,14 +78,14 @@ Nitrobase stores it encrypted in PostgreSQL. When a job connects to the server, 
 
 ```text
 Encrypted database value
-          │
-          ▼
+          â”‚
+          â–¼
 Decrypt inside the running panel
-          │
-          ▼
+          â”‚
+          â–¼
 Use for one SSH operation
-          │
-          ▼
+          â”‚
+          â–¼
 Do not return it to the browser or job log
 ```
 
@@ -93,14 +93,14 @@ The same principle applies to application variables:
 
 ```text
 Encrypted app environment
-          │
-          ▼
+          â”‚
+          â–¼
 Render deployment files
-          │
-          ▼
+          â”‚
+          â–¼
 Transfer to the managed VPS
-          │
-          ▼
+          â”‚
+          â–¼
 Container receives plaintext at runtime
 ```
 
@@ -109,14 +109,14 @@ Encryption at rest protects the stored representation. It cannot keep a value en
 This matters for the threat model:
 
 ```text
-Stolen database dump without ENCRYPTION_KEY     → encrypted values protected
-Backup archive without ENCRYPTION_KEY           → archive unreadable
-Read-only user without secret permission        → values hidden
-Compromised running panel with key access        → secrets may be exposed
-Root access to the managed application server   → runtime secrets may be exposed
+Stolen database dump without ENCRYPTION_KEY     â†’ encrypted values protected
+Backup archive without ENCRYPTION_KEY           â†’ archive unreadable
+Read-only user without secret permission        â†’ values hidden
+Compromised running panel with key access        â†’ secrets may be exposed
+Root access to the managed application server   â†’ runtime secrets may be exposed
 ```
 
-The last two lines are why “encrypted at rest” should never be presented as complete protection.
+The last two lines are why â€œencrypted at restâ€ should never be presented as complete protection.
 
 ## One installation key protects many categories of secret
 
@@ -137,7 +137,7 @@ The operational consequence is simple:
 
 ```text
 Nitrobase database + ENCRYPTION_KEY = usable control-plane state
-Nitrobase database − ENCRYPTION_KEY = encrypted fields cannot be recovered
+Nitrobase database âˆ’ ENCRYPTION_KEY = encrypted fields cannot be recovered
 ```
 
 The installer writes generated secrets to a file with restrictive permissions and tells the administrator to keep a copy outside the machine.
@@ -154,12 +154,12 @@ The recovery kit therefore has two separate pieces:
 
 ```text
 Off-site backup destination
-└── nitrobase-backup.tar.gz.enc
+â””â”€â”€ nitrobase-backup.tar.gz.enc
 
 Separate password manager / offline record
-├── ENCRYPTION_KEY
-├── backup destination access
-└── recorded SHA-256 checksum
+â”œâ”€â”€ ENCRYPTION_KEY
+â”œâ”€â”€ backup destination access
+â””â”€â”€ recorded SHA-256 checksum
 ```
 
 Separation creates inconvenience during recovery, but it prevents the backup from carrying its own decryption capability.
@@ -178,9 +178,9 @@ When an authorized user explicitly reveals a stored secret:
 4. the reveal is written to the audit log.
 
 ```text
-“Can view the application”
-              ≠
-“Can reveal its credentials”
+â€œCan view the applicationâ€
+              â‰ 
+â€œCan reveal its credentialsâ€
 ```
 
 The audit record does not make disclosure safe, but it changes disclosure from an invisible UI event into an accountable administrative action.
@@ -228,11 +228,11 @@ The safer pattern is:
 
 ```text
 Do not put the secret in command-line text when avoidable
-                     ↓
+                     â†“
 Use files, stdin, environment, or dedicated secret mounts
-                     ↓
+                     â†“
 Redact known values from captured output
-                     ↓
+                     â†“
 Restrict who can read job logs
 ```
 
@@ -269,8 +269,8 @@ A safe rotation needs to:
 5. retain access to previous keys while old backups still exist.
 
 ```text
-current database secrets      K1 ── migrate ──► K2
-old application backups      K1 ──────────────► keep K1 available
+current database secrets      K1 â”€â”€ migrate â”€â”€â–º K2
+old application backups      K1 â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â–º keep K1 available
 new application backups      K2
 ```
 
@@ -297,15 +297,15 @@ The security objective is therefore layered:
 
 ```text
 Minimize what is stored
-        ↓
+        â†“
 Hash values that need only verification
-        ↓
+        â†“
 Encrypt values that must be recovered
-        ↓
+        â†“
 Restrict and audit plaintext access
-        ↓
+        â†“
 Reduce exposure during build and execution
-        ↓
+        â†“
 Make key loss and compromise part of recovery planning
 ```
 
@@ -321,7 +321,7 @@ Make key loss and compromise part of recovery planning
 - [ ] Can the key be rotated without invalidating retained backups?
 - [ ] Has recovery been tested with only the backup and external recovery kit?
 
-The checklist is more useful to me than the statement “we encrypt secrets,” because it follows the value through its whole lifecycle.
+The checklist is more useful to me than the statement â€œwe encrypt secrets,â€ because it follows the value through its whole lifecycle.
 
 ## The problem this work is trying to solve
 

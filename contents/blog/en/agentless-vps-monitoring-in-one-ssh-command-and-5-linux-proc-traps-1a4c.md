@@ -1,8 +1,8 @@
----
+﻿---
 title: "Agentless VPS Monitoring in One SSH Command (and 5 Linux /proc Traps)"
 description: "When you monitor remote VPSs over SSH without installing a custom agent daemon, the first version..."
 publishedAt: "2026-12-07"
-author: "hoagminh"
+author: "nitrobase"
 category: "engineering"
 tags:
   - "linux"
@@ -18,7 +18,7 @@ When you monitor remote VPSs over SSH without installing a custom agent daemon, 
 
 That works on one idle server. Across a fleet of servers on a tight polling interval, opening 6 to 8 SSH exec channels per tick adds latency, burns CPU on both sides, and turns partial failures into messy timeout handling.
 
-In **Nitrobase** (`src/server/services/monitoring/commands.ts` and `parsers.ts`), every monitoring tick runs **one single SSH command per server**—collecting `/proc` stats, disk usage, container health, OOM flags, proxy-network state, and live container usage in one round-trip, without ever installing an agent or pulling container secrets over the wire.
+In **Nitrobase** (`src/server/services/monitoring/commands.ts` and `parsers.ts`), every monitoring tick runs **one single SSH command per server**â€”collecting `/proc` stats, disk usage, container health, OOM flags, proxy-network state, and live container usage in one round-trip, without ever installing an agent or pulling container secrets over the wire.
 
 Here is how the single-command multiplexer works, and five subtle Linux and Docker traps that will silently corrupt your numbers if you parse them naively.
 
@@ -49,8 +49,8 @@ printf '\n@@nitrobase-collector %s\n' containers
 
 Two small details make this resilient in production:
 
-- **Subshell isolation `( ... ) 2>/dev/null`:** If Docker is not installed yet on a fresh VPS (`command -v docker || exit 0`), or there are zero containers (`[ -n "$ids" ] || exit 0`), only that subshell exits—the host `/proc` metrics still arrive intact in the same SSH response.
-- **Two-level marker parsing (`splitCollectorOutput` + `splitSections`):** Every parser is pure and defensive—unknown lines are skipped and missing fields become `null` instead of throwing and dropping the entire tick.
+- **Subshell isolation `( ... ) 2>/dev/null`:** If Docker is not installed yet on a fresh VPS (`command -v docker || exit 0`), or there are zero containers (`[ -n "$ids" ] || exit 0`), only that subshell exitsâ€”the host `/proc` metrics still arrive intact in the same SSH response.
+- **Two-level marker parsing (`splitCollectorOutput` + `splitSections`):** Every parser is pure and defensiveâ€”unknown lines are skipped and missing fields become `null` instead of throwing and dropping the entire tick.
 
 ## 2. Five Linux `/proc`, `df`, and Docker traps that bite naive parsers
 
@@ -64,7 +64,7 @@ The first `cpu ` line of `/proc/stat` has up to 10 numeric fields:
 user  nice  system  idle  iowait  irq  softirq  steal  [guest  guest_nice]
 ```
 
-If you sum all 10 fields for `total`, your CPU percentage is wrong on virtualized hosts—because Linux **already includes `guest` and `guest_nice` inside `user` and `nice`**.
+If you sum all 10 fields for `total`, your CPU percentage is wrong on virtualized hostsâ€”because Linux **already includes `guest` and `guest_nice` inside `user` and `nice`**.
 
 `parseCpuStat()` slices strictly to the first 8 columns (`fields.slice(0, 8)`) and computes `idle = fields[3] + (fields[4] ?? 0)` (`idle + iowait`). Between two ticks, `cpuPercent()` also guards against counter resets after a reboot (`if (total <= 0 || idle < 0) return null`).
 
@@ -84,11 +84,11 @@ Every packet entering a container crosses the host NIC (`eth0`/`ens3`) **and** a
 
 On a Docker host, `df -kPT` returns pseudo filesystems (`tmpfs`, `overlay`, `squashfs`), container mounts, and the exact same root block device bind-mounted under multiple paths (like `/etc/hosts` or container volumes).
 
-`parseDf()` drops pseudo filesystems and ignored mount prefixes (`isReportedMount()`), and deduplicates identical underlying filesystems—keeping only the **shortest mount path** (e.g. `/`) so one full disk does not fire five duplicate alerts.
+`parseDf()` drops pseudo filesystems and ignored mount prefixes (`isReportedMount()`), and deduplicates identical underlying filesystemsâ€”keeping only the **shortest mount path** (e.g. `/`) so one full disk does not fire five duplicate alerts.
 
 ### Trap 5: Leaking container secrets via `docker inspect`
 
-Running plain `docker inspect $ids` returns the full JSON config of every container—including `.Config.Env` with every database password, API key, and JWT secret on the server—on every single monitoring tick.
+Running plain `docker inspect $ids` returns the full JSON config of every containerâ€”including `.Config.Env` with every database password, API key, and JWT secret on the serverâ€”on every single monitoring tick.
 
 Instead, `INSPECT_FORMAT` requests **only** tab-separated operational fields:
 
@@ -107,6 +107,6 @@ Container environment variables and secrets never even leave the remote VPS duri
 - [ ] Exclude `lo`, Docker bridges, and `veth*` in `/proc/net/dev`, and deduplicate bind-mounted devices in `df -kPT` to their shortest mount path
 - [ ] Use an explicit `docker inspect --format` allowlist so `.Config.Env` secrets never cross the monitoring wire
 
-You do not need a heavy monitoring agent on every VPS just to get reliable CPU, memory, disk, network, and container health—you just need one well-structured SSH command and parsers that respect how Linux actually reports its counters.
+You do not need a heavy monitoring agent on every VPS just to get reliable CPU, memory, disk, network, and container healthâ€”you just need one well-structured SSH command and parsers that respect how Linux actually reports its counters.
 
 Nitrobase source code: [https://github.com/AydenGroup/nitrobase](https://github.com/AydenGroup/nitrobase)

@@ -1,8 +1,8 @@
----
+﻿---
 title: "The Most Important MCP Feature I Added Was a 403"
 description: "MCP demos usually begin with the exciting part.  You connect an AI assistant to a service, ask a..."
 publishedAt: "2026-11-18"
-author: "hoagminh"
+author: "nitrobase"
 category: "engineering"
 tags:
   - "mcp"
@@ -110,11 +110,11 @@ Proxy route exists     yes
 Public access exists   no
 ```
 
-That distinction is easy to lose when a feature is reduced to a checkbox called “Enable MCP.”
+That distinction is easy to lose when a feature is reduced to a checkbox called â€œEnable MCP.â€
 
 ## Opening it should be a conscious change
 
-The current template includes an explicit “danger zone” in its gateway configuration. To allow MCP access, the operator must remove the default termination rule, enable IP restriction, and add the trusted local addresses.
+The current template includes an explicit â€œdanger zoneâ€ in its gateway configuration. To allow MCP access, the operator must remove the default termination rule, enable IP restriction, and add the trusted local addresses.
 
 A simplified version of the intended policy looks like this:
 
@@ -168,7 +168,7 @@ This adds one manual step, but it prevents an infrastructure template from makin
 
 ## MCP does not remove the need to understand permissions
 
-Structured tools are better than asking an assistant to improvise shell commands, but “structured” does not automatically mean “safe.”
+Structured tools are better than asking an assistant to improvise shell commands, but â€œstructuredâ€ does not automatically mean â€œsafe.â€
 
 There are several separate layers:
 
@@ -243,7 +243,7 @@ Nitrobase does not currently turn the whole control panel into an MCP server. An
 
 It also does not automatically determine whether a particular AI client, database role, or network is trustworthy. Those decisions still belong to the server owner.
 
-I think stating this boundary matters. “Nitrobase supports MCP” should not be interpreted as “connect an AI and give it root.” In the current implementation, it means Nitrobase's Supabase deployment understands the MCP route and starts from a closed network policy.
+I think stating this boundary matters. â€œNitrobase supports MCPâ€ should not be interpreted as â€œconnect an AI and give it root.â€ In the current implementation, it means Nitrobase's Supabase deployment understands the MCP route and starts from a closed network policy.
 
 ## My MCP exposure checklist
 

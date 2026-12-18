@@ -66,7 +66,7 @@ export const posts = defineCollection({
 		description: z.string(),
 		publishedAt: z.string(),
 		updatedAt: z.string().nullable().optional(),
-		author: z.string().default("hoagminh"),
+		author: z.string().default("nitrobase"),
 		category: z
 			.enum(["release", "engineering", "tutorial", "announcement"])
 			.default("engineering"),

@@ -1,8 +1,8 @@
----
+﻿---
 title: "Own Your Server, Not the Operational Headache: Meet Nitrobase"
 description: "Renting a VPS is easy. Keeping everything on it reliable is where the real work begins.  You start..."
 publishedAt: "2026-11-06"
-author: "hoagminh"
+author: "nitrobase"
 category: "announcement"
 tags:
   - "selfhosted"

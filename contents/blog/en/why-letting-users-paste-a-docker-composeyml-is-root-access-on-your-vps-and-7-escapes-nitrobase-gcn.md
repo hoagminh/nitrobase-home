@@ -1,8 +1,8 @@
----
+﻿---
 title: "Why Letting Users Paste a docker-compose.yml Is Root Access on Your VPS (and 7 Escapes Nitrobase Blocks)"
-description: "Every self-hosted PaaS eventually adds a \"paste your own docker-compose.yml\" wizard—and with AI..."
+description: "Every self-hosted PaaS eventually adds a \"paste your own docker-compose.yml\" wizardâ€”and with AI..."
 publishedAt: "2026-12-17"
-author: "hoagminh"
+author: "nitrobase"
 category: "engineering"
 tags:
   - "docker"
@@ -14,7 +14,7 @@ featured: false
 draft: false
 ---
 
-Every self-hosted PaaS eventually adds a "paste your own `docker-compose.yml`" wizard—and with AI coding agents generating Compose files on the fly, more developers are deploying untrusted or semi-trusted Compose YAML onto shared VPS hosts than ever before.
+Every self-hosted PaaS eventually adds a "paste your own `docker-compose.yml`" wizardâ€”and with AI coding agents generating Compose files on the fly, more developers are deploying untrusted or semi-trusted Compose YAML onto shared VPS hosts than ever before.
 
 The problem: **running `docker compose up` on unvalidated YAML is equivalent to handing out root on the host.**
 
@@ -57,7 +57,7 @@ volumes:
 
 ## 3. Mounting the app folder itself (or its parent) to steal secrets
 
-Even if you restrict bind mounts to "paths inside the app directory," letting a container mount `appRoot` itself—or a parent directory like `/etc/nitrobase` or `/`—hands the container `.env`, `custom.env`, `database-links.env`, `docker-compose.yml`, and panel ownership markers.
+Even if you restrict bind mounts to "paths inside the app directory," letting a container mount `appRoot` itselfâ€”or a parent directory like `/etc/nitrobase` or `/`â€”hands the container `.env`, `custom.env`, `database-links.env`, `docker-compose.yml`, and panel ownership markers.
 
 Nitrobase enforces two strict path invariants in `compose-policy.ts`:
 
@@ -74,13 +74,13 @@ export const RESERVED_APP_ENTRIES = new Set([
 ```
 
 - `assertBindableInApp()` rejects mounting `appRoot` itself or any path whose first segment is in `RESERVED_APP_ENTRIES`.
-- `assertNotAboveApp()` rejects `/` or any ancestor directory containing `appRoot`—**even if** a template allowlist tried to permit it.
+- `assertNotAboveApp()` rejects `/` or any ancestor directory containing `appRoot`â€”**even if** a template allowlist tried to permit it.
 
 ---
 
 ## 4. `privileged: true` hidden inside `post_start` / `pre_stop` hooks
 
-Modern Docker Compose supports lifecycle hooks (`post_start` and `pre_stop`) that carry their own `privileged` flag—completely separate from `service.privileged`.
+Modern Docker Compose supports lifecycle hooks (`post_start` and `pre_stop`) that carry their own `privileged` flagâ€”completely separate from `service.privileged`.
 
 ```ts
 for (const hook of [...listOf(svc.post_start), ...listOf(svc.pre_stop)]) {
@@ -96,7 +96,7 @@ Nitrobase also uses `isTruthy()` matching YAML 1.1 / Compose semantics (`yes`, `
 
 ## 5. Build-time escapes: `build.ssh`, `build.entitlements`, `build.privileged`, and `additional_contexts`
 
-A malicious Compose file does not even need a container to start—it can escape during `docker compose build`:
+A malicious Compose file does not even need a container to startâ€”it can escape during `docker compose build`:
 
 - `build.ssh` forwards host SSH agent sockets into the build container.
 - `build.entitlements` and `build.privileged` grant elevated BuildKit capabilities.
@@ -122,7 +122,7 @@ Even without host mounts, Compose lets a service attach to another container's n
 In a multi-app PaaS, Docker labels and networks *are* the control plane:
 
 - **Label spoofing:** If an untrusted service sets the panel's `routed`, `app`, or `instance` ownership labels, monitoring or Traefik could route traffic to it or misattribute ownership. `assertSafeCompose()` rejects any reserved label prefix and verifies exact `app`, `instance`, and `routed` values on every service, plus strips reserved panel labels from top-level networks.
-- **Network smuggling:** Shared proxy and database-link networks (`nitrobase_link_*`) are reserved and refused in Compose YAML—even if allowlisted. Nitrobase attaches containers to shared networks only *after* `up` via `docker network connect`, preventing Compose from registering spoofed service DNS aliases on shared networks.
+- **Network smuggling:** Shared proxy and database-link networks (`nitrobase_link_*`) are reserved and refused in Compose YAMLâ€”even if allowlisted. Nitrobase attaches containers to shared networks only *after* `up` via `docker network connect`, preventing Compose from registering spoofed service DNS aliases on shared networks.
 - **Unrestricted `ports`:** Only ports explicitly approved in `publishedPorts` pass `checkPorts()` (with optional `127.0.0.1` loopback-only binding for SSH-tunneled access).
 
 ---

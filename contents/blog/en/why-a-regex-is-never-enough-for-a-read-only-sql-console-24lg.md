@@ -1,8 +1,8 @@
----
+﻿---
 title: "Why a Regex Is Never Enough for a Read-Only SQL Console"
 description: "Almost every self-hosted admin panel eventually adds a \"Run SQL\" tab with a Read-Only toggle.  The..."
 publishedAt: "2026-11-25"
-author: "hoagminh"
+author: "nitrobase"
 category: "engineering"
 tags:
   - "postgres"
@@ -18,7 +18,7 @@ Almost every self-hosted admin panel eventually adds a "Run SQL" tab with a **Re
 
 The first prototype almost always looks the same: trim the query, check whether it starts with `SELECT`, and pipe it into `psql` or `mysql` inside the database container.
 
-It works for five minutes—until someone sends one of these:
+It works for five minutesâ€”until someone sends one of these:
 
 ```sql
 -- 1. Client meta-command (runs a shell inside the container, not SQL)
@@ -38,7 +38,7 @@ Even when nobody is trying to break out, a single accidental `SELECT * FROM even
 
 This is the design behind the **database console** in Nitrobase.
 
-Nitrobase has only recently launched and is still in **Beta**. Its console is not a replacement for a full desktop SQL IDE. The goal is narrower: let you inspect production PostgreSQL, MySQL, and MariaDB databases directly from the browser while enforcing read-only safety inside the database engine itself—not just in a JavaScript parser.
+Nitrobase has only recently launched and is still in **Beta**. Its console is not a replacement for a full desktop SQL IDE. The goal is narrower: let you inspect production PostgreSQL, MySQL, and MariaDB databases directly from the browser while enforcing read-only safety inside the database engine itselfâ€”not just in a JavaScript parser.
 
 ## Layer 1: Treat the SQL lexer as a guardrail, never the security boundary
 
@@ -52,9 +52,9 @@ Nitrobase does parse the input before anything touches a container (`scanSql` an
 Why bother writing a real lexer if it is not the security boundary? Two reasons:
 
 1. **Clear, immediate feedback** before spawning a container process (for example, refusing an unterminated dollar quote or a `mysql` client command with a specific error code).
-2. **Safe audit logging (`maskSqlLiterals`):** Every string literal and dollar-quoted body is replaced with `'…'` before logging—so a write-mode `ALTER ROLE app PASSWORD '...'` never leaks plaintext credentials into audit history. If the SQL cannot even be tokenized (unterminated quote), it fails closed by masking everything from the first quote onward.
+2. **Safe audit logging (`maskSqlLiterals`):** Every string literal and dollar-quoted body is replaced with `'â€¦'` before loggingâ€”so a write-mode `ALTER ROLE app PASSWORD '...'` never leaks plaintext credentials into audit history. If the SQL cannot even be tokenized (unterminated quote), it fails closed by masking everything from the first quote onward.
 
-Still, any parser can have edge cases—such as a `SELECT` calling a volatile function with side effects. That is why the real enforcement lives in Layer 2.
+Still, any parser can have edge casesâ€”such as a `SELECT` calling a volatile function with side effects. That is why the real enforcement lives in Layer 2.
 
 ## Layer 2: Enforce read-only inside the database engine
 
@@ -69,7 +69,7 @@ When a query runs in read-only mode, Nitrobase does **not** log in as the databa
 Two subtle details here matter more than they look at first glance:
 
 1. **Passing SQL via `psql -c "$sql"` (read from `stdin`, never argv):** Because `psql` never interprets backslash meta-commands inside `-c`, even if a backslash somehow slipped past validation, `\! sh` is rejected as invalid SQL instead of spawning a shell. Meanwhile, reading the SQL from `stdin` keeps queries and passwords out of `ps` output on the host (`MYSQL_PWD` is likewise read from an environment variable inside the container, never passed as `-p`).
-2. **Locking out `mysql.*` and TCP logins:** A "read-only" MySQL user with `SELECT ON *.*` can still read password hashes from `mysql.user` unless `mysql.*` is explicitly revoked. And giving Postgres's `nitrobase_console` `PASSWORD NULL` guarantees it can never authenticate over TCP—only via `docker exec` on the local Unix socket.
+2. **Locking out `mysql.*` and TCP logins:** A "read-only" MySQL user with `SELECT ON *.*` can still read password hashes from `mysql.user` unless `mysql.*` is explicitly revoked. And giving Postgres's `nitrobase_console` `PASSWORD NULL` guarantees it can never authenticate over TCPâ€”only via `docker exec` on the local Unix socket.
 
 ## Layer 3: Cap stdout and stderr *inside* the container
 
@@ -79,12 +79,12 @@ If you let `docker exec` run uncapped and truncate output in Node.js afterward, 
 
 ```text
 docker exec -i <container> sh -c '...'
-   │
-   ├── stdout ──► head -c <maxBytes> ──► triggers SIGPIPE (stops DB client early)
-   │                ▲
-   │                └── appends "\n__nitrobase_exit_<nonce>__:<exitCode>" via FD 4
-   │
-   └── stderr ──► tail -c <maxErrorBytes> ──► drains NOTICE floods, keeps final ERROR
+   â”‚
+   â”œâ”€â”€ stdout â”€â”€â–º head -c <maxBytes> â”€â”€â–º triggers SIGPIPE (stops DB client early)
+   â”‚                â–²
+   â”‚                â””â”€â”€ appends "\n__nitrobase_exit_<nonce>__:<exitCode>" via FD 4
+   â”‚
+   â””â”€â”€ stderr â”€â”€â–º tail -c <maxErrorBytes> â”€â”€â–º drains NOTICE floods, keeps final ERROR
 ```
 
 Look closely at what that FD redirection gives you:
@@ -99,7 +99,7 @@ For MySQL/MariaDB multi-statement scripts, Nitrobase uses the same nonce trick (
 
 A read-only transaction and byte cap protect data integrity and panel memory, not database CPU or I/O completely. An unindexed `CROSS JOIN` can still consume CPU until `statement_timeout` or `max_execution_time` fires.
 
-And when a user explicitly switches the console to **Write mode**, Nitrobase connects as the database's main superuser/root account—at that point the safety net is intentionally off, relying on explicit mode confirmation and literal-masked audit logs rather than query restrictions.
+And when a user explicitly switches the console to **Write mode**, Nitrobase connects as the database's main superuser/root accountâ€”at that point the safety net is intentionally off, relying on explicit mode confirmation and literal-masked audit logs rather than query restrictions.
 
 ## My checklist for building a browser SQL console
 

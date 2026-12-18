@@ -1,8 +1,8 @@
----
+﻿---
 title: "Zero-Dependency AWS SigV4 & Binary-Safe Multipart in ~200 Lines of TypeScript"
 description: "Pulling @aws-sdk/client-s3 into a self-hosted control plane just to verify an S3 bucket connection is..."
 publishedAt: "2026-12-15"
-author: "hoagminh"
+author: "nitrobase"
 category: "engineering"
 tags:
   - "typescript"
@@ -26,13 +26,13 @@ Instead of installing an SDK, Nitrobase implements both in two small, zero-depen
 - [`src/server/services/cloud-sync/sigv4.ts`](https://github.com/AydenGroup/nitrobase/blob/main/src/server/services/cloud-sync/sigv4.ts) (**97 lines**)
 - [`src/server/services/cloud-sync/multipart.ts`](https://github.com/AydenGroup/nitrobase/blob/main/src/server/services/cloud-sync/multipart.ts) (**112 lines**)
 
-Here are the subtle edge cases that make "simple" hand-rolled HTTP protocols fail in production—and how those ~200 lines handle them cleanly.
+Here are the subtle edge cases that make "simple" hand-rolled HTTP protocols fail in productionâ€”and how those ~200 lines handle them cleanly.
 
 ---
 
 ## 1. AWS SigV4 in 97 lines (`sigv4.ts`)
 
-AWS Signature Version 4 is straightforward conceptually—hash the canonical request, build a `StringToSign`, derive a 4-step HMAC-SHA256 signing key, and attach the `Authorization` header—but two details trip up almost every first implementation:
+AWS Signature Version 4 is straightforward conceptuallyâ€”hash the canonical request, build a `StringToSign`, derive a 4-step HMAC-SHA256 signing key, and attach the `Authorization` headerâ€”but two details trip up almost every first implementation:
 
 ### Trap A: `encodeURIComponent` is not RFC 3986 compliant
 
@@ -46,7 +46,7 @@ const encode = (value: string) =>
   );
 ```
 
-Query parameters are encoded individually and sorted deterministically by key—and by value when keys repeat—before joining with `&`.
+Query parameters are encoded individually and sorted deterministically by keyâ€”and by value when keys repeatâ€”before joining with `&`.
 
 ### Trap B: Signing key derivation and testable clocks
 
@@ -62,7 +62,7 @@ const signingKey = hmac(
 );
 ```
 
-And because the only S3 XML response Nitrobase reads in this path is `ListBuckets`, `parseBucketNames()` extracts `<Bucket>...<Name>...</Name></Bucket>` in 5 lines—no XML parser dependency required.
+And because the only S3 XML response Nitrobase reads in this path is `ListBuckets`, `parseBucketNames()` extracts `<Bucket>...<Name>...</Name></Bucket>` in 5 linesâ€”no XML parser dependency required.
 
 ---
 
@@ -74,7 +74,7 @@ When migrating or exporting data from cloud providers, you often have to both **
 
 Converting a `Buffer` to a UTF-8 string to concatenate `--boundary` headers silently corrupts non-UTF-8 bytes (`0xFF`, tarballs, encrypted archives, images). `buildMultipart()` keeps everything in `Buffer` chunks and joins them with `Buffer.concat(chunks)`:
 
-- **Strict boundary validation:** Rejects boundaries outside RFC 7578's allowed character set and 1–70 byte length (`/^[A-Za-z0-9'()+_,./:=?-]{1,70}$/`).
+- **Strict boundary validation:** Rejects boundaries outside RFC 7578's allowed character set and 1â€“70 byte length (`/^[A-Za-z0-9'()+_,./:=?-]{1,70}$/`).
 - **Header injection guard (`quoteParam`):** Strips `\r` and `\n` and escapes `"` and `\` inside `Content-Disposition` `name` and `filename` parameters so untrusted filenames cannot inject extra headers.
 
 ### Trap B: Parsing multipart bodies directly on `Buffer` offsets

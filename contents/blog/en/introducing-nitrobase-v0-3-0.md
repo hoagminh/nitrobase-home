@@ -1,8 +1,8 @@
----
+﻿---
 title: "Nitrobase v0.3.0: Automated Restore Drills & 68 MCP Tools"
 description: "Verify that your PostgreSQL and Supabase backups actually restore cleanly with isolated restore drills, multi-locale notifications, and expanded AI agent tooling."
 publishedAt: "2026-12-17"
-author: "hoagminh"
+author: "nitrobase"
 category: "release"
 tags:
   - "v0.3.0"
@@ -42,7 +42,7 @@ curl -X POST https://your-vps.example.com/api/apps/my-postgres/backups/drill \
 
 Nitrobase v0.3.0 also expands the built-in MCP server to **68 tools**, allowing AI agents to inspect server health, trigger restore drills, and manage app deployments safely with RBAC permissions.
 
-Additionally, webhook and alert notifications now support `NOTIFY_LOCALE` across `en`, `vi`, `de`, and `fr`—matching your team's preferred language.
+Additionally, webhook and alert notifications now support `NOTIFY_LOCALE` across `en`, `vi`, `de`, and `fr`â€”matching your team's preferred language.
 
 ## Upgrading to v0.3.0
 

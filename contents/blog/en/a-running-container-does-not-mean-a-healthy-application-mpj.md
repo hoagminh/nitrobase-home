@@ -1,8 +1,8 @@
----
+﻿---
 title: "A Running Container Does Not Mean a Healthy Application"
 description: "For a long time, my first response to a self-hosted application problem was always the..."
 publishedAt: "2026-11-10"
-author: "hoagminh"
+author: "nitrobase"
 category: "engineering"
 tags:
   - "selfhosted"
@@ -20,7 +20,7 @@ For a long time, my first response to a self-hosted application problem was alwa
 docker ps
 ```
 
-If the container appeared in the list, I felt reassured. The application was running—or at least Docker said it was.
+If the container appeared in the list, I felt reassured. The application was runningâ€”or at least Docker said it was.
 
 That distinction matters more than I expected.
 
@@ -34,7 +34,7 @@ Nitrobase has only recently launched and is still in **Beta**. Its goal here is 
 
 > Is something happening on this server that needs my attention right now?
 
-## “Up” is only one piece of the state
+## â€œUpâ€ is only one piece of the state
 
 Docker gives us useful lifecycle information, but the state of a container is not the same as the state of the service inside it.
 
@@ -74,7 +74,7 @@ That context changes the next action.
 
 Without it, I may restart the container and wait for the same failure. With it, I can decide whether the service needs a higher memory limit, whether a workload has grown unexpectedly, or whether the application has a memory leak that needs investigation.
 
-Monitoring is most useful when it does not merely say “something failed,” but helps narrow down why.
+Monitoring is most useful when it does not merely say â€œsomething failed,â€ but helps narrow down why.
 
 ## Disk space fails slowly, then all at once
 
@@ -146,7 +146,7 @@ The hardest part of small-scale self-hosting is often not fixing an issue. It is
 
 I want to know about a restart loop before users experience intermittent failures. I want to see an OOM kill before repeatedly restarting the same container. I want a disk alert while there is still time to remove old data or expand the volume.
 
-Most of all, I want “everything looks fine” to mean more than “the container name appeared in `docker ps`.”
+Most of all, I want â€œeverything looks fineâ€ to mean more than â€œthe container name appeared in `docker ps`.â€
 
 Nitrobase monitoring tries to turn scattered server signals into a small set of actionable states, visible in one interface and delivered to the channels a team already uses.
 

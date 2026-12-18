@@ -1,8 +1,8 @@
----
+﻿---
 title: "Nitrobase: Turn Any VPS Into a Self-Hosted PaaS in Minutes"
 description: "TL;DR: Want the smooth developer experience of Vercel or Heroku while running on an inexpensive VPS..."
 publishedAt: "2026-11-05"
-author: "hoagminh"
+author: "nitrobase"
 category: "tutorial"
 tags:
   - "devops"
@@ -27,7 +27,7 @@ Far beyond a basic container dashboard, Nitrobase serves as a complete backend o
 * **Automated HTTPS & Routing:** Instant free `sslip.io` subdomains with HTTPS out of the box, automated Let's Encrypt certificates for custom domains, and native Cloudflare Tunnel integration (no open ports 80/443 required).
 * **Database-Aware Backups (Zero Data Loss):** Briefly pauses writes, runs clean database dumps, captures volumes, and ships backups to S3, Cloudflare R2, Backblaze B2, or local storage.
 * **Safer Updates with Auto Rollback:** Automatically captures backups before upgrading, verifies deployment health checks, and triggers an automated rollback if the new container fails.
-* **1-Click App Migration Between VPS Servers:** Safely moves an app from Server A to Server B with automated state transfer—Nitrobase verifies target health before cleaning up the source.
+* **1-Click App Migration Between VPS Servers:** Safely moves an app from Server A to Server B with automated state transferâ€”Nitrobase verifies target health before cleaning up the source.
 * **Real-time Monitoring & Alerting:** Tracks CPU, RAM, and disk utilization, alerting on container crashes or OOM kills via Telegram, Discord, Slack, Email, or custom Webhooks.
 * **Enterprise-Grade Guardrails:** Rejects dangerous privileged containers and unsafe mounts, encrypts all credentials/keys at rest, supports team roles (Owner, Admin, Dev, Viewer), and enforces 2FA.
 

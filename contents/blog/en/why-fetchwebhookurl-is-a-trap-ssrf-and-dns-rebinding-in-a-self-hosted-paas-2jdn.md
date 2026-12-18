@@ -1,8 +1,8 @@
----
+﻿---
 title: "Why fetch(webhookUrl) Is a Trap: SSRF and DNS Rebinding in a Self-Hosted PaaS"
 description: "Sooner or later, a self-hosted control plane has to make outbound requests to URLs provided by its..."
 publishedAt: "2026-11-21"
-author: "hoagminh"
+author: "nitrobase"
 category: "engineering"
 tags:
   - "devops"
@@ -26,7 +26,7 @@ await fetch(userProvidedUrl, { method: "POST", body });
 
 The problem is where that request runs.
 
-It runs inside the management panel—on a machine that often has access to `127.0.0.1`, internal Docker networks, private VPN interfaces, local databases, or cloud provider metadata endpoints at `169.254.169.254`.
+It runs inside the management panelâ€”on a machine that often has access to `127.0.0.1`, internal Docker networks, private VPN interfaces, local databases, or cloud provider metadata endpoints at `169.254.169.254`.
 
 If a user supplies a URL and the panel blindly calls `fetch()`, that user may be able to turn the control plane into a proxy into the server's private network.
 
@@ -56,7 +56,7 @@ Consider how many ways an address can still reach loopback or link-local metadat
 - NAT64 (`64:ff9b::/96`) and 6to4 (`2002::/16`) encodings with embedded IPv4 bits;
 - CGNAT space (`100.64.0.0/10`), `0.0.0.0/8` ("this network"), and IPv6 unique-local (`fc00::/7`) or link-local (`fe80::/10`).
 
-Instead of matching text patterns, Nitrobase parses IPv4 strings into four bytes and expands IPv6 strings—including `::` compression, embedded IPv4 tails, and `%zone` IDs—into eight 16-bit hextets. Any embedded IPv4 address inside a transition format is extracted and evaluated against the blocked IPv4 CIDR ranges too.
+Instead of matching text patterns, Nitrobase parses IPv4 strings into four bytes and expands IPv6 stringsâ€”including `::` compression, embedded IPv4 tails, and `%zone` IDsâ€”into eight 16-bit hextets. Any embedded IPv4 address inside a transition format is extracted and evaluated against the blocked IPv4 CIDR ranges too.
 
 ```text
 User hostname string
@@ -76,16 +76,16 @@ Parsing addresses rather than regexing strings closes an entire class of trivial
 Even when every literal IP range is covered, a hostname introduces a timing gap:
 
 ```text
-Time 0 (Save webhook):    evil.example.com  ──DNS──►  93.184.216.34 (public: allowed)
+Time 0 (Save webhook):    evil.example.com  â”€â”€DNSâ”€â”€â–º  93.184.216.34 (public: allowed)
 
-Time 1 (Send alert):      evil.example.com  ──DNS──►  127.0.0.1     (private: danger!)
+Time 1 (Send alert):      evil.example.com  â”€â”€DNSâ”€â”€â–º  127.0.0.1     (private: danger!)
 ```
 
 This is **DNS rebinding**.
 
 An attacker controls the domain's authoritative nameserver with a short TTL. When Nitrobase validates the webhook or S3 endpoint during configuration save, DNS returns a normal public IP. Later, when a backup job or notification fires, DNS returns `127.0.0.1` or `169.254.169.254`.
 
-A similar trap happens with rotating DNS records: a single domain configured with two A records—one public, one internal. If validation checks only `addresses[0]`, the connection phase might pick `addresses[1]`.
+A similar trap happens with rotating DNS records: a single domain configured with two A recordsâ€”one public, one internal. If validation checks only `addresses[0]`, the connection phase might pick `addresses[1]`.
 
 Nitrobase handles this in two stages:
 
@@ -96,7 +96,7 @@ Nitrobase handles this in two stages:
 
 An endpoint that returns a mix of public and private DNS records is rejected entirely when private networking is off.
 
-## Pinning the socket—and why runtimes complicate it
+## Pinning the socketâ€”and why runtimes complicate it
 
 Resolving a hostname once in application code does not automatically stop the HTTP client from resolving it a second time when opening the TCP socket.
 
@@ -112,7 +112,7 @@ Nitrobase's outbound HTTP client avoids `fetch()` for user-influenced hosts and 
 2. **No connection pooling (`agent: false`):** Ensures a fresh socket check per request so stale pooled connections cannot linger across configuration changes.
 3. **Socket peer verification on `connect`:** Inspects `socket.remoteAddress` as soon as the TCP connection establishes.
 
-That third check exists because of a subtle cross-runtime reality: alternative JavaScript runtimes (such as Bun's Node compatibility layer) do not always honor a custom `lookup` option the same way Node does—some runtimes still perform their own resolution internally.
+That third check exists because of a subtle cross-runtime reality: alternative JavaScript runtimes (such as Bun's Node compatibility layer) do not always honor a custom `lookup` option the same way Node doesâ€”some runtimes still perform their own resolution internally.
 
 Verifying the actual connected `socket.remoteAddress` catches a rebind even if the underlying socket layer bypassed `pinnedLookup`, tearing down the socket immediately before HTTP data is exchanged:
 
@@ -144,7 +144,7 @@ Nitrobase treats redirects on guarded outbound requests as explicit failures rat
 
 - **No auto-redirects:** Using `http.request` / `https.request` means `3xx` responses are returned directly and classified as a non-retryable redirect rejection.
 - **HTTPS by default:** Plain `http://` URLs are blocked unless the user has explicitly enabled the **private network** option for an internal self-hosted endpoint.
-- **Capped response reading:** Even a valid remote server can attempt to exhaust panel memory by streaming gigabytes back. Nitrobase bounds response reads (`maxResponseBytes`)—either truncating diagnostic bodies at 64 KiB for webhooks or aborting oversized cloud-sync downloads cleanly.
+- **Capped response reading:** Even a valid remote server can attempt to exhaust panel memory by streaming gigabytes back. Nitrobase bounds response reads (`maxResponseBytes`)â€”either truncating diagnostic bodies at 64 KiB for webhooks or aborting oversized cloud-sync downloads cleanly.
 
 ## Where Nitrobase applies this boundary
 

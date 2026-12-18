@@ -69,7 +69,7 @@ var posts = defineCollection2({
     description: z2.string(),
     publishedAt: z2.string(),
     updatedAt: z2.string().nullable().optional(),
-    author: z2.string().default("hoagminh"),
+    author: z2.string().default("nitrobase"),
     category: z2.enum(["release", "engineering", "tutorial", "announcement"]).default("engineering"),
     tags: z2.array(z2.string()).default([]),
     coverImage: z2.string().nullable().optional(),

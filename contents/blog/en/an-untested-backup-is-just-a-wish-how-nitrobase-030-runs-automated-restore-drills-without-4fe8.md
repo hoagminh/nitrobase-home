@@ -1,8 +1,8 @@
----
+﻿---
 title: "An Untested Backup Is Just a Wish: How Nitrobase 0.3.0 Runs Automated Restore Drills Without Touching Production"
 description: "Every backup dashboard looks reassuring right up until the day you actually need a restore.  A green..."
 publishedAt: "2026-12-11"
-author: "hoagminh"
+author: "nitrobase"
 category: "release"
 tags:
   - "devops"
@@ -22,7 +22,7 @@ A green `backup succeeded` badge only proves that an archive was uploaded to S3,
 - every volume tar extracts with the expected files and byte totals, or
 - the SQL dump actually loads cleanly into a fresh database container with every table's rows intact.
 
-In **Nitrobase `0.3.0`**, we shipped **Automated Restore Drills** (`src/server/services/backup/drill.ts`, `inspect.ts`, and `src/features/backups/drill.server.ts`, backed by an end-to-end Supabase smoke suite). On demand or on a schedule, Nitrobase downloads a real backup, restores it into a throwaway isolated copy, verifies every volume and database table against the archive itself, tears the copy down, and records a structured audit report—without ever touching the live production app.
+In **Nitrobase `0.3.0`**, we shipped **Automated Restore Drills** (`src/server/services/backup/drill.ts`, `inspect.ts`, and `src/features/backups/drill.server.ts`, backed by an end-to-end Supabase smoke suite). On demand or on a schedule, Nitrobase downloads a real backup, restores it into a throwaway isolated copy, verifies every volume and database table against the archive itself, tears the copy down, and records a structured audit reportâ€”without ever touching the live production app.
 
 Here are the five engineering details that make automated restore drills safe enough to run on production servers.
 
@@ -41,11 +41,11 @@ done
 
 Walking up to the nearest existing parent handles staging directories that do not exist yet, and `parseFreeSpace()` takes the **minimum** free space across the checked filesystems. Nitrobase checks `estimatedNeed(archiveBytes * factor + headroomBytes)` before download and verifies again once the manifest reveals exact `restoredBytes`.
 
-## 2. Isolate the throwaway copy—and verify teardown
+## 2. Isolate the throwaway copyâ€”and verify teardown
 
 A restore drill spins up a temporary hidden app (`drill-filter.ts` keeps it excluded from normal app lists, public routes, and monitoring noise), restores the backup into it, runs all verification checks, and removes every container and volume with `teardownApp()`.
 
-Even cleanup gets its own explicit `cleanup` check in the drill result—if removing the throwaway copy fails, the drill surfaces it instead of silently leaking gigabytes of orphaned Docker volumes.
+Even cleanup gets its own explicit `cleanup` check in the drill resultâ€”if removing the throwaway copy fails, the drill surfaces it instead of silently leaking gigabytes of orphaned Docker volumes.
 
 ## 3. Row-level Postgres verification without trusting dump text
 
@@ -79,7 +79,7 @@ Without inode deduplication, any volume containing hard links (common in Git obj
 
 ## 5. Honest check statuses and bounded reports
 
-Every drill stores its checks in a `jsonb` array on `backup_drills` with four explicit statuses: `passed`, `warning` (e.g., database restored with SQL errors), `failed`, and `skipped` (always paired with a coded `reason`—never a silent pass).
+Every drill stores its checks in a `jsonb` array on `backup_drills` with four explicit statuses: `passed`, `warning` (e.g., database restored with SQL errors), `failed`, and `skipped` (always paired with a coded `reason`â€”never a silent pass).
 
 Because a large database can have hundreds of tables, `capChecks()` keeps the stored row bounded while guaranteeing **every** non-table check (`archive`, `volume`, `path`, `database`, `cleanup`) and every failed/warning table is kept first before truncating passing tables with a `DRILL_CHECKS_TRUNCATED` summary entry.
 
@@ -87,7 +87,7 @@ Because a large database can have hundreds of tables, `capChecks()` keeps the st
 
 - [ ] Check free disk space on both the staging path and Docker's `DockerRootDir` before downloading an archive
 - [ ] Restore into an isolated throwaway copy with no public routes, and record teardown as an explicit `cleanup` check
-- [ ] Compare restored table row counts against the dump's own snapshot—never against a moving live database
+- [ ] Compare restored table row counts against the dump's own snapshotâ€”never against a moving live database
 - [ ] Enumerate tables from the database catalog (never interpolating dump text into SQL), use `FROM ONLY` in Postgres, and hex-encode identifiers on stdout
 - [ ] Deduplicate hard-linked bytes by `<device>:<inode>` when comparing tar archives to extracted volumes
 

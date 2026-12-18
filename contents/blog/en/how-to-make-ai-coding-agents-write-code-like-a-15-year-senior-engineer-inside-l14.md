@@ -1,8 +1,8 @@
----
+﻿---
 title: "How to Make AI Coding Agents Write Code Like a 15-Year Senior Engineer: Inside 15y-senior-coding-standards"
-description: "If you use AI coding agents daily — Claude Code, Cursor, Codex, GitHub Copilot, or Windsurf — you..."
+description: "If you use AI coding agents daily â€” Claude Code, Cursor, Codex, GitHub Copilot, or Windsurf â€” you..."
 publishedAt: "2026-12-14"
-author: "hoagminh"
+author: "nitrobase"
 category: "tutorial"
 tags:
   - "ai"
@@ -14,7 +14,7 @@ featured: false
 draft: false
 ---
 
-If you use AI coding agents daily — Claude Code, Cursor, Codex, GitHub Copilot, or Windsurf — you have probably hit the same set of failure modes over and over:
+If you use AI coding agents daily â€” Claude Code, Cursor, Codex, GitHub Copilot, or Windsurf â€” you have probably hit the same set of failure modes over and over:
 
 - You ask for a small feature, and the agent invents three layers of abstractions nobody asked for.
 - A test fails, and the agent quietly weakens the assertion or mocks away the unit under test just to report "all tests passing."
@@ -35,12 +35,12 @@ Instead of stuffing thousands of lines into one instruction file that eats your 
 
 ```text
 15y-senior-coding-standards/
-├── SKILL.md                    # Core rules (§0–§16), workflow, checklist, reporting
-└── references/                 # Loaded by the agent only when relevant
-    ├── extensibility.md        # Registries, adapters, folder layout (TS/Python/Go/Rust)
-    ├── ui-components.md        # Component layering for React, Vue, Svelte, Flutter, SwiftUI...
-    ├── testing.md              # TDD, contract tests, property-based & integration tests
-    └── tooling.md              # Formatter, linter, and type-checker defaults per language
+â”œâ”€â”€ SKILL.md                    # Core rules (Â§0â€“Â§16), workflow, checklist, reporting
+â””â”€â”€ references/                 # Loaded by the agent only when relevant
+    â”œâ”€â”€ extensibility.md        # Registries, adapters, folder layout (TS/Python/Go/Rust)
+    â”œâ”€â”€ ui-components.md        # Component layering for React, Vue, Svelte, Flutter, SwiftUI...
+    â”œâ”€â”€ testing.md              # TDD, contract tests, property-based & integration tests
+    â””â”€â”€ tooling.md              # Formatter, linter, and type-checker defaults per language
 ```
 
 `SKILL.md` stays short (~240 lines) and includes a routing table telling the agent exactly when to open each reference file. If you are editing a Go backend, the agent never wastes tokens reading UI component rules.
@@ -53,8 +53,8 @@ One reason developers abandon strict coding guidelines is that they feel absurd 
 
 Section 0 of `SKILL.md` solves this cleanly by requiring the agent to declare its mode up front:
 
-- **Production (default):** Product code, services, and libraries. All rules apply — TDD, clean separation of business logic and I/O, proper scalability foundations, and full verification.
-- **Lightweight:** One-off scripts, PoCs, spikes, and small CLI helpers. Registries, scalability design, and TDD are relaxed — **but safety rules are never relaxed**: strict types, no swallowed errors, bounded loops/retries, I/O timeouts, safe money/time handling, environment-only secrets, control-flow nesting <= 2, and agent discipline remain mandatory.
+- **Production (default):** Product code, services, and libraries. All rules apply â€” TDD, clean separation of business logic and I/O, proper scalability foundations, and full verification.
+- **Lightweight:** One-off scripts, PoCs, spikes, and small CLI helpers. Registries, scalability design, and TDD are relaxed â€” **but safety rules are never relaxed**: strict types, no swallowed errors, bounded loops/retries, I/O timeouts, safe money/time handling, environment-only secrets, control-flow nesting <= 2, and agent discipline remain mandatory.
 
 If lightweight code is later promoted to production, the rule is explicit: refactor it to production standards first.
 
@@ -101,25 +101,25 @@ A lot of production incidents come from predictable mistakes that LLMs still mak
 
 Section 11 (`Changing shared code`) is one of the most practical parts of the skill. Whenever an agent modifies, renames, or removes shared code, it must:
 
-1. **Find every caller and reference** — including imports, re-exports, dynamic registry keys, SQL, templates, configs, and CI scripts.
+1. **Find every caller and reference** â€” including imports, re-exports, dynamic registry keys, SQL, templates, configs, and CI scripts.
 2. **List all affected features** in the plan before editing.
 3. **Write a characterisation test first** if existing behaviour lacks test coverage.
 4. **Run tests for every affected feature**, not just the new one.
-5. **Clean up completely on removal** — delete orphaned helpers, types, mocks, fixtures, env keys, and docs with zero unused-code warnings left behind.
+5. **Clean up completely on removal** â€” delete orphaned helpers, types, mocks, fixtures, env keys, and docs with zero unused-code warnings left behind.
 
 ---
 
 ## 6. Agent Discipline: Stopping AI Self-Sabotage
 
-This is arguably the highest-leverage section in the entire repository (§14). It directly targets the worst failure modes of autonomous coding agents:
+This is arguably the highest-leverage section in the entire repository (Â§14). It directly targets the worst failure modes of autonomous coding agents:
 
-- **Never modify, weaken, skip, or delete a test to make it pass.** If a test appears wrong, stop and explain — only change it with human approval.
+- **Never modify, weaken, skip, or delete a test to make it pass.** If a test appears wrong, stop and explain â€” only change it with human approval.
 - **Never fake success:** No hardcoded expected outputs, no mocking away the actual logic under test, no special-casing test inputs in production code.
-- **Stop after 2–3 failed attempts** at the same problem. Report what was tried, what was observed, and your hypotheses instead of thrashing the repo.
-- **Never claim "done" without running verification.** Done means every check in §15's 15-item checklist (build, formatter, linter, type checker, full relevant test suite) actually ran and passed.
+- **Stop after 2â€“3 failed attempts** at the same problem. Report what was tried, what was observed, and your hypotheses instead of thrashing the repo.
+- **Never claim "done" without running verification.** Done means every check in Â§15's 15-item checklist (build, formatter, linter, type checker, full relevant test suite) actually ran and passed.
 - **Ask before any destructive or irreversible action:** Deleting files outside task scope, dropping/truncating database tables, `git push --force`, merging into `main`/release branches, deploying to production, or calling external APIs that move money or message real users.
 
-Finally, §16 requires a structured report explaining the mode chosen, design decisions, reused vs. new code, blast-radius verification, checks run, and any conflicts or follow-ups.
+Finally, Â§16 requires a structured report explaining the mode chosen, design decisions, reused vs. new code, blast-radius verification, checks run, and any conflicts or follow-ups.
 
 ---
 

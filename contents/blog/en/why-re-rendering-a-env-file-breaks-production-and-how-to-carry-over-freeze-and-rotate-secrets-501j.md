@@ -1,8 +1,8 @@
----
+﻿---
 title: "Why Re-Rendering a .env File Breaks Production (and How to Carry Over, Freeze, and Rotate Secrets Safely)"
 description: "Generating a .env file on the first deploy of a Docker Compose stack is easy. You fill in the domain,..."
 publishedAt: "2026-12-08"
-author: "hoagminh"
+author: "nitrobase"
 category: "tutorial"
 tags:
   - "devops"
@@ -16,15 +16,15 @@ draft: false
 
 Generating a `.env` file on the first deploy of a Docker Compose stack is easy. You fill in the domain, generate a few random passwords and JWT secrets, write `.env`, and run `docker compose up -d`.
 
-The trouble starts on the **second** deploy—when the user changes the domain, updates the template, edits one variable in the UI, or clicks "Reset to default":
+The trouble starts on the **second** deployâ€”when the user changes the domain, updates the template, edits one variable in the UI, or clicks "Reset to default":
 
 - If you re-render the template from scratch, you regenerate `POSTGRES_PASSWORD` or `JWT_SECRET` and immediately break the running database and every signed session.
 - If you blindly freeze every variable after the first deploy, changing the domain leaves `SITE_URL`, `API_URL`, and `JWKS` pointing at stale values forever.
-- If a user edits a masked `.env` file (`********`), one naive save can overwrite real secrets with literal asterisks—or let a stale browser tab clobber a secret that was just rotated.
+- If a user edits a masked `.env` file (`********`), one naive save can overwrite real secrets with literal asterisksâ€”or let a stale browser tab clobber a secret that was just rotated.
 
 This is the state model behind **`src/server/services/apps/env-state.ts`** in **Nitrobase**. Instead of treating `.env` as a flat map of strings, Nitrobase separates every variable into distinct lifecycle rules so re-renders, domain changes, edits, resets, and rotations all behave predictably.
 
-## 1. Carry over generated secrets—recompute derived values
+## 1. Carry over generated secretsâ€”recompute derived values
 
 Template variables fall into two basic kinds: **random generators** and **deterministic derivations**.
 
@@ -37,7 +37,7 @@ const GENERATORS = new Set([
 ]);
 ```
 
-On every subsequent render, `carryOverValues()` keeps the previous stored value **only** when a variable is generated (or explicitly frozen). Everything else—like URLs built from `${domain}` or `${url}`, or `jwks`—is recomputed cleanly.
+On every subsequent render, `carryOverValues()` keeps the previous stored value **only** when a variable is generated (or explicitly frozen). Everything elseâ€”like URLs built from `${domain}` or `${url}`, or `jwks`â€”is recomputed cleanly.
 
 Two subtle details here prevent real bugs:
 
@@ -46,7 +46,7 @@ Two subtle details here prevent real bugs:
 
 ## 2. Freeze `initial_only` variables *after* the first `compose up`
 
-Many Docker images (Postgres, Appwrite, Supabase) read certain environment variables **once** during data directory initialization and ignore them forever after—for example, an initial admin email derived from `${domain}` or an init-time password.
+Many Docker images (Postgres, Appwrite, Supabase) read certain environment variables **once** during data directory initialization and ignore them forever afterâ€”for example, an initial admin email derived from `${domain}` or an init-time password.
 
 If the user later changes the app's domain and you recompute that `initial_only` variable in `.env`, the UI now displays an admin login that does not actually exist in the database.
 
@@ -57,14 +57,14 @@ Nitrobase tracks `initialised` (the list of `initial_only` variable names presen
 
 ## 3. Transitive rotation via reverse dependency graphs
 
-Changing `JWT_SECRET` in a stack like Supabase is useless—or actively breaks auth—if `ANON_KEY` and `SERVICE_ROLE_KEY` keep their old signatures.
+Changing `JWT_SECRET` in a stack like Supabase is uselessâ€”or actively breaks authâ€”if `ANON_KEY` and `SERVICE_ROLE_KEY` keep their old signatures.
 
 `dependentsOf()` parses every template expression (`referencedVariables()`), builds a reverse dependency graph, and walks it transitively with BFS:
 
 ```text
 JWT_SECRET (rotated)
-  ├─> ANON_KEY (dropped -> re-signed on next render)
-  └─> SERVICE_ROLE_KEY (dropped -> re-signed on next render)
+  â”œâ”€> ANON_KEY (dropped -> re-signed on next render)
+  â””â”€> SERVICE_ROLE_KEY (dropped -> re-signed on next render)
 ```
 
 `rotationDrops()` returns `[name, ...dependentsOf(definitions, [name])]` filtered to exclude frozen `initial_only` values. Those keys are dropped from the stored env so the very next render regenerates the rotated secret and re-derives every downstream token in one atomic pass.
@@ -76,8 +76,8 @@ Four guardrails protect users when editing `.env` from the UI or API:
 | Operation | Function | Safety rule |
 |---|---|---|
 | **Bulk `.env` paste** | `applyEnvEdit()` | `********` (`SECRET_MASK`) keeps the stored secret; omitting a *template* variable keeps it (cannot delete required template keys); omitting a *custom* variable deletes it |
-| **Structured UI editor** | `applyEnvChanges()` | Submits only `{ set, remove }` deltas—untouched keys are never re-submitted, preventing a stale tab from overwriting a newly rotated secret; submitting `********` as a value throws `ENV_VALUE_MASKED` |
-| **Reset to template default** | `applyEnvReset()` | Dropping an override on a *generated* variable keeps its current stored value (`keepStored`) instead of silently regenerating a new password—explicit **Rotate** is the only path that replaces a secret |
+| **Structured UI editor** | `applyEnvChanges()` | Submits only `{ set, remove }` deltasâ€”untouched keys are never re-submitted, preventing a stale tab from overwriting a newly rotated secret; submitting `********` as a value throws `ENV_VALUE_MASKED` |
+| **Reset to template default** | `applyEnvReset()` | Dropping an override on a *generated* variable keeps its current stored value (`keepStored`) instead of silently regenerating a new passwordâ€”explicit **Rotate** is the only path that replaces a secret |
 | **Service-scoped secret env** | `editServiceEnv()` | Rejects any variable already defined in the service's Compose `environment:` block (`ENV_TEMPLATE_OWNED`), because Docker Compose `environment:` silently overrides `env_file` |
 
 ## My checklist for managing `.env` state across deploys

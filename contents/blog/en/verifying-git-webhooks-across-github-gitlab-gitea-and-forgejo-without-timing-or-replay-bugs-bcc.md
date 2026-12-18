@@ -1,8 +1,8 @@
----
+﻿---
 title: "Verifying Git Webhooks Across GitHub, GitLab, Gitea, and Forgejo Without Timing or Replay Bugs"
 description: "Supporting \"push to deploy\" across multiple Git hosts sounds like a weekend feature: expose POST..."
 publishedAt: "2026-12-03"
-author: "hoagminh"
+author: "nitrobase"
 category: "engineering"
 tags:
   - "security"
@@ -18,7 +18,7 @@ Supporting "push to deploy" across multiple Git hosts sounds like a weekend feat
 
 Then the edge cases start piling up:
 
-- Gitea and Forgejo send `X-GitHub-Event` headers alongside their own headers—so checking GitHub first breaks signature verification for Gitea.
+- Gitea and Forgejo send `X-GitHub-Event` headers alongside their own headersâ€”so checking GitHub first breaks signature verification for Gitea.
 - GitLab does not sign payloads with HMAC at all; it sends the raw shared secret in `X-Gitlab-Token`, where a naive `===` or length check leaks secret bytes and length via timing.
 - Returning `401` immediately when a webhook ID does not exist lets an attacker enumerate valid hook URLs by response latency.
 - Provider retries or captured payloads can trigger duplicate builds unless delivery IDs and timestamps are checked properly.
@@ -69,18 +69,18 @@ Even with constant-time signature checks, an endpoint can still leak which webho
 
 ```text
 POST /api/webhooks/<hookId>
-        │
-        ├── Rate limit: per-IP bucket (only when IP known) + per-hook bucket
-        ├── Body cap: readBody(request, WEBHOOK_MAX_BODY_BYTES) -> 413 if oversized
-        │
-        ├── Unknown hookId OR unknown provider?
-        │     ├─ Run dummy DB lookup (apps.id = NO_APP)
-        │     ├─ Run dummy provider.verify() with randomBytes(32) secret
-        │     └─ Return 401
-        │
-        └── Known hookId + bad signature?
-              ├─ Fire rejected(...) log ASYNCHRONOUSLY (never await before response!)
-              └─ Return identical 401
+        â”‚
+        â”œâ”€â”€ Rate limit: per-IP bucket (only when IP known) + per-hook bucket
+        â”œâ”€â”€ Body cap: readBody(request, WEBHOOK_MAX_BODY_BYTES) -> 413 if oversized
+        â”‚
+        â”œâ”€â”€ Unknown hookId OR unknown provider?
+        â”‚     â”œâ”€ Run dummy DB lookup (apps.id = NO_APP)
+        â”‚     â”œâ”€ Run dummy provider.verify() with randomBytes(32) secret
+        â”‚     â””â”€ Return 401
+        â”‚
+        â””â”€â”€ Known hookId + bad signature?
+              â”œâ”€ Fire rejected(...) log ASYNCHRONOUSLY (never await before response!)
+              â””â”€ Return identical 401
 ```
 
 Three small details keep that boundary tight:
@@ -89,7 +89,7 @@ Three small details keep that boundary tight:
 2. **Equal work on misses:** When a `hookId` is unknown or lacks a recognized provider header, Nitrobase still runs a database lookup and a real HMAC verification against a random 32-byte secret before returning `401`.
 3. **Async rejection logging:** When a *real* hook fails signature verification, recording the rejection row runs fire-and-forget (`void rejected(...)`) so a valid hook with a bad signature responds just as fast as a nonexistent hook.
 
-And notice the rate-limiter detail: Nitrobase tracks separate `byIp` and `byHook` buckets, and if proxy headers do not provide a client IP (`ip === null`), it applies **only** `byHook`—never lumping every sender into one shared `"unknown"` IP bucket that one noisy caller could exhaust for everyone.
+And notice the rate-limiter detail: Nitrobase tracks separate `byIp` and `byHook` buckets, and if proxy headers do not provide a client IP (`ip === null`), it applies **only** `byHook`â€”never lumping every sender into one shared `"unknown"` IP bucket that one noisy caller could exhaust for everyone.
 
 ## 4. Replay protection, timestamp skew, and build coalescing
 
@@ -105,7 +105,7 @@ Signature and delivery-ID verification confirm that the Git host sent a specific
 
 ## My checklist for Git push webhook endpoints
 
-- Read the raw body bytes (with a strict byte cap) and verify the HMAC against the raw buffer—never re-serialized JSON
+- Read the raw body bytes (with a strict byte cap) and verify the HMAC against the raw bufferâ€”never re-serialized JSON
 - Check Gitea/Forgejo headers *before* GitHub so compatibility headers do not misroute verification
 - Compare secrets and signatures in constant time via fixed-length SHA-256 digests so length never leaks
 - Do equivalent DB + HMAC work on unknown hook IDs and log rejections asynchronously to avoid timing oracles

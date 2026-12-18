@@ -1,8 +1,8 @@
----
+﻿---
 title: "From a Git Repository to an HTTPS URL on Your VPS"
 description: "When an application works on my local machine, I often feel that the hardest part is over.  But..."
 publishedAt: "2026-11-08"
-author: "hoagminh"
+author: "nitrobase"
 category: "engineering"
 tags:
   - "selfhosted"
@@ -75,7 +75,7 @@ Nitrobase aims to connect the deployment step with endpoint creation. A new appl
 
 The problem this feature addresses is not only HTTPS. It closes the gap between two states:
 
-> “My container is running” and “A user can open my application through a URL.”
+> â€œMy container is runningâ€ and â€œA user can open my application through a URL.â€
 
 That gap looks small on an architecture diagram, but it often contains a surprising amount of manual configuration.
 

@@ -1,8 +1,8 @@
----
+﻿---
 title: "Moving an Application to Another VPS Without Losing the Way Back"
 description: "A VPS is rarely the permanent home of an application.  Eventually, I may need a more powerful..."
 publishedAt: "2026-11-09"
-author: "hoagminh"
+author: "nitrobase"
 category: "engineering"
 tags:
   - "selfhosted"
@@ -79,7 +79,7 @@ That requirement reinforces a principle I find useful even when I am not changin
 
 ## This is not a zero-downtime migration
 
-I want to be explicit about this limitation because the phrase “one-click migration” can easily create the wrong expectation.
+I want to be explicit about this limitation because the phrase â€œone-click migrationâ€ can easily create the wrong expectation.
 
 During a move, Nitrobase creates a backup and stops the source application so that no new data is written after the backup point. The application remains stopped while the copy is downloaded, deployed, and checked on the destination.
 
@@ -128,7 +128,7 @@ These checks do not make a move faster. They ensure that predictable failures ap
 
 ## The problem this feature aims to solve
 
-I did not build VPS migration because copying files is too difficult. I built it because the boundary between “copying” and “successfully moved” is often unclear.
+I did not build VPS migration because copying files is too difficult. I built it because the boundary between â€œcopyingâ€ and â€œsuccessfully movedâ€ is often unclear.
 
 A dependable migration process should be able to answer:
 

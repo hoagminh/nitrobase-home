@@ -1,8 +1,8 @@
----
+﻿---
 title: "Calling Private Docker APIs Over SSH Without Exposing Ports or Leaking Secrets in argv"
 description: "Suppose your control plane manages a remote VPS over SSH and needs to call an HTTP endpoint inside a..."
 publishedAt: "2026-12-09"
-author: "hoagminh"
+author: "nitrobase"
 category: "engineering"
 tags:
   - "docker"
@@ -14,7 +14,7 @@ featured: false
 draft: false
 ---
 
-Suppose your control plane manages a remote VPS over SSH and needs to call an HTTP endpoint inside a running container—for example, invoking a Supabase Edge Function from a test console, running an RPC, or bootstrapping an import.
+Suppose your control plane manages a remote VPS over SSH and needs to call an HTTP endpoint inside a running containerâ€”for example, invoking a Supabase Edge Function from a test console, running an RPC, or bootstrapping an import.
 
 The two obvious approaches both have ugly downsides:
 
@@ -40,7 +40,7 @@ docker run --rm -i \
   | head -c <maxResponseBytes + 1>
 ```
 
-Because the container joins `<proxy-network>`, it reaches `http://<container>:<port><path>` directly over Docker DNS—no TLS detour, no public port, and `--rm` cleans up the container the instant the request finishes.
+Because the container joins `<proxy-network>`, it reaches `http://<container>:<port><path>` directly over Docker DNSâ€”no TLS detour, no public port, and `--rm` cleans up the container the instant the request finishes.
 
 ## 2. Pass URL, headers, and body strictly over `stdin` (`-K -`)
 
@@ -62,7 +62,7 @@ Every part is validated *before* it is serialized:
 - **Header & NUL-byte guards:** Header names must match `/^[A-Za-z0-9-]{1,64}$/`, header values cannot contain `\r` or `\n` (blocking CRLF injection), and `curlConfigString()` rejects `\0` NUL bytes while escaping `\`, `"`, `\n`, `\r`, `\t`, and `\v`.
 - **Nothing sensitive in `ps`:** On the remote VPS, `ps aux` only sees `curl ... -K -`. Tokens, cookies, and JSON payloads travel only through the SSH stdin pipe.
 
-## 3. Cap `stdout` with `head -c`—and put status + timing on `stderr`
+## 3. Cap `stdout` with `head -c`â€”and put status + timing on `stderr`
 
 A misbehaving internal endpoint can easily return a 200 MB JSON blob or an infinite stream. Piping `stdout` through `| head -c <maxResponseBytes + 1>` bounds memory and bandwidth cleanly (the `+ 1` byte lets `parseGatewayResponse()` detect `truncated = Buffer.byteLength(stdout, "utf8") > maxResponseBytes` accurately).
 
@@ -74,7 +74,7 @@ By routing `-w` to `stderr` with a unique marker:
 -w '%{stderr}__nitrobase_http__%{http_code} %{time_total}\n'
 ```
 
-`stdout` stays 100% pure HTTP response (`curl -i` headers + body), while `stderr` delivers the exact HTTP status code and total latency even when `stdout` is cut short—and `gatewayError()` strips the marker line if `curl` itself reports a transport error.
+`stdout` stays 100% pure HTTP response (`curl -i` headers + body), while `stderr` delivers the exact HTTP status code and total latency even when `stdout` is cut shortâ€”and `gatewayError()` strips the marker line if `curl` itself reports a transport error.
 
 ## 4. Don't forget `HTTP/1.1 100 Continue` blocks
 

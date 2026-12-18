@@ -58,10 +58,10 @@ export function getLocalizedPosts(locale: Locale): Post[] {
 }
 
 export function resolveAuthor(authorSlug?: string): Author | undefined {
-	const target = authorSlug || "hoagminh";
+	const target = authorSlug || "nitrobase";
 	return (
 		allAuthors.find((a) => a.slug === target) ||
-		allAuthors.find((a) => a.slug === "hoagminh") ||
+		allAuthors.find((a) => a.slug === "nitrobase") ||
 		allAuthors[0]
 	);
 }

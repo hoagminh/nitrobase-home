@@ -1,8 +1,8 @@
----
-title: "Nitrobase v0.3.0: Diễn tập khôi phục tự động & 68 công cụ MCP"
-description: "Xác thực bản sao lưu PostgreSQL và Supabase có thể khôi phục thành công với Restore Drills cô lập, thông báo đa ngôn ngữ và bộ công cụ AI mở rộng."
+﻿---
+title: "Nitrobase v0.3.0: Diá»…n táº­p khÃ´i phá»¥c tá»± Ä‘á»™ng & 68 cÃ´ng cá»¥ MCP"
+description: "XÃ¡c thá»±c báº£n sao lÆ°u PostgreSQL vÃ  Supabase cÃ³ thá»ƒ khÃ´i phá»¥c thÃ nh cÃ´ng vá»›i Restore Drills cÃ´ láº­p, thÃ´ng bÃ¡o Ä‘a ngÃ´n ngá»¯ vÃ  bá»™ cÃ´ng cá»¥ AI má»Ÿ rá»™ng."
 publishedAt: "2026-12-17"
-author: "hoagminh"
+author: "nitrobase"
 category: "release"
 tags:
   - "v0.3.0"
@@ -14,42 +14,42 @@ featured: true
 draft: false
 ---
 
-Một bản sao lưu chưa từng được khôi phục thử chỉ là sự kỳ vọng. Trong **Nitrobase v0.3.0**, chúng tôi ra mắt **Automated Restore Drills** giúp bạn kiểm chứng toàn bộ quy trình khôi phục trong container cô lập trước khi sự cố thực sự xảy ra.
+Má»™t báº£n sao lÆ°u chÆ°a tá»«ng Ä‘Æ°á»£c khÃ´i phá»¥c thá»­ chá»‰ lÃ  sá»± ká»³ vá»ng. Trong **Nitrobase v0.3.0**, chÃºng tÃ´i ra máº¯t **Automated Restore Drills** giÃºp báº¡n kiá»ƒm chá»©ng toÃ n bá»™ quy trÃ¬nh khÃ´i phá»¥c trong container cÃ´ láº­p trÆ°á»›c khi sá»± cá»‘ thá»±c sá»± xáº£y ra.
 
-## Tại sao cần Automated Restore Drills?
+## Táº¡i sao cáº§n Automated Restore Drills?
 
-Kiểm tra file backup truyền thống chỉ xác nhận file tồn tại. Restore Drill đi xa hơn nhiều:
+Kiá»ƒm tra file backup truyá»n thá»‘ng chá»‰ xÃ¡c nháº­n file tá»“n táº¡i. Restore Drill Ä‘i xa hÆ¡n nhiá»u:
 
-1. Khởi tạo một container PostgreSQL tạm thời trên VPS của bạn.
-2. Khôi phục bản sao lưu mã hóa mới nhất vào instance cô lập này.
-3. Chạy kiểm tra tính toàn vẹn và khả năng kết nối của cơ sở dữ liệu.
-4. Dọn dẹp container tạm và ghi nhận kết quả diễn tập.
+1. Khá»Ÿi táº¡o má»™t container PostgreSQL táº¡m thá»i trÃªn VPS cá»§a báº¡n.
+2. KhÃ´i phá»¥c báº£n sao lÆ°u mÃ£ hÃ³a má»›i nháº¥t vÃ o instance cÃ´ láº­p nÃ y.
+3. Cháº¡y kiá»ƒm tra tÃ­nh toÃ n váº¹n vÃ  kháº£ nÄƒng káº¿t ná»‘i cá»§a cÆ¡ sá»Ÿ dá»¯ liá»‡u.
+4. Dá»n dáº¹p container táº¡m vÃ  ghi nháº­n káº¿t quáº£ diá»…n táº­p.
 
-:::tip[Không ảnh hưởng Production]
-Restore Drill chạy hoàn toàn trong container và mạng Docker cô lập. Hệ thống PostgreSQL hoặc Supabase đang chạy thực tế không bị gián đoạn.
+:::tip[KhÃ´ng áº£nh hÆ°á»Ÿng Production]
+Restore Drill cháº¡y hoÃ n toÃ n trong container vÃ  máº¡ng Docker cÃ´ láº­p. Há»‡ thá»‘ng PostgreSQL hoáº·c Supabase Ä‘ang cháº¡y thá»±c táº¿ khÃ´ng bá»‹ giÃ¡n Ä‘oáº¡n.
 :::
 
-## Kích hoạt Drill qua API
+## KÃ­ch hoáº¡t Drill qua API
 
-Bạn có thể lên lịch tự động trên dashboard hoặc gọi trực tiếp qua REST API:
+Báº¡n cÃ³ thá»ƒ lÃªn lá»‹ch tá»± Ä‘á»™ng trÃªn dashboard hoáº·c gá»i trá»±c tiáº¿p qua REST API:
 
 ```bash
 curl -X POST https://your-vps.example.com/api/apps/my-postgres/backups/drill \
   -H "Authorization: Bearer $NITROBASE_TOKEN"
 ```
 
-## 68 công cụ MCP & Thông báo đa ngôn ngữ
+## 68 cÃ´ng cá»¥ MCP & ThÃ´ng bÃ¡o Ä‘a ngÃ´n ngá»¯
 
-Nitrobase v0.3.0 nâng cấp MCP server tích hợp lên **68 công cụ**, cho phép AI agent kiểm tra trạng thái server, kích hoạt restore drill và quản lý ứng dụng an toàn theo phân quyền RBAC.
+Nitrobase v0.3.0 nÃ¢ng cáº¥p MCP server tÃ­ch há»£p lÃªn **68 cÃ´ng cá»¥**, cho phÃ©p AI agent kiá»ƒm tra tráº¡ng thÃ¡i server, kÃ­ch hoáº¡t restore drill vÃ  quáº£n lÃ½ á»©ng dá»¥ng an toÃ n theo phÃ¢n quyá»n RBAC.
 
-Ngoài ra, hệ thống thông báo đã hỗ trợ `NOTIFY_LOCALE` với 4 ngôn ngữ `en`, `vi`, `de`, và `fr`.
+NgoÃ i ra, há»‡ thá»‘ng thÃ´ng bÃ¡o Ä‘Ã£ há»— trá»£ `NOTIFY_LOCALE` vá»›i 4 ngÃ´n ngá»¯ `en`, `vi`, `de`, vÃ  `fr`.
 
-## Nâng cấp lên v0.3.0
+## NÃ¢ng cáº¥p lÃªn v0.3.0
 
-Cập nhật Nitrobase chỉ với một lệnh:
+Cáº­p nháº­t Nitrobase chá»‰ vá»›i má»™t lá»‡nh:
 
 ```bash
 curl -fsSL https://nitrobase.app/install.sh | bash
 ```
 
-Nếu bạn có góp ý hoặc câu hỏi, hãy tham gia [cộng đồng Discord](https://discord.gg/MAxGYSTFY) hoặc xem [tài liệu Restore Drills](/vi/docs/backup-recovery/restore-drills).
+Náº¿u báº¡n cÃ³ gÃ³p Ã½ hoáº·c cÃ¢u há»i, hÃ£y tham gia [cá»™ng Ä‘á»“ng Discord](https://discord.gg/MAxGYSTFY) hoáº·c xem [tÃ i liá»‡u Restore Drills](/vi/docs/backup-recovery/restore-drills).
