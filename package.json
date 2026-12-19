@@ -19,7 +19,8 @@
     "deploy": "bun run build && wrangler deploy",
     "i18n:extract": "lingui extract --clean",
     "i18n:compile": "lingui compile",
-    "translate:vi": "bun run scripts/translate.mjs"
+    "translate:vi": "bun run scripts/translate.mjs",
+    "seo:devto-canonical": "bun run scripts/devto-canonical.ts"
   },
   "dependencies": {
     "@content-collections/core": "^0.15.2",
