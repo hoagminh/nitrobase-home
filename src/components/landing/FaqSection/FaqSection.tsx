@@ -40,7 +40,7 @@ export function FaqSection() {
 								{i18n._("about self-hosting with Nitrobase.")}
 							</span>
 						</Title>
-						<Text className={styles.subtitle}>
+						<Text className={styles.description}>
 							{i18n._(
 								"Clear, technical answers to common questions about VPS requirements, Cloud Sync, encrypted backups, MCP agents, and security architecture.",
 							)}
@@ -73,7 +73,7 @@ export function FaqSection() {
 								size="xs"
 								px={0}
 								rightSection={<MoveRight size={14} />}
-								className={styles.supportBtn}
+								className={styles.contactBtn}
 								onClick={openContact}
 								justify="flex-start"
 							>

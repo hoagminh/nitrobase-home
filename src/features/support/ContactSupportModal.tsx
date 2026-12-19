@@ -1,7 +1,6 @@
 import { useLingui } from "@lingui/react";
 import {
 	Alert,
-	Badge,
 	Button,
 	Group,
 	Modal,
@@ -19,6 +18,7 @@ import {
 	Send,
 } from "lucide-react";
 import { HoneypotField } from "#/components/shared/HoneypotField";
+import styles from "./ContactSupportModal.module.css";
 import { isSupportTopicKey, useSupportForm } from "./useSupportForm";
 
 /**
@@ -47,22 +47,35 @@ export function ContactSupportModal({
 		handleSubmit,
 	} = useSupportForm(onClose);
 
+	const fieldClassNames = {
+		label: styles.fieldLabel,
+		input: styles.fieldInput,
+		section: styles.fieldSection,
+	};
+
 	return (
 		<Modal
 			opened={opened}
 			onClose={handleClose}
 			title={
-				<Group gap={10}>
-					<MessageSquare size={20} />
-					<Text fw={700} size="lg">
+				<Group gap={10} wrap="wrap">
+					<MessageSquare size={18} className={styles.headerIcon} />
+					<Text fw={600} size="lg" className={styles.headerTitle}>
 						{i18n._("Contact Support Team")}
 					</Text>
-					<Badge variant="light" color="green" size="sm">
+					<span className={styles.responseBadge}>
+						<span className={styles.responseDot} aria-hidden="true" />
 						{i18n._("Avg. 2h response")}
-					</Badge>
+					</span>
 				</Group>
 			}
-			radius="lg"
+			classNames={{
+				content: styles.modalContent,
+				header: styles.modalHeader,
+				body: styles.modalBody,
+				close: styles.modalClose,
+			}}
+			overlayProps={{ backgroundOpacity: 0.55, blur: 4 }}
 			centered
 			size="md"
 		>
@@ -81,7 +94,7 @@ export function ContactSupportModal({
 			) : (
 				<form onSubmit={handleSubmit}>
 					<Stack gap={16}>
-						<Text size="sm" c="dimmed">
+						<Text className={styles.introText}>
 							{i18n._(
 								"Have a question about custom VPS architecture, security benchmarks, or automated backups? Let us know below.",
 							)}
@@ -107,6 +120,7 @@ export function ContactSupportModal({
 							label={i18n._("Your Name")}
 							placeholder={i18n._("e.g. Alex Henderson")}
 							required
+							classNames={fieldClassNames}
 							value={formData.name}
 							onChange={(e) =>
 								setFormData({ ...formData, name: e.target.value })
@@ -119,6 +133,7 @@ export function ContactSupportModal({
 							type="email"
 							leftSection={<Mail size={16} />}
 							required
+							classNames={fieldClassNames}
 							value={formData.email}
 							onChange={(e) =>
 								setFormData({ ...formData, email: e.target.value })
@@ -127,6 +142,11 @@ export function ContactSupportModal({
 
 						<Select
 							label={i18n._("Topic")}
+							classNames={{
+								...fieldClassNames,
+								dropdown: styles.selectDropdown,
+								option: styles.selectOption,
+							}}
 							data={[
 								{
 									value: "vps_setup",
@@ -164,25 +184,31 @@ export function ContactSupportModal({
 							)}
 							minRows={4}
 							required
+							classNames={fieldClassNames}
 							value={formData.message}
 							onChange={(e) =>
 								setFormData({ ...formData, message: e.target.value })
 							}
 						/>
 
-						<Group justify="flex-end" mt={8}>
+						<Group justify="flex-end" gap={10} mt={8}>
 							<Button
 								variant="default"
 								onClick={handleClose}
-								radius="md"
+								className={styles.cancelBtn}
+								px={16}
+								h={38}
 								disabled={isSubmitting}
 							>
 								{i18n._("Cancel")}
 							</Button>
 							<Button
 								type="submit"
-								leftSection={<Send size={16} />}
-								radius="md"
+								variant="filled"
+								leftSection={<Send size={15} />}
+								className={styles.submitBtn}
+								px={18}
+								h={38}
 								loading={isSubmitting}
 							>
 								{i18n._("Send Message")}

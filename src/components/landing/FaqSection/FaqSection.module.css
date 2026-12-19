@@ -103,6 +103,7 @@
 
 .contactBtn {
 	color: var(--text-primary);
+	background: transparent;
 	font-size: 14px;
 	font-weight: 500;
 	width: fit-content;
@@ -113,6 +114,7 @@
 
 .contactBtn:hover {
 	color: var(--text-primary);
+	background: transparent;
 	transform: translateX(4px);
 }
 
@@ -180,28 +182,6 @@
 	font-size: 14px;
 	line-height: 20px;
 	color: var(--text-secondary);
-}
-
-.modalSubmitBtn {
-	background: var(--btn-primary-bg);
-	color: var(--btn-primary-text);
-	border: var(--btn-primary-border);
-	box-shadow: var(--btn-primary-shadow);
-	border-radius: var(--btn-radius);
-	font-weight: var(--btn-font-weight);
-	transition: var(--btn-transition);
-}
-
-.modalSubmitBtn:hover:not(:disabled) {
-	background: var(--btn-primary-bg-hover);
-	color: var(--btn-primary-text);
-	box-shadow: var(--btn-primary-shadow-hover);
-	transform: translateY(-0.5px);
-}
-
-.modalSubmitBtn:active:not(:disabled) {
-	box-shadow: var(--btn-primary-shadow-active);
-	transform: translateY(0.5px);
 }
 
 @media (max-width: 1200px) {

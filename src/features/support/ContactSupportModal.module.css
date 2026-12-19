@@ -1,0 +1,187 @@
+.modalContent {
+	background-color: var(--surface-primary);
+	border: 1px solid var(--border-default);
+	box-shadow: var(--card-shadow);
+	border-radius: 16px;
+	color: var(--text-primary);
+}
+
+.modalHeader {
+	background-color: transparent;
+	border-bottom: 1px solid var(--border-default);
+	padding: 20px 24px 16px;
+}
+
+.modalBody {
+	padding: 20px 24px 24px;
+}
+
+.modalClose {
+	color: var(--text-secondary);
+	border-radius: 8px;
+	transition:
+		background-color 0.15s ease,
+		color 0.15s ease;
+}
+
+.modalClose:hover {
+	background-color: var(--state-hover);
+	color: var(--text-primary);
+}
+
+.headerIcon {
+	color: var(--text-primary);
+	flex-shrink: 0;
+}
+
+.headerTitle {
+	color: var(--text-primary);
+	letter-spacing: -0.01em;
+}
+
+.responseBadge {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	padding: 3px 10px;
+	border-radius: 9999px;
+	font-size: 11px;
+	font-weight: 600;
+	letter-spacing: 0.02em;
+	text-transform: uppercase;
+	background-color: rgba(22, 163, 74, 0.1);
+	border: 1px solid rgba(22, 163, 74, 0.24);
+	color: #15803d;
+}
+
+[data-mantine-color-scheme="dark"] .responseBadge {
+	background-color: rgba(34, 197, 94, 0.14);
+	border-color: rgba(74, 222, 128, 0.26);
+	color: #4ade80;
+}
+
+.responseDot {
+	width: 6px;
+	height: 6px;
+	border-radius: 9999px;
+	background-color: currentColor;
+	flex-shrink: 0;
+}
+
+.introText {
+	color: var(--text-secondary);
+	font-size: 14px;
+	line-height: 1.55;
+}
+
+.fieldLabel {
+	color: var(--text-primary);
+	font-size: 13px;
+	font-weight: 500;
+	margin-bottom: 6px;
+}
+
+.fieldInput {
+	background-color: var(--bg-primary);
+	border: 1px solid var(--border-default);
+	border-radius: var(--btn-radius);
+	color: var(--text-primary);
+	font-size: 14px;
+	transition:
+		border-color 0.15s ease,
+		box-shadow 0.15s ease,
+		background-color 0.15s ease;
+}
+
+.fieldInput::placeholder {
+	color: var(--text-disabled);
+}
+
+.fieldInput:hover:not(:disabled) {
+	border-color: var(--text-disabled);
+}
+
+.fieldInput:focus,
+.fieldInput:focus-within {
+	border-color: var(--text-primary);
+	box-shadow: 0 0 0 3px var(--focus-ring);
+}
+
+.fieldSection {
+	color: var(--text-secondary);
+}
+
+.selectDropdown {
+	background-color: var(--surface-primary);
+	border: 1px solid var(--border-default);
+	border-radius: 12px;
+	box-shadow: var(--card-shadow);
+	padding: 4px;
+}
+
+.selectOption {
+	color: var(--text-primary);
+	border-radius: 8px;
+	font-size: 14px;
+}
+
+.selectOption:hover,
+.selectOption[data-combobox-selected],
+.selectOption[data-checked] {
+	background-color: var(--state-hover);
+	color: var(--text-primary);
+}
+
+.cancelBtn {
+	background: var(--btn-secondary-bg);
+	color: var(--btn-secondary-text);
+	border: var(--btn-secondary-border);
+	box-shadow: var(--btn-secondary-shadow);
+	border-radius: var(--btn-radius);
+	font-weight: var(--btn-font-weight);
+	transition: var(--btn-transition);
+}
+
+.cancelBtn:hover:not(:disabled) {
+	background: var(--btn-secondary-bg-hover);
+	color: var(--btn-secondary-text);
+	border-color: var(--btn-secondary-border-hover);
+	box-shadow: var(--btn-secondary-shadow-hover);
+}
+
+.cancelBtn:active:not(:disabled) {
+	box-shadow: var(--btn-secondary-shadow-active);
+	transform: translateY(0.5px);
+}
+
+.submitBtn {
+	background: var(--btn-primary-bg);
+	color: var(--btn-primary-text);
+	border: var(--btn-primary-border);
+	box-shadow: var(--btn-primary-shadow);
+	border-radius: var(--btn-radius);
+	font-weight: var(--btn-font-weight);
+	transition: var(--btn-transition);
+}
+
+.submitBtn:hover:not(:disabled) {
+	background: var(--btn-primary-bg-hover);
+	color: var(--btn-primary-text);
+	box-shadow: var(--btn-primary-shadow-hover);
+	transform: translateY(-0.5px);
+}
+
+.submitBtn:active:not(:disabled) {
+	box-shadow: var(--btn-primary-shadow-active);
+	transform: translateY(0.5px);
+}
+
+@media (max-width: 600px) {
+	.modalHeader {
+		padding: 16px 18px 14px;
+	}
+
+	.modalBody {
+		padding: 16px 18px 20px;
+	}
+}
