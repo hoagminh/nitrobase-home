@@ -1,17 +1,18 @@
 ---
-title: "Cách Self-Host Supabase trên mọi VPS trong 5 phút (Hướng dẫn Production)"
-description: "Hướng dẫn chi tiết cách tự host Supabase trên VPS Ubuntu hoặc Debian (Hetzner, DigitalOcean, Vultr) với Docker tự động, HTTPS Traefik v3, khóa bí mật ES256 và sao lưu xác minh bằng Nitrobase."
-publishedAt: "2026-12-19"
-author: "nitrobase"
-category: "tutorial"
+title: Cách Self-Host Supabase trên mọi VPS trong 5 phút (Hướng dẫn Production)
+description: Hướng dẫn chi tiết cách tự host Supabase trên VPS Ubuntu hoặc Debian (Hetzner, DigitalOcean, Vultr) với Docker tự động, HTTPS Traefik v3, khóa bí mật ES256 và sao lưu xác minh bằng Nitrobase.
+publishedAt: 2026-12-19
+updatedAt: 2026-12-20
+author: nitrobase
+category: tutorial
 tags:
-  - "supabase"
-  - "self-hosting"
-  - "vps"
-  - "docker"
-  - "traefik"
-  - "postgresql"
-coverImage: "/uploads/blog-self-host-supabase-vps-cover.jpg"
+  - supabase
+  - self-hosting
+  - vps
+  - docker
+  - traefik
+  - postgresql
+coverImage: /uploads/nitrobase-self-host-supabase-vps-2026-12-19.png
 featured: false
 draft: false
 ---
