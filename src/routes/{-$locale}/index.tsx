@@ -32,10 +32,10 @@ export const Route = createFileRoute("/{-$locale}/")({
 
 		const title =
 			globalSeoData?.title ||
-			"Nitrobase - Self-Host Supabase, Databases & Modern Backends on Your Own Servers";
+			"Nitrobase — Self-Host Supabase & Backends on Any VPS";
 		const description =
 			globalSeoData?.description ||
-			"Self-hosted PaaS & BaaS control panel. Connect any VPS over SSH, bootstrap Docker & Traefik v3, and deploy Supabase, Appwrite, PocketBase, databases, or Git apps with AES-256-GCM secrets, verified backups, Cloud Sync, and MCP server.";
+			"Self-hosted PaaS & BaaS control panel for any VPS. Deploy Supabase, Appwrite, PocketBase, databases, and Git apps with Docker, Traefik v3 & auto backups.";
 
 		const { canonicalUrl, alternates } = getLocalizedSeoUrls(
 			SITE_ORIGIN,
