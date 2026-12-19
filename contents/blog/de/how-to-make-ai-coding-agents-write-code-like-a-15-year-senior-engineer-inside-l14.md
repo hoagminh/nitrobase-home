@@ -2,7 +2,8 @@
 title: "So bringst du KI-Coding-Agents dazu, Code wie ein Senior Engineer mit 15 Jahren Erfahrung zu schreiben: Ein Blick in 15y-senior-coding-standards"
 description: "Wenn du täglich KI-Coding-Agents nutzt – Claude Code, Cursor, Codex, GitHub Copilot oder Windsurf – kennst du..."
 publishedAt: "2026-12-14"
-author: "nitrobase"
+updatedAt: ""
+author: "hoagminh"
 category: "tutorial"
 tags:
   - "ai"

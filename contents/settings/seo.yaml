@@ -18,3 +18,23 @@ vi:
   twitter_handle: '@nitrobase'
   theme_color: '#101010'
   url: https://nitrobase.app
+de:
+  site_name: Nitrobase
+  title: Nitrobase — Supabase & Backends auf eigenem VPS hosten
+  description: Self-hosted PaaS & BaaS für jeden VPS. Deploye Supabase, Appwrite, PocketBase, Datenbanken & Git-Apps mit Docker, Traefik v3 und Auto-Backups.
+  keywords: nitrobase, supabase self-host, vps deployer, paas control panel, docker paas, traefik v3, supabase cloud sync, appwrite cloud sync, datenbanken, mcp server, verschlüsselte backups, restore drills
+  image: ''
+  author: Nitrobase
+  twitter_handle: '@nitrobase'
+  theme_color: '#101010'
+  url: https://nitrobase.app
+fr:
+  site_name: Nitrobase
+  title: Nitrobase — Auto-hébergez Supabase & Backends sur VPS
+  description: PaaS & BaaS auto-hébergé pour tout VPS. Déployez Supabase, Appwrite, PocketBase, bases de données et apps Git avec Docker, Traefik v3 et sauvegardes auto.
+  keywords: nitrobase, auto-hébergement supabase, déploiement vps, panneau paas, docker paas, traefik v3, supabase cloud sync, appwrite cloud sync, bases de données, serveur mcp, sauvegardes chiffrées, restore drills
+  image: ''
+  author: Nitrobase
+  twitter_handle: '@nitrobase'
+  theme_color: '#101010'
+  url: https://nitrobase.app

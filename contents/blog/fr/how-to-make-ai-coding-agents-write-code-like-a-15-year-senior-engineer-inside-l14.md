@@ -2,7 +2,8 @@
 title: "Comment faire coder vos agents IA comme un ingénieur senior fort de 15 ans d'expérience : au cœur de 15y-senior-coding-standards"
 description: "Si vous utilisez des agents de code IA au quotidien — Claude Code, Cursor, Codex, GitHub Copilot ou Windsurf — vous..."
 publishedAt: "2026-12-14"
-author: "nitrobase"
+updatedAt: ""
+author: "hoagminh"
 category: "tutorial"
 tags:
   - "ai"
