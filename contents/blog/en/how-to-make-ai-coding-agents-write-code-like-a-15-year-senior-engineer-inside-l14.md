@@ -1,15 +1,16 @@
 ---
-title: "How to Make AI Coding Agents Write Code Like a 15-Year Senior Engineer: Inside 15y-senior-coding-standards"
-description: "If you use AI coding agents daily — Claude Code, Cursor, Codex, GitHub Copilot, or Windsurf — you..."
-publishedAt: "2026-12-14"
-author: "nitrobase"
-category: "tutorial"
+title: 'How to Make AI Coding Agents Write Code Like a 15-Year Senior Engineer: Inside 15y-senior-coding-standards'
+description: If you use AI coding agents daily — Claude Code, Cursor, Codex, GitHub Copilot, or Windsurf — you...
+publishedAt: 2026-12-14
+updatedAt: ''
+author: hoagminh
+category: tutorial
 tags:
-  - "ai"
-  - "programming"
-  - "productivity"
-  - "opensource"
-coverImage: "https://media2.dev.to/dynamic/image/width=1000,height=420,fit=cover,gravity=auto,format=auto/https%3A%2F%2Fdev-to-uploads.s3.us-east-2.amazonaws.com%2Fuploads%2Farticles%2F7r4ta7fw7gfuqka9jz48.png"
+  - ai
+  - programming
+  - productivity
+  - opensource
+coverImage: https://media2.dev.to/dynamic/image/width=1000,height=420,fit=cover,gravity=auto,format=auto/https%3A%2F%2Fdev-to-uploads.s3.us-east-2.amazonaws.com%2Fuploads%2Farticles%2F7r4ta7fw7gfuqka9jz48.png
 featured: false
 draft: false
 ---
