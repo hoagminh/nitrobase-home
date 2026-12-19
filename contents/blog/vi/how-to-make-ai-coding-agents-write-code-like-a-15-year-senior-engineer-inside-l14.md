@@ -1,15 +1,16 @@
 ---
-title: "Cách khiến AI Coding Agent viết code như kỹ sư Senior 15 năm kinh nghiệm: Khám phá 15y-senior-coding-standards"
-description: "Nếu bạn sử dụng các AI coding agent hằng ngày — Claude Code, Cursor, Codex, GitHub Copilot hay Windsurf — hẳn bạn..."
-publishedAt: "2026-12-14"
-author: "nitrobase"
-category: "tutorial"
+title: 'Cách khiến AI Coding Agent viết code như kỹ sư Senior 15 năm kinh nghiệm: Khám phá 15y-senior-coding-standards'
+description: Nếu bạn sử dụng các AI coding agent hằng ngày — Claude Code, Cursor, Codex, GitHub Copilot hay Windsurf — hẳn bạn...
+publishedAt: 2026-12-14
+updatedAt: ''
+author: hoagminh
+category: tutorial
 tags:
-  - "ai"
-  - "programming"
-  - "productivity"
-  - "opensource"
-coverImage: "https://media2.dev.to/dynamic/image/width=1000,height=420,fit=cover,gravity=auto,format=auto/https%3A%2F%2Fdev-to-uploads.s3.us-east-2.amazonaws.com%2Fuploads%2Farticles%2F7r4ta7fw7gfuqka9jz48.png"
+  - ai
+  - programming
+  - productivity
+  - opensource
+coverImage: https://media2.dev.to/dynamic/image/width=1000,height=420,fit=cover,gravity=auto,format=auto/https%3A%2F%2Fdev-to-uploads.s3.us-east-2.amazonaws.com%2Fuploads%2Farticles%2F7r4ta7fw7gfuqka9jz48.png
 featured: false
 draft: false
 ---
