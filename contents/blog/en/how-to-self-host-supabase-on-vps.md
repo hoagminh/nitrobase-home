@@ -1,17 +1,18 @@
 ---
-title: "How to Self-Host Supabase on Any VPS in 5 Minutes (Production Guide)"
-description: "A complete production guide to self-hosting Supabase on Ubuntu or Debian VPS (Hetzner, DigitalOcean, Vultr) with automated Docker, Traefik v3 HTTPS, ES256 secrets, and verified backups using Nitrobase."
-publishedAt: "2026-12-19"
-author: "nitrobase"
-category: "tutorial"
+title: How to Self-Host Supabase on Any VPS in 5 Minutes (Production Guide)
+description: A complete production guide to self-hosting Supabase on Ubuntu or Debian VPS (Hetzner, DigitalOcean, Vultr) with automated Docker, Traefik v3 HTTPS, ES256 secrets, and verified backups using Nitrobase.
+publishedAt: 2026-12-19
+updatedAt: 2026-12-20
+author: nitrobase
+category: tutorial
 tags:
-  - "supabase"
-  - "self-hosting"
-  - "vps"
-  - "docker"
-  - "traefik"
-  - "postgresql"
-coverImage: "/uploads/blog-self-host-supabase-vps-cover.jpg"
+  - supabase
+  - self-hosting
+  - vps
+  - docker
+  - traefik
+  - postgresql
+coverImage: /uploads/nitrobase-self-host-supabase-vps-2026-12-19.png
 featured: false
 draft: false
 ---
