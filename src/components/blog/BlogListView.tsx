@@ -11,12 +11,12 @@ import {
 	Title,
 } from "@mantine/core";
 import { useMediaQuery } from "@mantine/hooks";
-import type { Post } from "content-collections";
 import { ArrowRight, BookOpen, Clock, Newspaper, Search } from "lucide-react";
 import { useBlogList } from "#/features/blog/useBlogList";
 import {
 	BLOG_CATEGORIES,
 	BLOG_CATEGORY_LABELS,
+	type BlogPostSummary,
 	formatBlogDate,
 	resolveAuthor,
 } from "#/libs/blog";
@@ -24,7 +24,7 @@ import { LocalizedLink } from "#/libs/i18n";
 import styles from "./BlogListView.module.css";
 
 interface BlogListViewProps {
-	posts: Post[];
+	posts: BlogPostSummary[];
 }
 
 /**
@@ -157,7 +157,13 @@ export function BlogListView({ posts }: BlogListViewProps) {
 	);
 }
 
-function FeaturedPostCard({ post, locale }: { post: Post; locale: string }) {
+function FeaturedPostCard({
+	post,
+	locale,
+}: {
+	post: BlogPostSummary;
+	locale: string;
+}) {
 	const { i18n } = useLingui();
 	const author = resolveAuthor(post.author);
 
@@ -232,7 +238,7 @@ function FeaturedPostCard({ post, locale }: { post: Post; locale: string }) {
 	);
 }
 
-function PostCard({ post, locale }: { post: Post; locale: string }) {
+function PostCard({ post, locale }: { post: BlogPostSummary; locale: string }) {
 	const { i18n } = useLingui();
 	const author = resolveAuthor(post.author);
 

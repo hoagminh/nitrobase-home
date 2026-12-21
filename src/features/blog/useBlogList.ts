@@ -1,12 +1,11 @@
-import type { Post } from "content-collections";
 import { useMemo, useState } from "react";
-import type { BlogCategoryFilter } from "#/libs/blog";
+import type { BlogCategoryFilter, BlogPostSummary } from "#/libs/blog";
 import { filterAndPaginatePosts } from "./filterPosts";
 
 /**
  * Manages category filter, search query, and pagination state for the Blog listing view.
  */
-export function useBlogList(posts: readonly Post[]) {
+export function useBlogList(posts: readonly BlogPostSummary[]) {
 	const [selectedCategory, setSelectedCategory] =
 		useState<BlogCategoryFilter>("all");
 	const [searchQuery, setSearchQuery] = useState("");

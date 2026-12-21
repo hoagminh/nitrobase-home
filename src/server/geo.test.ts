@@ -73,6 +73,7 @@ describe("GEO feed generators", () => {
 	it("generates English-only sitemap excluding drafts and non-en locales", () => {
 		const xml = buildSitemapXml({ docs: sampleDocs, posts: samplePosts });
 		expect(xml).toContain("<loc>https://nitrobase.app/</loc>");
+		expect(xml).not.toContain("<loc>https://nitrobase.app/docs</loc>");
 		expect(xml).toContain(
 			"<loc>https://nitrobase.app/docs/getting-started/introduction</loc>",
 		);

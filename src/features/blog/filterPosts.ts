@@ -1,5 +1,4 @@
-import type { Post } from "content-collections";
-import type { BlogCategoryFilter } from "#/libs/blog";
+import type { BlogCategoryFilter, BlogPostSummary } from "#/libs/blog";
 
 /** Default number of blog posts rendered per page. */
 export const BLOG_POSTS_PER_PAGE = 10;
@@ -8,17 +7,17 @@ export const BLOG_POSTS_PER_PAGE = 10;
  * Paginated and filtered blog listing output.
  */
 export type PaginatedBlogPosts = {
-	readonly filteredPosts: Post[];
+	readonly filteredPosts: BlogPostSummary[];
 	readonly totalPages: number;
 	readonly safePage: number;
 	readonly pageStartIndex: number;
 	readonly postsPerPage: number;
-	readonly paginatedPosts: Post[];
-	readonly featuredPost: Post | undefined;
-	readonly gridPosts: Post[];
+	readonly paginatedPosts: BlogPostSummary[];
+	readonly featuredPost: BlogPostSummary | undefined;
+	readonly gridPosts: BlogPostSummary[];
 };
 
-function matchesSearchQuery(post: Post, query: string): boolean {
+function matchesSearchQuery(post: BlogPostSummary, query: string): boolean {
 	if (!query) return true;
 	return (
 		post.title.toLowerCase().includes(query) ||
@@ -32,7 +31,7 @@ function matchesSearchQuery(post: Post, query: string): boolean {
  * computes pagination bounds, and separates the featured post on page 1.
  */
 export function filterAndPaginatePosts(
-	posts: readonly Post[],
+	posts: readonly BlogPostSummary[],
 	category: BlogCategoryFilter,
 	searchQuery: string,
 	currentPage: number,

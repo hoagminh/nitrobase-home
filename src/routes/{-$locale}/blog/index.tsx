@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { BlogListView } from "#/components/blog/BlogListView";
 import { PageShell } from "#/components/shared/PageShell";
-import { getLocalizedPosts } from "#/libs/blog";
+import { getLocalizedPostSummaries } from "#/libs/blog";
 import { resolveLocale } from "#/libs/i18n";
 import {
 	buildBlogSchema,
@@ -17,7 +17,7 @@ export const Route = createFileRoute("/{-$locale}/blog/")({
 	loader: ({ context }) => {
 		const locale = resolveLocale(context.i18n.locale);
 		const globalSeoData = context.globalSeoData;
-		const posts = getLocalizedPosts(locale);
+		const posts = getLocalizedPostSummaries(locale);
 
 		const { canonicalUrl, alternates } = getLocalizedSeoUrls(
 			SITE_ORIGIN,

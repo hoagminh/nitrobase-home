@@ -15,16 +15,20 @@ import { ArrowLeft, ArrowRight, Calendar, Clock } from "lucide-react";
 import { useRef } from "react";
 import { BlogQuickstartCta } from "#/features/blog/BlogQuickstartCta";
 import { useMarkdownEnhancements } from "#/features/markdown/useMarkdownEnhancements";
-import { BLOG_CATEGORY_LABELS, formatBlogDate } from "#/libs/blog";
+import {
+	BLOG_CATEGORY_LABELS,
+	type BlogPostSummary,
+	formatBlogDate,
+} from "#/libs/blog";
 import { LocalizedLink } from "#/libs/i18n";
 import styles from "./BlogPostView.module.css";
 
 interface BlogPostViewProps {
 	post: Post;
 	author?: Author;
-	relatedPosts: Post[];
-	prevPost?: Post | null;
-	nextPost?: Post | null;
+	relatedPosts: BlogPostSummary[];
+	prevPost?: BlogPostSummary | null;
+	nextPost?: BlogPostSummary | null;
 }
 
 export function BlogPostView({

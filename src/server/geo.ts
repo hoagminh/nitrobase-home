@@ -141,11 +141,6 @@ export function buildSitemapXml(params: {
 			priority: "1.0",
 		},
 		{
-			loc: `${origin}/docs`,
-			changefreq: "weekly",
-			priority: "0.9",
-		},
-		{
 			loc: `${origin}/blog`,
 			lastmod: latestPostDate,
 			changefreq: "weekly",

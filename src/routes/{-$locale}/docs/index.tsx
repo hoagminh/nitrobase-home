@@ -26,7 +26,7 @@ export const Route = createFileRoute("/{-$locale}/docs/")({
 
 		const { canonicalUrl, alternates } = getLocalizedSeoUrls(
 			SITE_ORIGIN,
-			"/docs",
+			`/docs/${splat}`,
 			locale,
 		);
 

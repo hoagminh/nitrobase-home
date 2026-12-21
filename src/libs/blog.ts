@@ -11,6 +11,43 @@ import type { Locale } from "#/libs/i18n";
 export type BlogCategory = Post["category"];
 export type BlogCategoryFilter = "all" | BlogCategory;
 
+/**
+ * Lightweight blog post metadata for list views, navigation, and related-post cards
+ * (omits raw markdown `content`, rendered `html`, and `headings` to keep SSR payloads small).
+ */
+export type BlogPostSummary = Pick<
+	Post,
+	| "slug"
+	| "locale"
+	| "title"
+	| "description"
+	| "publishedAt"
+	| "updatedAt"
+	| "category"
+	| "tags"
+	| "author"
+	| "coverImage"
+	| "featured"
+	| "readingTimeMinutes"
+>;
+
+export function toBlogPostSummary(post: Post): BlogPostSummary {
+	return {
+		slug: post.slug,
+		locale: post.locale,
+		title: post.title,
+		description: post.description,
+		publishedAt: post.publishedAt,
+		updatedAt: post.updatedAt,
+		category: post.category,
+		tags: post.tags,
+		author: post.author,
+		coverImage: post.coverImage,
+		featured: post.featured,
+		readingTimeMinutes: post.readingTimeMinutes,
+	};
+}
+
 export const BLOG_CATEGORY_LABELS = {
 	all: msg({ id: "All Posts" }),
 	release: msg({ id: "Releases" }),
@@ -58,6 +95,13 @@ export function getLocalizedPosts(locale: Locale): Post[] {
 }
 
 /**
+ * Returns lightweight post summaries for listing pages without raw markdown/HTML bodies.
+ */
+export function getLocalizedPostSummaries(locale: Locale): BlogPostSummary[] {
+	return getLocalizedPosts(locale).map(toBlogPostSummary);
+}
+
+/**
  * Resolves an author record by slug, falling back to the default `"nitrobase"` author.
  */
 export function resolveAuthor(authorSlug?: string): Author | undefined {
@@ -77,17 +121,18 @@ export function getPostBySlug(
 ): {
 	post: Post;
 	author: Author | undefined;
-	relatedPosts: Post[];
-	prevPost: Post | null;
-	nextPost: Post | null;
+	relatedPosts: BlogPostSummary[];
+	prevPost: BlogPostSummary | null;
+	nextPost: BlogPostSummary | null;
 } | null {
 	const posts = getLocalizedPosts(locale);
 	const index = posts.findIndex((p) => p.slug === slug);
 	if (index === -1) return null;
 
 	const post = posts[index];
-	const prevPost = index > 0 ? posts[index - 1] : null;
-	const nextPost = index < posts.length - 1 ? posts[index + 1] : null;
+	const prevPost = index > 0 ? toBlogPostSummary(posts[index - 1]) : null;
+	const nextPost =
+		index < posts.length - 1 ? toBlogPostSummary(posts[index + 1]) : null;
 	const author = resolveAuthor(post.author);
 	const relatedPosts = posts
 		.filter((p) => p.slug !== post.slug)
@@ -96,7 +141,8 @@ export function getPostBySlug(
 			const bSame = b.category === post.category ? 1 : 0;
 			return bSame - aSame;
 		})
-		.slice(0, 3);
+		.slice(0, 3)
+		.map(toBlogPostSummary);
 
 	return { post, author, relatedPosts, prevPost, nextPost };
 }
