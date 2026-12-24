@@ -14,15 +14,15 @@ featured: false
 draft: false
 ---
 
-Jede selbst gehostete PaaS führt irgendwann einen Assistenten zum „Eigene `docker-compose.yml` einfügen“ ein – und da KI-Coding-Agents Compose-Dateien im Handumdrehen generieren, deployen heute mehr Entwickler denn je nicht vertrauenswürdiges oder nur teilweise vertrauenswürdiges Compose-YAML auf geteilten VPS-Hosts.
+Jede selbst gehostete PaaS führt irgendwann einen Assistenten zum "Eigene `docker-compose.yml` einfügen" ein. Da KI-Coding-Agents Compose-Dateien im Handumdrehen generieren, deployen heute mehr Entwickler denn je nicht vertrauenswürdiges oder nur teilweise vertrauenswürdiges Compose-YAML auf geteilten VPS-Hosts.
 
-Das Problem: **`docker compose up` auf unvalidiertem YAML auszuführen, kommt der Vergabe von Root-Rechten auf dem Host gleich.**
+`docker compose up` auf unvalidiertem YAML auszuführen, kommt der Vergabe von Root-Rechten auf dem Host gleich.
 
-Die meisten naiven Validatoren lehnen `privileged: true` und `/var/run/docker.sock` ab und haken das Thema damit ab. Das lässt jedoch mindestens **sieben** reale Ausbruchswege sperrangelweit offen.
+Die meisten naiven Validatoren lehnen `privileged: true` und `/var/run/docker.sock` ab und hören dort auf. Das lässt mindestens sieben reale Ausbruchswege offen.
 
-In **Nitrobase** durchlaufen nicht vertrauenswürdige sowie Template-Compose-Dateien [`src/server/services/templates/compose-policy.ts`](https://github.com/AydenGroup/nitrobase/blob/main/src/server/services/templates/compose-policy.ts) und [`custom-compose.ts`](https://github.com/AydenGroup/nitrobase/blob/main/src/server/services/templates/custom-compose.ts) in **zwei Durchläufen**: einmal auf dem transformierten Modell (`raw`) und ein zweites Mal auf der Ausgabe von `docker compose config` (`resolved`), unmittelbar vor `docker compose up`.
+In Nitrobase durchlaufen nicht vertrauenswürdige sowie Template-Compose-Dateien [`src/server/services/templates/compose-policy.ts`](https://github.com/AydenGroup/nitrobase/blob/main/src/server/services/templates/compose-policy.ts) und [`custom-compose.ts`](https://github.com/AydenGroup/nitrobase/blob/main/src/server/services/templates/custom-compose.ts) in zwei Durchläufen: einmal auf dem transformierten Modell (`raw`) und ein zweites Mal auf der Ausgabe von `docker compose config` (`resolved`), unmittelbar vor `docker compose up`.
 
-Hier sind die 7 subtilen Ausbruchswege, die dieses zweistufige Policy-Gate abfängt.
+Im Folgenden sind die 7 Ausbruchswege, die dieses zweistufige Policy-Gate blockiert.
 
 ---
 
@@ -57,7 +57,7 @@ volumes:
 
 ## 3. Mounten des App-Ordners selbst (oder seines übergeordneten Verzeichnisses), um Secrets zu stehlen
 
-Selbst wenn du Bind-Mounts auf „Pfade innerhalb des App-Verzeichnisses“ beschränkst, übergibst du dem Container mit dem Mounten von `appRoot` selbst – oder eines übergeordneten Verzeichnisses wie `/etc/nitrobase` oder `/` – die Dateien `.env`, `custom.env`, `database-links.env`, `docker-compose.yml` sowie die Ownership-Marker des Panels.
+Selbst wenn du Bind-Mounts auf "Pfade innerhalb des App-Verzeichnisses" beschränkst, übergibst du dem Container mit dem Mounten von `appRoot` selbst oder eines übergeordneten Verzeichnisses wie `/etc/nitrobase` oder `/` die Dateien `.env`, `custom.env`, `database-links.env`, `docker-compose.yml` sowie die Ownership-Marker des Panels.
 
 Nitrobase erzwingt in `compose-policy.ts` zwei strikte Pfad-Invarianten:
 
@@ -74,13 +74,13 @@ export const RESERVED_APP_ENTRIES = new Set([
 ```
 
 - `assertBindableInApp()` lehnt das Mounten von `appRoot` selbst sowie jeden Pfad ab, dessen erstes Segment in `RESERVED_APP_ENTRIES` enthalten ist.
-- `assertNotAboveApp()` lehnt `/` oder jedes übergeordnete Verzeichnis ab, das `appRoot` enthält – **selbst dann**, wenn eine Template-Allowlist versucht hat, dies zu erlauben.
+- `assertNotAboveApp()` lehnt `/` oder jedes übergeordnete Verzeichnis ab, das `appRoot` enthält, selbst dann, wenn eine Template-Allowlist versucht hat, dies zu erlauben.
 
 ---
 
 ## 4. `privileged: true` versteckt in `post_start`- / `pre_stop`-Hooks
 
-Modernes Docker Compose unterstützt Lifecycle-Hooks (`post_start` und `pre_stop`), die ein eigenes `privileged`-Flag mitbringen – völlig unabhängig von `service.privileged`.
+Modernes Docker Compose unterstützt Lifecycle-Hooks (`post_start` und `pre_stop`), die ein eigenes `privileged`-Flag mitbringen, unabhängig von `service.privileged`.
 
 ```ts
 for (const hook of [...listOf(svc.post_start), ...listOf(svc.pre_stop)]) {
@@ -96,7 +96,7 @@ Nitrobase verwendet außerdem `isTruthy()` entsprechend der Semantik von YAML 1.
 
 ## 5. Ausbrüche zur Build-Zeit: `build.ssh`, `build.entitlements`, `build.privileged` und `additional_contexts`
 
-Eine bösartige Compose-Datei muss nicht einmal einen Container starten – der Ausbruch kann bereits während `docker compose build` erfolgen:
+Eine bösartige Compose-Datei muss nicht einmal einen Container starten; der Ausbruch kann bereits während `docker compose build` erfolgen:
 
 - `build.ssh` leitet SSH-Agent-Sockets des Hosts in den Build-Container weiter.
 - `build.entitlements` und `build.privileged` gewähren erweiterte BuildKit-Capabilities.
@@ -122,7 +122,7 @@ Auch ohne Host-Mounts ermöglicht es Compose einem Service, sich mittels `contai
 In einer Multi-App-PaaS *sind* Docker-Labels und -Netzwerke die Control Plane:
 
 - **Label-Spoofing:** Setzt ein nicht vertrauenswürdiger Service die Ownership-Labels `routed`, `app` oder `instance` des Panels, könnten das Monitoring oder Traefik Traffic an ihn leiten oder die Zugehörigkeit falsch zuordnen. `assertSafeCompose()` lehnt jedes reservierte Label-Präfix ab, überprüft die exakten Werte für `app`, `instance` und `routed` bei jedem Service und entfernt zudem reservierte Panel-Labels von Top-Level-Netzwerken.
-- **Netzwerk-Schmuggel:** Geteilte Proxy- und Datenbank-Link-Netzwerke (`nitrobase_link_*`) sind reserviert und im Compose-YAML untersagt – selbst wenn sie auf einer Allowlist stehen. Nitrobase hängt Container erst *nach* `up` über `docker network connect` in geteilte Netzwerke ein und verhindert so, dass Compose gefälschte Service-DNS-Aliase in geteilten Netzwerken registriert.
+- **Netzwerk-Schmuggel:** Geteilte Proxy- und Datenbank-Link-Netzwerke (`nitrobase_link_*`) sind reserviert und im Compose-YAML untersagt, selbst wenn sie auf einer Allowlist stehen. Nitrobase hängt Container erst *nach* `up` über `docker network connect` in geteilte Netzwerke ein und verhindert so, dass Compose gefälschte Service-DNS-Aliase in geteilten Netzwerken registriert.
 - **Uneingeschränkte `ports`:** Nur explizit in `publishedPorts` freigegebene Ports passieren `checkPorts()` (mit optionaler reiner Loopback-Bindung an `127.0.0.1` für den Zugriff über SSH-Tunnel).
 
 ---

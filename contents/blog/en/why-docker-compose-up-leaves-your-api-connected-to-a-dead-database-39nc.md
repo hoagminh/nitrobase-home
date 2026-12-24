@@ -20,17 +20,17 @@ Suppose you raise the memory limit on your `postgresql` service (or tweak one en
 docker compose up -d
 ```
 
-Docker Compose detects that `postgresql` changed and recreates its container. Every other service—`api`, `worker`, `scheduler`—was untouched, so Compose prints `Running` next to them and exits `0`.
+Docker Compose detects that `postgresql` changed and recreates its container. Every other service (`api`, `worker`, `scheduler`) was untouched, so Compose prints `Running` next to them and exits `0`.
 
 Then the first real request hits `api` and fails with `ECONNRESET`, `connection terminated unexpectedly`, or a stale container IP cached in a connection pool.
 
-Unless the upstream Compose file explicitly sets `depends_on.<service>.restart: true`, **`docker compose up` recreates a changed dependency while leaving its running dependents attached to the old dead container.**
+Unless the upstream Compose file explicitly sets `depends_on.<service>.restart: true`, `docker compose up` recreates a changed dependency while leaving its running dependents attached to the old dead container.
 
-The lazy workaround is `docker compose restart` on the whole stack—which unnecessarily bounces unrelated services (like object storage, analytics, or a separate cache) and causes avoidable downtime.
+The lazy workaround is `docker compose restart` on the whole stack, which unnecessarily bounces unrelated services (like object storage, analytics, or a separate cache) and causes avoidable downtime.
 
-This is the bug (`BUG-023`) behind **targeted dependent restarts** in Nitrobase (`services/apps/dependents.ts` and `features/apps/app-jobs.server.ts`).
+This is the bug (`BUG-023`) behind targeted dependent restarts in Nitrobase (`services/apps/dependents.ts` and `features/apps/app-jobs.server.ts`).
 
-Nitrobase has only recently launched and is still in **Beta**. This mechanism is not a service mesh or connection-draining proxy; its job is practical and surgical: figure out *exactly* which containers `compose up` recreated, walk `depends_on` transitively, and restart only the running dependents that still point at the old container—in dependency order.
+Nitrobase has only recently launched and is still in **Beta**. This mechanism is not a service mesh or connection-draining proxy. Its job is narrower: figure out *exactly* which containers `compose up` recreated, walk `depends_on` transitively, and restart only the running dependents that still point at the old container, in dependency order.
 
 ## 1. Fingerprint containers before and after `compose up`
 
@@ -46,9 +46,9 @@ Each service's identity is fingerprinted as a sorted list of `<id>@<startedAt>` 
 - **Different fingerprint:** Compose recreated or (re)started this service.
 - **Nothing before `up` (first deploy):** Nothing was running beforehand, so nothing needs a follow-up restart.
 
-Because this compares actual container IDs and start timestamps, it automatically handles edge cases where Compose *already* restarted a dependent via `depends_on.restart: true`—that dependent's fingerprint changed too, so Nitrobase will not restart it a second time.
+Because this compares actual container IDs and start timestamps, it automatically handles edge cases where Compose *already* restarted a dependent via `depends_on.restart: true`. That dependent's fingerprint changed too, so Nitrobase will not restart it a second time.
 
-## 2. Walk `depends_on` transitively—but skip one-shot jobs
+## 2. Walk `depends_on` transitively, but skip one-shot jobs
 
 Not every `depends_on` edge represents a live network connection:
 
@@ -70,9 +70,9 @@ services:
 
 If `postgresql` is recreated, both `api` (direct dependent) and `worker` (transitive dependent through `api`) need to reconnect.
 
-On the other hand, `docker compose up` re-runs the one-shot `migrate` container on every deploy—its fingerprint *always* changes, even though `api` holds zero live connections to a finished migration container.
+On the other hand, `docker compose up` re-runs the one-shot `migrate` container on every deploy. Its fingerprint *always* changes, even though `api` holds zero live connections to a finished migration container.
 
-`dependentsToRestart` handles both cases cleanly:
+`dependentsToRestart` handles both cases:
 
 | Edge / service type | Included in restart graph? | Why |
 |---|---|---|
@@ -103,15 +103,15 @@ Timing matters just as much as which services you pick (`restartDependents` in `
 6. Run a fresh `waitUntilHealthy` #2 (its own full timeout budget)
 ```
 
-Two details here prevent subtle deploy flakes:
+Three details prevent subtle deploy flakes:
 
 - **Restarting *after* the first readiness pass** ensures `api` and `worker` do not immediately crash-loop trying to connect while the recreated database is still running recovery.
-- **Giving the second `waitUntilHealthy` its own timeout budget** ensures a slow database restart does not eat up the time budget needed for the restarted API containers to boot cleanly.
-- **Opt-out for self-healing stacks:** Templates whose services already reconnect cleanly without a restart can disable this step with `restart_dependents = false`.
+- **Giving the second `waitUntilHealthy` its own timeout budget** ensures a slow database restart does not eat up the time budget needed for the restarted API containers to boot.
+- **Opt-out for self-healing stacks:** Templates whose services already reconnect without a restart can disable this step with `restart_dependents = false`.
 
 ## What `depends_on` analysis still cannot see
 
-This approach relies on the `depends_on` graph declared in the Compose file. If an app connects to `postgresql` or `redis` without declaring it in `depends_on`—for example, a custom Compose file that relies purely on retry loops—Nitrobase will not know that service depends on the recreated container. Similarly, external apps connected across separate Compose projects via shared database links are outside a single project's `depends_on` graph.
+This approach relies on the `depends_on` graph declared in the Compose file. If an app connects to `postgresql` or `redis` without declaring it in `depends_on` (for example, a custom Compose file that relies purely on retry loops), Nitrobase will not know that service depends on the recreated container. Similarly, external apps connected across separate Compose projects via shared database links are outside a single project's `depends_on` graph.
 
 ## My checklist for updating dependencies in Docker Compose
 
@@ -121,6 +121,6 @@ This approach relies on the `depends_on` graph declared in the Compose file. If 
 - Wait until recreated databases pass health checks *before* restarting their dependents
 - Re-verify readiness with a fresh timeout budget after restarting dependents
 
-Blindly restarting the entire stack trades one problem for unnecessary downtime. Comparing container identities around `compose up` lets you bounce only the services that actually lost their upstream—and leave everything else running.
+Blindly restarting the entire stack trades one problem for unnecessary downtime. Comparing container identities around `compose up` lets you bounce only the services that actually lost their upstream and leave everything else running.
 
 Nitrobase source code: [https://github.com/AydenGroup/nitrobase](https://github.com/AydenGroup/nitrobase)

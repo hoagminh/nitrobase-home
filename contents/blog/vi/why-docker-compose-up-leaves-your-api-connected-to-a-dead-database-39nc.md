@@ -20,17 +20,17 @@ Giả sử bạn tăng giới hạn bộ nhớ cho service `postgresql` của m�
 docker compose up -d
 ```
 
-Docker Compose phát hiện `postgresql` đã thay đổi và tạo lại container của nó. Mọi service khác—`api`, `worker`, `scheduler`—không bị đụng tới, nên Compose in ra `Running` bên cạnh chúng và thoát với mã `0`.
+Docker Compose phát hiện `postgresql` đã thay đổi và tạo lại container của nó. Mọi service khác (`api`, `worker`, `scheduler`) không bị đụng tới, nên Compose in ra `Running` bên cạnh chúng và thoát với mã `0`.
 
 Sau đó, request thực tế đầu tiên đi vào `api` và gặp lỗi `ECONNRESET`, `connection terminated unexpectedly`, hoặc bị dính IP container cũ được cache trong connection pool.
 
-Trừ khi file Compose gốc cấu hình tường minh `depends_on.<service>.restart: true`, **`docker compose up` sẽ tạo lại dependency vừa thay đổi trong khi vẫn để các service phụ thuộc đang chạy bám vào container cũ đã chết.**
+Trừ khi file Compose gốc cấu hình tường minh `depends_on.<service>.restart: true`, `docker compose up` sẽ tạo lại dependency vừa thay đổi trong khi vẫn để các service phụ thuộc đang chạy bám vào container cũ đã chết.
 
-Cách xử lý tạm bợ kiểu lười là chạy `docker compose restart` cho toàn bộ stack—điều này khởi động lại một cách không cần thiết các service chẳng liên quan (như object storage, analytics hay một cache riêng biệt) và gây ra downtime hoàn toàn có thể tránh được.
+Cách xử lý tạm bợ kiểu lười là chạy `docker compose restart` cho toàn bộ stack, điều này khởi động lại một cách không cần thiết các service chẳng liên quan (như object storage, analytics hay một cache riêng biệt) và gây ra downtime có thể tránh được.
 
-Đây chính là bug (`BUG-023`) đứng sau tính năng **khởi động lại có chọn lọc các service phụ thuộc** (targeted dependent restarts) trong Nitrobase (`services/apps/dependents.ts` và `features/apps/app-jobs.server.ts`).
+Đây chính là bug (`BUG-023`) đứng sau tính năng khởi động lại có chọn lọc các service phụ thuộc (targeted dependent restarts) trong Nitrobase (`services/apps/dependents.ts` và `features/apps/app-jobs.server.ts`).
 
-Nitrobase mới ra mắt gần đây và vẫn đang ở giai đoạn **Beta**. Cơ chế này không phải là service mesh hay proxy rút kết nối (connection-draining proxy); nhiệm vụ của nó mang tính thực dụng và chính xác đến từng điểm: xác định *chính xác* những container nào đã được `compose up` tạo lại, duyệt bắc cầu qua `depends_on`, và chỉ khởi động lại các service phụ thuộc đang chạy mà vẫn trỏ về container cũ—theo đúng thứ tự phụ thuộc.
+Nitrobase mới ra mắt gần đây và vẫn đang ở giai đoạn **Beta**. Cơ chế này không phải là service mesh hay proxy rút kết nối (connection-draining proxy). Nhiệm vụ của nó hẹp hơn: xác định *chính xác* những container nào đã được `compose up` tạo lại, duyệt bắc cầu qua `depends_on`, và chỉ khởi động lại các service phụ thuộc đang chạy mà vẫn trỏ về container cũ, theo đúng thứ tự phụ thuộc.
 
 ## 1. Lấy dấu vân tay container trước và sau `compose up`
 
@@ -46,7 +46,7 @@ docker inspect --format '{{index .Config.Labels "com.docker.compose.service"}}\t
 - **Khác dấu vân tay:** Compose đã tạo lại hoặc (khởi động) lại service này.
 - **Không có gì trước `up` (lần deploy đầu tiên):** Trước đó chưa có gì chạy cả, nên không cần khởi động lại thêm.
 
-Vì cách này so sánh trực tiếp container ID và thời điểm khởi động thực tế, nó tự động xử lý các trường hợp biên khi Compose *đã* khởi động lại một service phụ thuộc thông qua `depends_on.restart: true`—dấu vân tay của service phụ thuộc đó cũng đã thay đổi, nên Nitrobase sẽ không khởi động lại nó lần thứ hai.
+Vì cách này so sánh trực tiếp container ID và thời điểm khởi động thực tế, nó tự động xử lý các trường hợp biên khi Compose *đã* khởi động lại một service phụ thuộc thông qua `depends_on.restart: true`. Dấu vân tay của service phụ thuộc đó cũng đã thay đổi, nên Nitrobase sẽ không khởi động lại nó lần thứ hai.
 
 ## 2. Duyệt bắc cầu `depends_on`—nhưng bỏ qua các job chạy một lần
 
@@ -70,9 +70,9 @@ services:
 
 Nếu `postgresql` bị tạo lại, cả `api` (phụ thuộc trực tiếp) lẫn `worker` (phụ thuộc bắc cầu qua `api`) đều cần kết nối lại.
 
-Mặt khác, `docker compose up` luôn chạy lại container `migrate` dạng one-shot ở mỗi lần deploy—dấu vân tay của nó *luôn* thay đổi, dù `api` hoàn toàn không giữ kết nối sống nào tới một container migration đã chạy xong.
+Mặt khác, `docker compose up` luôn chạy lại container `migrate` dạng one-shot ở mỗi lần deploy. Dấu vân tay của nó *luôn* thay đổi, dù `api` hoàn toàn không giữ kết nối sống nào tới một container migration đã chạy xong.
 
-`dependentsToRestart` xử lý gọn gàng cả hai trường hợp:
+`dependentsToRestart` xử lý cả hai trường hợp:
 
 | Loại cạnh / service | Có đưa vào đồ thị restart không? | Lý do |
 |---|---|---|
@@ -111,7 +111,7 @@ Có hai chi tiết ở đây giúp tránh các lỗi chập chờn tinh vi khi d
 
 ## Những gì phân tích `depends_on` vẫn chưa thể nhìn thấy
 
-Cách tiếp cận này dựa trên đồ thị `depends_on` được khai báo trong file Compose. Nếu một ứng dụng kết nối tới `postgresql` hoặc `redis` mà không khai báo trong `depends_on`—ví dụ như một file Compose tùy chỉnh chỉ dựa hoàn toàn vào vòng lặp retry—Nitrobase sẽ không biết service đó phụ thuộc vào container vừa tạo lại. Tương tự, các ứng dụng bên ngoài kết nối xuyên qua nhiều Compose project riêng biệt thông qua shared database link cũng nằm ngoài đồ thị `depends_on` của một project đơn lẻ.
+Cách tiếp cận này dựa trên đồ thị `depends_on` được khai báo trong file Compose. Nếu một ứng dụng kết nối tới `postgresql` hoặc `redis` mà không khai báo trong `depends_on` (ví dụ một file Compose tùy chỉnh chỉ dựa hoàn toàn vào vòng lặp retry), Nitrobase sẽ không biết service đó phụ thuộc vào container vừa tạo lại. Tương tự, các ứng dụng bên ngoài kết nối xuyên qua nhiều Compose project riêng biệt thông qua shared database link cũng nằm ngoài đồ thị `depends_on` của một project đơn lẻ.
 
 ## Checklist của tôi khi cập nhật dependency trong Docker Compose
 
@@ -121,6 +121,6 @@ Cách tiếp cận này dựa trên đồ thị `depends_on` được khai báo 
 - Đợi các database vừa tạo lại vượt qua health check *trước khi* khởi động lại các service phụ thuộc của chúng
 - Kiểm tra lại trạng thái sẵn sàng với một quỹ timeout mới sau khi đã khởi động lại các service phụ thuộc
 
-Việc khởi động lại mù quáng toàn bộ stack chẳng khác nào đổi một vấn đề này lấy downtime không cần thiết. So sánh định danh container trước và sau `compose up` cho phép bạn chỉ khởi động lại đúng những service thực sự bị mất upstream—và giữ nguyên mọi thứ khác tiếp tục chạy.
+Việc khởi động lại mù quáng toàn bộ stack chỉ đổi một vấn đề này lấy downtime không cần thiết. So sánh định danh container trước và sau `compose up` cho phép bạn chỉ khởi động lại đúng những service thực sự bị mất upstream, trong khi giữ nguyên mọi thứ khác tiếp tục chạy.
 
 Mã nguồn Nitrobase: [https://github.com/AydenGroup/nitrobase](https://github.com/AydenGroup/nitrobase)

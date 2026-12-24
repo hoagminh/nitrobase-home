@@ -20,11 +20,11 @@ Trên lý thuyết, việc di chuyển một dự án Supabase giữa Supabase C
 pg_dump "$SOURCE_DB" | psql "$TARGET_DB"
 ```
 
-Trên thực tế, một lệnh `pg_dump` thuần túy sẽ thất bại gần như ngay lập tức—và ngay cả những phần *chạy thành công* cũng âm thầm làm rơi mất một nửa những thứ giúp dự án Supabase vận hành.
+Trên thực tế, một lệnh `pg_dump` thuần túy sẽ thất bại gần như ngay lập tức, và ngay cả những phần *chạy thành công* cũng làm rơi mất một nửa những thứ giúp dự án Supabase vận hành.
 
 Các role của nền tảng (`anon`, `service_role`, `supabase_*`) bị xung đột với instance đích. Các schema nội bộ (`_analytics`, `_realtime`, `_supavisor`, `auth`, `storage`) đụng độ với các bản migration của chính môi trường đích. Các job `pg_cron` biến mất hoàn toàn. Việc upload lên S3 ghi đè các cột owner trong `storage.objects`. Và nếu phiên bản chính (major version) của Postgres đích cũ hơn nguồn, bạn chỉ phát hiện ra khi đã restore được nửa chừng hàng gigabyte dữ liệu.
 
-Đây chính là kiến trúc kỹ thuật đằng sau tính năng **đồng bộ Supabase Cloud hai chiều** (import và export) trong Nitrobase.
+Đây là kiến trúc kỹ thuật đằng sau tính năng đồng bộ Supabase Cloud hai chiều (import và export) trong Nitrobase.
 
 Nitrobase mới ra mắt gần đây và vẫn đang ở giai đoạn **Beta**. Cloud Sync không phải là một cụm logical replication không downtime (zero-downtime); nó là một pipeline migration có cấu trúc, được xây dựng để di chuyển một dự án Supabase thực tế giữa Cloud và self-hosted mà không bị mất dữ liệu ngầm hay làm hỏng trạng thái của nền tảng.
 
@@ -32,7 +32,7 @@ Nitrobase mới ra mắt gần đây và vẫn đang ở giai đoạn **Beta**. 
 
 Một cơ sở dữ liệu Supabase kết hợp giữa các bảng ứng dụng của bạn với các schema do nền tảng quản lý thuộc về GoTrue (`auth`), Storage (`storage`), Realtime (`_realtime`), Supavisor (`_supavisor`), Vault (`vault`) và các extension.
 
-Nitrobase tách quá trình sao chép cơ sở dữ liệu thành các giai đoạn riêng biệt (`roles`, `schema`, `data`, cộng thêm `vault` và `pg_cron`), sử dụng **hai bộ lọc schema khác nhau** (`supabase-dump.ts`):
+Nitrobase tách quá trình sao chép cơ sở dữ liệu thành các giai đoạn riêng biệt (`roles`, `schema`, `data`, cộng thêm `vault` và `pg_cron`), sử dụng hai bộ lọc schema khác nhau (`supabase-dump.ts`):
 
 | Giai đoạn dump | Những gì bị loại trừ | Lý do |
 |---|---|---|
@@ -67,10 +67,10 @@ select cron.alter_job(
 );
 ```
 
-Ba chi tiết tinh tế giúp bước này hoạt động đáng tin cậy trên môi trường production:
+Ba chi tiết giúp bước này hoạt động đáng tin cậy trên môi trường production:
 
-- **`alter_job` bọc ngoài `schedule_in_database`:** `cron.schedule_in_database` (pg_cron ≥ 1.4) upsert theo `(name, owner)`, nhưng giữ nguyên cờ `active` của job đã tồn tại—vì vậy Nitrobase thiết lập tường minh `active` thông qua `cron.alter_job`.
-- **Điểm dị biệt về `username` khi không phải superuser:** Trên Postgres được quản lý (managed Postgres), `pg_cron` từ chối *mọi* tham số `username` khác null từ một non-superuser—ngay cả khi bạn truyền vào chính username của nó. Nitrobase kiểm tra `rolsuper` trước, truyền `null` khi đích là non-superuser, khử trùng lặp các tên bị đụng độ giữa các owner được gộp (`${name}-${job.jobid}`), và cho phép bạn import các job ở trạng thái **tạm dừng** (`active := false`) để các lịch trình được migrate không chạy sớm vào các endpoint đang hoạt động.
+- **`alter_job` bọc ngoài `schedule_in_database`:** `cron.schedule_in_database` (pg_cron ≥ 1.4) upsert theo `(name, owner)`, nhưng giữ nguyên cờ `active` của job đã tồn tại, vì vậy Nitrobase thiết lập tường minh `active` thông qua `cron.alter_job`.
+- **Điểm dị biệt về `username` khi không phải superuser:** Trên Postgres được quản lý (managed Postgres), `pg_cron` từ chối *mọi* tham số `username` khác null từ một non-superuser, ngay cả khi bạn truyền vào chính username của nó. Nitrobase kiểm tra `rolsuper` trước, truyền `null` khi đích là non-superuser, khử trùng lặp các tên bị đụng độ giữa các owner được gộp (`${name}-${job.jobid}`), và cho phép bạn import các job ở trạng thái tạm dừng (`active := false`) để các lịch trình được migrate không chạy sớm vào các endpoint đang hoạt động.
 - **Che giấu secret khỏi các lệnh cron và thông báo lỗi:** Các job `pg_cron` trên Supabase thường nhúng `Authorization: Bearer <jwt>` hoặc các key `sb_secret_...` cho các lệnh gọi `pg_net`. Nitrobase quét các lệnh của job (`cronCommandSecrets`) để đăng ký những token đó với bộ che giấu (redactor) khi chạy và loại bỏ các chuỗi SQL literal trong dấu nháy cũng như bearer token khỏi mọi dòng log `cronErrorDetail`.
 
 ## 3. Cái bẫy reset owner của Storage S3 `PutObject`
@@ -79,13 +79,13 @@ Supabase Storage lưu trữ file nhị phân trong S3 (hoặc bộ nhớ tương
 
 Khi export một ứng dụng self-hosted trở lại Supabase Cloud (`supabase-export.ts`), Nitrobase nạp `storage.objects` cùng bản data dump trước, rồi mới sao chép các file trong bucket qua `rclone` thông qua giao thức S3 của Supabase.
 
-Vấn đề nằm ở chỗ: **mỗi lệnh S3 `PutObject` gửi tới Supabase Storage đều upsert bản ghi `storage.objects` tương ứng—và reset lại `owner` cùng user metadata của nó.** Nếu bạn dừng lại ngay sau khi chạy `rclone`, mọi file đều tồn tại trên đĩa, nhưng các policy RLS kiểm tra `owner = auth.uid()` sẽ âm thầm bị hỏng!
+Vấn đề nằm ở chỗ: mỗi lệnh S3 `PutObject` gửi tới Supabase Storage đều upsert bản ghi `storage.objects` tương ứng và reset lại `owner` cùng user metadata của nó. Nếu bạn dừng lại ngay sau khi chạy `rclone`, mọi file đều tồn tại trên đĩa, nhưng các policy RLS kiểm tra `owner = auth.uid()` sẽ âm thầm bị hỏng.
 
-Nitrobase chụp lại (snapshot) `owner` và user metadata *trước* khi sao chép S3 rồi khôi phục chúng sau đó—giúp mọi bản ghi `storage.objects` khớp với file nhị phân đã upload mà vẫn giữ nguyên vẹn quyền sở hữu ban đầu.
+Nitrobase chụp lại (snapshot) `owner` và user metadata *trước* khi sao chép S3 rồi khôi phục chúng sau đó, giúp mọi bản ghi `storage.objects` khớp với file nhị phân đã upload mà vẫn giữ nguyên vẹn quyền sở hữu ban đầu.
 
 ## 4. Các kiểm tra chặn trước (preflight blockers) trước khi di chuyển dù chỉ một byte
 
-Các đợt migration thất bại thường gây lãng phí thời gian nhất khi chúng gãy ở phút thứ 40. Trước khi một job đồng bộ bắt đầu, Nitrobase chạy các bước kiểm tra preflight thuần túy (`supabase-preflight.ts`), được chia thành **hard blockers** (từ chối khởi chạy) và **explicit warnings** (hiển thị trước khi xác nhận):
+Các đợt migration thất bại gây lãng phí thời gian nhất khi chúng gãy ở phút thứ 40. Trước khi một job đồng bộ bắt đầu, Nitrobase chạy các bước kiểm tra preflight thuần túy (`supabase-preflight.ts`), được chia thành hard blockers (từ chối khởi chạy) và explicit warnings (hiển thị trước khi xác nhận):
 
 ```text
 Preflight facts (source + target)
@@ -105,7 +105,7 @@ Preflight facts (source + target)
          └── Edge Functions deployed without JWT verification (verify_jwt: false)
 ```
 
-Hãy chú ý sự bất đối xứng minh bạch đối với **Vault (`pgsodium`)**: khi import từ Cloud vào một instance self-hosted mới, Nitrobase sẽ cảnh báo liệu root key mã hóa của dự án có thể sao chép được hay không để các Vault secret vẫn đọc được. Khi export *lên* Supabase Cloud, Nitrobase chủ động không bao giờ sao chép Vault secrets—việc ghi đè `pgsodium` root key của một dự án hosted (`PUT /pgsodium`) vẫn đang mang tính thử nghiệm và có thể khiến dữ liệu được mã hóa bằng key cũ trở nên không thể đọc được.
+Hãy chú ý sự bất đối xứng đối với Vault (`pgsodium`): khi import từ Cloud vào một instance self-hosted mới, Nitrobase sẽ cảnh báo liệu root key mã hóa của dự án có thể sao chép được hay không để các Vault secret vẫn đọc được. Khi export *lên* Supabase Cloud, Nitrobase chủ động không bao giờ sao chép Vault secrets, vì việc ghi đè `pgsodium` root key của một dự án hosted (`PUT /pgsodium`) vẫn đang mang tính thử nghiệm và có thể khiến dữ liệu được mã hóa bằng key cũ trở nên không thể đọc được.
 
 ## Những gì pipeline migration này vẫn chưa thể tự động hóa
 

@@ -14,25 +14,25 @@ featured: false
 draft: false
 ---
 
-`@aws-sdk/client-s3` in eine selbstgehostete Control Plane einzubinden, nur um eine S3-Bucket-Verbindung zu prüfen, ist eine dieser Dependency-Entscheidungen, die einen still und leise Megabytes an `node_modules`, langsamere Docker-Builds und transitives Supply-Chain-Rauschen kosten.
+`@aws-sdk/client-s3` in eine selbstgehostete Control Plane einzubinden, nur um eine S3-Bucket-Verbindung zu prüfen, bringt Megabytes an `node_modules`, langsamere Docker-Builds und transitives Supply-Chain-Rauschen mit sich.
 
-In **Nitrobase** laufen Massentransfers von Objekten bereits über `rclone`. Alles, was die Node.js-Control-Plane selbst erledigen muss, ist:
+In Nitrobase laufen Massentransfers von Objekten bereits über `rclone`. Alles, was die Node.js-Control-Plane selbst erledigen muss, ist:
 
 1. Einen `ListBuckets`-Request ohne Body zu signieren, um einen S3-kompatiblen Endpunkt zu testen (AWS S3, Cloudflare R2, MinIO, Backblaze B2).
 2. Binärsichere `multipart/form-data`-Payloads für die Kommunikation mit Cloud-Sync-APIs (wie Appwrite-Exports und Storage) zu erstellen und zu parsen.
 
-Statt ein SDK zu installieren, implementiert Nitrobase beides in zwei kleinen Modulen ohne externe Abhängigkeiten – allein mit `node:crypto` und `Buffer`:
+Statt ein SDK zu installieren, implementiert Nitrobase beides in zwei kleinen Modulen ohne externe Abhängigkeiten, allein mit `node:crypto` und `Buffer`:
 
-- [`src/server/services/cloud-sync/sigv4.ts`](https://github.com/AydenGroup/nitrobase/blob/main/src/server/services/cloud-sync/sigv4.ts) (**97 Zeilen**)
-- [`src/server/services/cloud-sync/multipart.ts`](https://github.com/AydenGroup/nitrobase/blob/main/src/server/services/cloud-sync/multipart.ts) (**112 Zeilen**)
+- [`src/server/services/cloud-sync/sigv4.ts`](https://github.com/AydenGroup/nitrobase/blob/main/src/server/services/cloud-sync/sigv4.ts) (97 Zeilen)
+- [`src/server/services/cloud-sync/multipart.ts`](https://github.com/AydenGroup/nitrobase/blob/main/src/server/services/cloud-sync/multipart.ts) (112 Zeilen)
 
-Hier sind die subtilen Edge-Cases, an denen „einfache“, selbstgeschriebene HTTP-Protokolle in der Produktion scheitern – und wie diese ~200 Zeilen sie sauber abfangen.
+Im Folgenden gehen wir auf die Edge-Cases ein, an denen selbstgeschriebene HTTP-Protokolle in der Produktion scheitern, und wie diese ~200 Zeilen sie abfangen.
 
 ---
 
 ## 1. AWS SigV4 in 97 Zeilen (`sigv4.ts`)
 
-AWS Signature Version 4 ist konzeptionell unkompliziert – den kanonischen Request hashen, ein `StringToSign` erstellen, in 4 Schritten einen HMAC-SHA256-Signaturschlüssel ableiten und den `Authorization`-Header anhängen –, aber zwei Details bringen fast jede erste Implementierung zu Fall:
+AWS Signature Version 4 ist konzeptionell unkompliziert (den kanonischen Request hashen, ein `StringToSign` erstellen, in 4 Schritten einen HMAC-SHA256-Signaturschlüssel ableiten und den `Authorization`-Header anhängen), aber zwei Details bringen fast jede erste Implementierung zu Fall:
 
 ### Falle A: `encodeURIComponent` ist nicht RFC-3986-konform
 
@@ -46,7 +46,7 @@ const encode = (value: string) =>
   );
 ```
 
-Query-Parameter werden einzeln kodiert und deterministisch nach Key sortiert – und bei doppelten Keys zusätzlich nach Wert –, bevor sie mit `&` zusammengefügt werden.
+Query-Parameter werden einzeln kodiert und deterministisch nach Key sortiert (bei doppelten Keys zusätzlich nach Wert), bevor sie mit `&` zusammengefügt werden.
 
 ### Falle B: Ableitung des Signaturschlüssels und testbare Zeitgeber
 
@@ -62,13 +62,13 @@ const signingKey = hmac(
 );
 ```
 
-Und da `ListBuckets` die einzige S3-XML-Antwort ist, die Nitrobase in diesem Pfad liest, extrahiert `parseBucketNames()` `<Bucket>...<Name>...</Name></Bucket>` in 5 Zeilen – ganz ohne XML-Parser-Abhängigkeit.
+Da `ListBuckets` die einzige S3-XML-Antwort ist, die Nitrobase in diesem Pfad liest, extrahiert `parseBucketNames()` `<Bucket>...<Name>...</Name></Bucket>` in 5 Zeilen ohne XML-Parser-Abhängigkeit.
 
 ---
 
 ## 2. Binärsicheres `multipart/form-data` nach RFC 7578 in 112 Zeilen (`multipart.ts`)
 
-Bei der Migration oder dem Export von Daten aus Cloud-Anbietern muss man oft sowohl `multipart/form-data`-Requests **senden** als auch Multipart-HTTP-Responses mit beliebigen binären Blobs **parsen**.
+Bei der Migration oder dem Export von Daten aus Cloud-Anbietern muss man oft sowohl `multipart/form-data`-Requests senden als auch Multipart-HTTP-Responses mit beliebigen binären Blobs parsen.
 
 ### Falle A: String-Konkatenation beschädigt binäre Teile
 
@@ -81,7 +81,7 @@ Einen `Buffer` in einen UTF-8-String umzuwandeln, um `--boundary`-Header anzuhä
 
 `parseMultipart(body: Buffer, boundary: string)` durchsucht rohe `Buffer`-Offsets mit `body.indexOf(delimiter)`, statt die gesamte Payload als Text zu dekodieren:
 
-1. Sucht `--${boundary}` und beendet das Parsing sauber, sobald direkt nach dem Delimiter `--` folgt.
+1. Sucht `--${boundary}` und beendet das Parsing, sobald direkt nach dem Delimiter `--` folgt.
 2. Schneidet Header zwischen `\r\n` und `\r\n\r\n` aus, dekodiert ausschließlich den Header-Block als UTF-8 und wandelt Header-Keys in Kleinbuchstaben um.
 3. Sucht die nächste `\r\n--${boundary}`-Markierung und gibt `body.subarray(headerEnd + 4, next)` als Zero-Copy-`Buffer`-Slice für die Part-Payload zurück.
 4. Extrahiert sowohl in Anführungszeichen gesetzte (`name="foo\"bar"`) als auch unquotierte (`name=foo`) `Content-Disposition`-Parameter über `dispositionParam()`.

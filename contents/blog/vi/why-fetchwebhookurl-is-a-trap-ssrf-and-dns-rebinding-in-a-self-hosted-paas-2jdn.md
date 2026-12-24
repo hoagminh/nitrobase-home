@@ -26,11 +26,11 @@ await fetch(userProvidedUrl, { method: "POST", body });
 
 Vấn đề nằm ở nơi request đó được thực thi.
 
-Nó chạy bên trong bảng quản trị—trên một máy chủ thường có quyền truy cập vào `127.0.0.1`, các mạng Docker nội bộ, các giao diện VPN riêng tư, cơ sở dữ liệu cục bộ, hoặc endpoint metadata của nhà cung cấp cloud tại `169.254.169.254`.
+Nó chạy bên trong bảng quản trị, trên một máy chủ thường có quyền truy cập vào `127.0.0.1`, các mạng Docker nội bộ, các giao diện VPN riêng tư, cơ sở dữ liệu cục bộ, hoặc endpoint metadata của nhà cung cấp cloud tại `169.254.169.254`.
 
 Nếu người dùng cung cấp một URL và panel gọi `fetch()` một cách mù quáng, họ có thể biến control plane thành một proxy đi thẳng vào mạng riêng của máy chủ.
 
-Đây chính là bài toán đứng sau **cơ chế bảo vệ SSRF chiều đi và pinned HTTP** trong Nitrobase.
+Đây chính là bài toán đứng sau cơ chế bảo vệ SSRF chiều đi và pinned HTTP trong Nitrobase.
 
 Nitrobase chỉ mới ra mắt gần đây và vẫn đang ở giai đoạn **Beta**. Các lớp bảo vệ này không loại bỏ toàn bộ rủi ro khi chạy các workload của bên thứ ba trên một VPS. Nhiệm vụ hẹp hơn của chúng là ngăn các URL chiều đi do người dùng cung cấp âm thầm chạm tới các địa chỉ nội bộ, trừ khi quyền truy cập mạng riêng được bật một cách tường minh.
 
@@ -56,7 +56,7 @@ Hãy xem có bao nhiêu cách một địa chỉ vẫn có thể trỏ tới loo
 - Các dạng mã hóa NAT64 (`64:ff9b::/96`) và 6to4 (`2002::/16`) có nhúng bit IPv4 bên trong;
 - Dải địa chỉ CGNAT (`100.64.0.0/10`), `0.0.0.0/8` ("this network"), và IPv6 unique-local (`fc00::/7`) hoặc link-local (`fe80::/10`).
 
-Thay vì so khớp các mẫu văn bản, Nitrobase phân tích chuỗi IPv4 thành bốn byte và mở rộng chuỗi IPv6—bao gồm dạng rút gọn `::`, phần đuôi IPv4 nhúng, và `%zone` ID—thành tám hextet 16-bit. Mọi địa chỉ IPv4 được nhúng bên trong các định dạng chuyển tiếp cũng được trích xuất và đối chiếu với các dải CIDR IPv4 bị chặn.
+Thay vì so khớp các mẫu văn bản, Nitrobase phân tích chuỗi IPv4 thành bốn byte và mở rộng chuỗi IPv6 (bao gồm dạng rút gọn `::`, phần đuôi IPv4 nhúng, và `%zone` ID) thành tám hextet 16-bit. Mọi địa chỉ IPv4 được nhúng bên trong các định dạng chuyển tiếp cũng được trích xuất và đối chiếu với các dải CIDR IPv4 bị chặn.
 
 ```text
 User hostname string
@@ -81,11 +81,11 @@ Time 0 (Save webhook):    evil.example.com  ──DNS──►  93.184.216.34 (p
 Time 1 (Send alert):      evil.example.com  ──DNS──►  127.0.0.1     (private: danger!)
 ```
 
-Đây gọi là **DNS rebinding**.
+Đây gọi là DNS rebinding.
 
 Kẻ tấn công kiểm soát authoritative nameserver của tên miền với giá trị TTL ngắn. Khi Nitrobase xác thực webhook hoặc endpoint S3 lúc lưu cấu hình, DNS trả về một IP công khai bình thường. Sau đó, khi tác vụ sao lưu hoặc thông báo được kích hoạt, DNS lại trả về `127.0.0.1` hoặc `169.254.169.254`.
 
-Một cái bẫy tương tự xảy ra với các bản ghi DNS xoay vòng: một tên miền duy nhất được cấu hình hai bản ghi A—một bản ghi công khai, một bản ghi nội bộ. Nếu bước xác thực chỉ kiểm tra `addresses[0]`, giai đoạn kết nối có thể lại chọn `addresses[1]`.
+Một cái bẫy tương tự xảy ra với các bản ghi DNS xoay vòng: một tên miền duy nhất được cấu hình hai bản ghi A (một bản ghi công khai, một bản ghi nội bộ). Nếu bước xác thực chỉ kiểm tra `addresses[0]`, giai đoạn kết nối có thể lại chọn `addresses[1]`.
 
 Nitrobase xử lý vấn đề này theo hai giai đoạn:
 
@@ -112,7 +112,7 @@ Outbound HTTP client của Nitrobase tránh dùng `fetch()` cho các host chịu
 2. **Không dùng connection pooling (`agent: false`):** Đảm bảo kiểm tra socket mới cho mỗi request để các kết nối cũ trong pool không thể tồn tại dai dẳng qua các lần thay đổi cấu hình.
 3. **Xác minh đầu bên kia của socket khi `connect`:** Kiểm tra `socket.remoteAddress` ngay khi kết nối TCP được thiết lập.
 
-Bước kiểm tra thứ ba tồn tại vì một thực tế tinh vi giữa các runtime: các JavaScript runtime thay thế (chẳng hạn lớp tương thích Node của Bun) không phải lúc nào cũng tuân thủ tùy chọn `lookup` tùy chỉnh giống như cách Node làm—một số runtime vẫn tự thực hiện phân giải DNS ở bên trong.
+Bước kiểm tra thứ ba tồn tại vì một thực tế giữa các runtime: các JavaScript runtime thay thế (chẳng hạn lớp tương thích Node của Bun) không phải lúc nào cũng tuân thủ tùy chọn `lookup` tùy chỉnh giống như cách Node làm; một số runtime vẫn tự thực hiện phân giải DNS ở bên trong.
 
 Việc xác minh `socket.remoteAddress` thực tế đã kết nối sẽ bắt được tình huống rebind ngay cả khi tầng socket bên dưới bỏ qua `pinnedLookup`, lập tức hủy socket trước khi dữ liệu HTTP kịp trao đổi:
 
@@ -143,8 +143,8 @@ Các HTTP client tiêu chuẩn như `fetch()` mặc định tự động đi the
 Nitrobase coi các redirect trên những outbound request được bảo vệ là lỗi tường minh thay vì các chặng cần đi theo:
 
 - **Không tự động redirect:** Việc sử dụng `http.request` / `https.request` đồng nghĩa với việc các phản hồi `3xx` được trả về trực tiếp và phân loại là lỗi từ chối redirect không thể thử lại.
-- **Mặc định dùng HTTPS:** Các URL `http://` thuần bị chặn trừ khi người dùng đã bật tường minh tùy chọn **mạng riêng** cho một endpoint self-hosted nội bộ.
-- **Giới hạn dung lượng đọc phản hồi:** Ngay cả một máy chủ từ xa hợp lệ cũng có thể làm cạn kiệt bộ nhớ của panel bằng cách stream hàng gigabyte dữ liệu trả về. Nitrobase giới hạn dung lượng đọc phản hồi (`maxResponseBytes`)—cắt bớt nội dung phản hồi chẩn đoán ở mức 64 KiB đối với webhook hoặc ngắt gọn các lượt tải xuống đồng bộ đám mây vượt quá giới hạn.
+- **Mặc định dùng HTTPS:** Các URL `http://` thuần bị chặn trừ khi người dùng đã bật tường minh tùy chọn mạng riêng cho một endpoint self-hosted nội bộ.
+- **Giới hạn dung lượng đọc phản hồi:** Ngay cả một máy chủ từ xa hợp lệ cũng có thể làm cạn kiệt bộ nhớ của panel bằng cách stream hàng gigabyte dữ liệu trả về. Nitrobase giới hạn dung lượng đọc phản hồi (`maxResponseBytes`), cắt bớt nội dung phản hồi chẩn đoán ở mức 64 KiB đối với webhook hoặc ngắt các lượt tải xuống đồng bộ đám mây vượt quá giới hạn.
 
 ## Nơi Nitrobase áp dụng ranh giới này
 

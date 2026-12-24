@@ -18,9 +18,9 @@ Wenn man Remote-VPS über SSH überwacht, ohne einen eigenen Agent-Daemon zu ins
 
 Auf einem einzelnen Server im Leerlauf funktioniert das. Bei einer ganzen Server-Flotte mit kurzem Polling-Intervall sorgt das Öffnen von 6 bis 8 SSH-Exec-Kanälen pro Tick jedoch für zusätzliche Latenz, verbraucht auf beiden Seiten CPU und macht partielle Ausfälle zu einem unübersichtlichen Timeout-Handling.
 
-In **Nitrobase** (`src/server/services/monitoring/commands.ts` und `parsers.ts`) führt jeder Monitoring-Tick **einen einzigen SSH-Befehl pro Server** aus – dabei werden `/proc`-Statistiken, Festplattenauslastung, Container-Health, OOM-Flags, Proxy-Netzwerkstatus und Live-Containerauslastung in einem einzigen Round-Trip erfasst, ohne jemals einen Agent zu installieren oder Container-Secrets über das Netzwerk zu ziehen.
+In Nitrobase (`src/server/services/monitoring/commands.ts` und `parsers.ts`) führt jeder Monitoring-Tick einen SSH-Befehl pro Server aus. Er erfasst `/proc`-Statistiken, Festplattenauslastung, Container-Health, OOM-Flags, Proxy-Netzwerkstatus und Live-Containerauslastung in einem einzigen Round-Trip, ohne einen Agent zu installieren oder Container-Secrets über das Netzwerk zu ziehen.
 
-So funktioniert der Single-Command-Multiplexer – und das sind fünf subtile Linux- und Docker-Fallen, die deine Messwerte stillschweigend verfälschen, wenn du sie naiv parst.
+Im Folgenden siehst du, wie der Single-Command-Multiplexer funktioniert, sowie fünf Linux- und Docker-Fallen, die deine Messwerte stillschweigend verfälschen, wenn du sie naiv parst.
 
 ## 1. Collectors in einen einzigen SSH-Round-Trip multiplexen
 
@@ -49,12 +49,12 @@ printf '\n@@nitrobase-collector %s\n' containers
 
 Zwei kleine Details machen diesen Ansatz in der Produktion robust:
 
-- **Subshell-Isolation `( ... ) 2>/dev/null`:** Wenn Docker auf einem frisch eingerichteten VPS noch nicht installiert ist (`command -v docker || exit 0`) oder keine Container laufen (`[ -n "$ids" ] || exit 0`), beendet sich nur diese eine Subshell – die `/proc`-Metriken des Hosts kommen trotzdem vollständig in derselben SSH-Antwort an.
-- **Zweistufiges Marker-Parsing (`splitCollectorOutput` + `splitSections`):** Jeder Parser ist pure und defensiv aufgebaut – unbekannte Zeilen werden übersprungen und fehlende Felder werden zu `null`, anstatt eine Exception zu werfen und den gesamten Tick zu verwerfen.
+- **Subshell-Isolation `( ... ) 2>/dev/null`:** Wenn Docker auf einem frisch eingerichteten VPS noch nicht installiert ist (`command -v docker || exit 0`) oder keine Container laufen (`[ -n "$ids" ] || exit 0`), beendet sich nur diese eine Subshell, während die `/proc`-Metriken des Hosts trotzdem vollständig in derselben SSH-Antwort ankommen.
+- **Zweistufiges Marker-Parsing (`splitCollectorOutput` + `splitSections`):** Jeder Parser ist pure und defensiv aufgebaut. Unbekannte Zeilen werden übersprungen und fehlende Felder werden zu `null`, anstatt eine Exception zu werfen und den gesamten Tick zu verwerfen.
 
 ## 2. Fünf Linux-`/proc`-, `df`- und Docker-Fallen, in die naive Parser tappen
 
-`/proc` direkt auszulesen ist deutlich sauberer, als die von der Locale abhängige Ausgabe von `top` oder `free` zu scrapen, doch rohe Kernel-Zähler haben ihre Tücken:
+`/proc` direkt auszulesen ist sauberer, als die von der Locale abhängige Ausgabe von `top` oder `free` zu scrapen, doch rohe Kernel-Zähler haben ihre Tücken:
 
 ### Falle 1: Doppelzählung von `guest`-CPU-Jiffies in `/proc/stat`
 
@@ -64,7 +64,7 @@ Die erste `cpu `-Zeile in `/proc/stat` enthält bis zu 10 numerische Felder:
 user  nice  system  idle  iowait  irq  softirq  steal  [guest  guest_nice]
 ```
 
-Summierst du alle 10 Felder für `total`, stimmt die CPU-Auslastung auf virtualisierten Hosts nicht – denn Linux **rechnet `guest` und `guest_nice` bereits in `user` und `nice` mit ein**.
+Summierst du alle 10 Felder für `total`, stimmt die CPU-Auslastung auf virtualisierten Hosts nicht, weil Linux `guest` und `guest_nice` bereits in `user` und `nice` mit einrechnet.
 
 `parseCpuStat()` schneidet strikt auf die ersten 8 Spalten zu (`fields.slice(0, 8)`) und berechnet `idle = fields[3] + (fields[4] ?? 0)` (`idle + iowait`). Zwischen zwei Ticks schützt `cpuPercent()` zudem vor Zähler-Resets nach einem Reboot (`if (total <= 0 || idle < 0) return null`).
 
@@ -76,7 +76,7 @@ Linux nutzt freien RAM aggressiv für Page-Cache und Buffer. Berechnet man `MemT
 
 ### Falle 3: Doppelzählung von Docker-Traffic in `/proc/net/dev`
 
-Jedes Paket, das einen Container erreicht, durchläuft die Host-NIC (`eth0`/`ens3`) **und** eine Docker-Bridge (`docker0`/`br-*`) **und** ein `veth*`-Paar. Summiert man einfach jedes Interface in `/proc/net/dev`, wird die zwei- bis dreifache tatsächliche Server-Bandbreite gemeldet.
+Jedes Paket, das einen Container erreicht, durchläuft die Host-NIC (`eth0`/`ens3`), eine Docker-Bridge (`docker0`/`br-*`) und ein `veth*`-Paar. Summiert man einfach jedes Interface in `/proc/net/dev`, wird die zwei- bis dreifache tatsächliche Server-Bandbreite gemeldet.
 
 `parseNetDev()` filtert `ignorePrefixes` (Loopback `lo`, Docker-Bridges und `veth*`-Interfaces) heraus, bevor `rx` (Spalte 0) und `tx` (Spalte 8) summiert werden, und `rate()` gibt `null` zurück, wenn ein Zähler überläuft oder zurückgesetzt wird (`delta < 0`).
 
@@ -84,20 +84,20 @@ Jedes Paket, das einen Container erreicht, durchläuft die Host-NIC (`eth0`/`ens
 
 Auf einem Docker-Host liefert `df -kPT` Pseudo-Dateisysteme (`tmpfs`, `overlay`, `squashfs`), Container-Mounts sowie exakt dasselbe Root-Blockgerät per Bind-Mount unter mehreren Pfaden (etwa `/etc/hosts` oder Container-Volumes).
 
-`parseDf()` verwirft Pseudo-Dateisysteme sowie ignorierte Mount-Präfixe (`isReportedMount()`) und dedupliziert identische zugrundeliegende Dateisysteme – dabei bleibt nur der **kürzeste Mount-Pfad** (z. B. `/`) erhalten, sodass eine volle Festplatte nicht fünf doppelte Alerts auslöst.
+`parseDf()` verwirft Pseudo-Dateisysteme sowie ignorierte Mount-Präfixe (`isReportedMount()`) und dedupliziert identische zugrundeliegende Dateisysteme, indem nur der kürzeste Mount-Pfad (z. B. `/`) erhalten bleibt, sodass eine volle Festplatte nicht fünf doppelte Alerts auslöst.
 
 ### Falle 5: Versehentliches Leaken von Container-Secrets über `docker inspect`
 
-Ein einfaches `docker inspect $ids` liefert bei jedem einzelnen Monitoring-Tick die komplette JSON-Konfiguration jedes Containers zurück – einschließlich `.Config.Env` mit sämtlichen Datenbankpasswörtern, API-Keys und JWT-Secrets auf dem Server.
+Ein einfaches `docker inspect $ids` liefert bei jedem einzelnen Monitoring-Tick die komplette JSON-Konfiguration jedes Containers zurück, einschließlich `.Config.Env` mit sämtlichen Datenbankpasswörtern, API-Keys und JWT-Secrets auf dem Server.
 
-Stattdessen fragt `INSPECT_FORMAT` **ausschließlich** tabulatorgetrennte Betriebsfelder ab:
+Stattdessen fragt `INSPECT_FORMAT` *ausschließlich* tabulatorgetrennte Betriebsfelder ab:
 
 ```text
 {{.Name}}  <app-label>  <service-label>  {{.State.Status}}  {{.State.Health.Status}}
 {{.RestartCount}}  <compose-project>  {{.State.OOMKilled}}  {{.State.ExitCode}}
 ```
 
-Umgebungsvariablen und Secrets der Container verlassen den Remote-VPS während des Monitorings erst gar nicht.
+Umgebungsvariablen und Secrets der Container verlassen den Remote-VPS während des Monitorings nicht.
 
 ## Meine Checkliste für agentenloses SSH-Monitoring
 
@@ -107,6 +107,6 @@ Umgebungsvariablen und Secrets der Container verlassen den Remote-VPS während d
 - [ ] `lo`, Docker-Bridges und `veth*` in `/proc/net/dev` ausschließen und per Bind-Mount eingebundene Geräte in `df -kPT` auf ihren kürzesten Mount-Pfad deduplizieren
 - [ ] Eine explizite Allowlist für `docker inspect --format` verwenden, damit `.Config.Env`-Secrets niemals über das Monitoring-Netzwerk übertragen werden
 
-Man braucht auf jedem VPS keinen schwergewichtigen Monitoring-Agent, um zuverlässig CPU-, Speicher-, Festplatten-, Netzwerk- und Container-Health-Daten zu erhalten – es genügt ein gut strukturierter SSH-Befehl mit Parsern, die respektieren, wie Linux seine Zähler tatsächlich meldet.
+Ein strukturierter SSH-Befehl und Parser, die die Linux-Kernel-Zähler richtig behandeln, liefern CPU-, Speicher-, Festplatten-, Netzwerk- und Container-Health-Daten, ohne einen Monitoring-Agent auf jedem VPS zu installieren.
 
 Nitrobase-Quellcode: [https://github.com/AydenGroup/nitrobase](https://github.com/AydenGroup/nitrobase)

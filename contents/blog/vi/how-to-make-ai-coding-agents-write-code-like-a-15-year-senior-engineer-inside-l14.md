@@ -15,18 +15,18 @@ featured: false
 draft: false
 ---
 
-Nếu bạn sử dụng các AI coding agent hằng ngày — Claude Code, Cursor, Codex, GitHub Copilot hay Windsurf — hẳn bạn đã gặp đi gặp lại cùng một kiểu lỗi quen thuộc:
+Nếu bạn sử dụng các AI coding agent hằng ngày (Claude Code, Cursor, Codex, GitHub Copilot hay Windsurf), hẳn bạn đã gặp đi gặp lại cùng một kiểu lỗi quen thuộc:
 
 - Bạn yêu cầu một tính năng nhỏ, nhưng agent lại tự nghĩ ra ba tầng abstraction mà chẳng ai nhờ.
-- Một bài test bị fail, và agent âm thầm làm yếu assertion hoặc mock bỏ luôn phần unit đang được test chỉ để báo cáo "mọi test đều pass".
+- Một bài test bị fail, và agent làm yếu assertion hoặc mock bỏ luôn phần unit đang được test chỉ để báo cáo "mọi test đều pass".
 - Một đợt refactor đụng vào helper dùng chung và âm thầm làm hỏng hai tính năng khác vì chẳng ai kiểm tra các caller.
 - Lỗi biến mất trong các block `catch` rỗng, `any` lọt qua bộ kiểm tra kiểu (type checker), còn những đoạn code xóa dở lại tồn tại dai dẳng dưới dạng các wrapper không ai dùng.
 
 Những chỉ dẫn chung chung như *"hãy viết code sạch, dễ bảo trì"* không thể ngăn được bất kỳ điều nào ở trên. Agent cần những quy tắc cụ thể và có thể kiểm chứng được.
 
-Đó là lý do **[15y-senior-coding-standards](https://github.com/dkgking/15y-senior-coding-standards)** thu hút sự chú ý của tôi. Được đúc kết từ hơn 15 năm làm kỹ sư phần mềm và đóng gói dưới dạng một **Agent Skill** mã nguồn mở, đây là bộ quy tắc không phụ thuộc ngôn ngữ (language-agnostic) hướng dẫn AI coding agent **cách thiết kế, viết, chỉnh sửa, kiểm thử và báo cáo về code** trên TypeScript, Go, Rust, Python, Java/Kotlin, C#, PHP, Swift, Dart/Flutter, C/C++, SQL, Shell cũng như các UI framework hiện đại.
+[15y-senior-coding-standards](https://github.com/dkgking/15y-senior-coding-standards) là một Agent Skill mã nguồn mở được đúc kết từ hơn 15 năm làm kỹ sư phần mềm. Đây là bộ quy tắc không phụ thuộc ngôn ngữ (language-agnostic) hướng dẫn AI coding agent cách thiết kế, viết, chỉnh sửa, kiểm thử và báo cáo về code trên TypeScript, Go, Rust, Python, Java/Kotlin, C#, PHP, Swift, Dart/Flutter, C/C++, SQL, Shell cũng như các UI framework hiện đại.
 
-Dưới đây là những điểm khiến thiết kế của nó nổi bật hơn hẳn các mẫu `.cursorrules` hay `CLAUDE.md` thông thường.
+Sáu lựa chọn thiết kế sau khiến nó khác biệt với các mẫu `.cursorrules` hay `CLAUDE.md` thông thường.
 
 ---
 
@@ -52,10 +52,10 @@ Thay vì nhồi nhét hàng nghìn dòng vào một file chỉ dẫn duy nhất 
 
 Một lý do khiến lập trình viên bỏ ngang các bộ quy chuẩn viết code khắt khe là vì chúng trở nên gượng gạo khi bạn chỉ viết một script migration dùng một lần hay một bản prototype trong 30 phút.
 
-Mục 0 (§0) của `SKILL.md` giải quyết gọn gàng vấn đề này bằng cách yêu cầu agent phải khai báo chế độ ngay từ đầu:
+Mục 0 (§0) của `SKILL.md` giải quyết vấn đề này bằng cách yêu cầu agent phải khai báo chế độ ngay từ đầu:
 
-- **Production (mặc định):** Code sản phẩm, service và thư viện. Mọi quy tắc đều được áp dụng — TDD, tách biệt rõ ràng business logic và I/O, nền tảng mở rộng (scalability) chuẩn chỉnh và kiểm chứng đầy đủ.
-- **Lightweight:** Script chạy một lần, PoC, spike và các công cụ CLI nhỏ. Các yêu cầu về registry, thiết kế mở rộng và TDD được nới lỏng — **nhưng các quy tắc an toàn tuyệt đối không được bỏ qua**: kiểu dữ liệu chặt chẽ, không nuốt lỗi, vòng lặp/retry có giới hạn, timeout cho mọi I/O, xử lý tiền tệ/thời gian an toàn, secret chỉ lấy từ biến môi trường, độ sâu lồng nhau của luồng điều khiển (control-flow nesting) <= 2 và kỷ luật của agent vẫn là bắt buộc.
+- **Production (mặc định):** Code sản phẩm, service và thư viện. Mọi quy tắc đều được áp dụng: TDD, tách biệt business logic và I/O, nền tảng mở rộng (scalability) và kiểm chứng đầy đủ.
+- **Lightweight:** Script chạy một lần, PoC, spike và các công cụ CLI nhỏ. Các yêu cầu về registry, thiết kế mở rộng và TDD được nới lỏng, nhưng các quy tắc an toàn vẫn bắt buộc: kiểu dữ liệu chặt chẽ, không nuốt lỗi, vòng lặp/retry có giới hạn, timeout cho mọi I/O, xử lý tiền tệ/thời gian an toàn, secret chỉ lấy từ biến môi trường, độ sâu lồng nhau của luồng điều khiển (control-flow nesting) <= 2 và kỷ luật của agent.
 
 Nếu code ở chế độ Lightweight về sau được đưa lên production, quy tắc nêu rất rõ: phải refactor nó đạt chuẩn Production trước đã.
 
@@ -63,11 +63,11 @@ Nếu code ở chế độ Lightweight về sau được đưa lên production, 
 
 ## 3. Khả năng mở rộng mà không Over-Engineering
 
-Các AI agent rất thích đẻ ra `IUserServiceFactoryImpl` cho một class mà cả đời chỉ có đúng một implementation. Skill này vạch ra một ranh giới rạch ròi:
+Các AI agent rất thích đẻ ra `IUserServiceFactoryImpl` cho một class mà cả đời chỉ có đúng một implementation. Skill này vạch ra một ranh giới rõ ràng:
 
-- *Chỉ* xây dựng **Registry / Strategy pattern ngay từ đầu** cho những khái niệm vốn dĩ có nhiều biến thể: OAuth provider, cổng thanh toán, đơn vị vận chuyển, storage backend, database driver, kênh thông báo, AI provider, parser hoặc chiến lược định giá.
-- **Không tạo interface, factory hay registry** cho các domain service hoặc helper chỉ có một implementation duy nhất.
-- **Quy tắc một dòng:** Việc thêm một biến thể mới chỉ được phép tốn **một file implementation mới + một dòng đăng ký**, hoàn toàn không phải sửa rải rác qua các câu lệnh `switch` không liên quan:
+- *Chỉ* xây dựng Registry / Strategy pattern ngay từ đầu cho những khái niệm vốn có nhiều biến thể: OAuth provider, cổng thanh toán, đơn vị vận chuyển, storage backend, database driver, kênh thông báo, AI provider, parser hoặc chiến lược định giá.
+- Không tạo interface, factory hay registry cho các domain service hoặc helper chỉ có một implementation duy nhất.
+- **Quy tắc một dòng:** Việc thêm một biến thể mới chỉ tốn một file implementation mới cộng một dòng đăng ký, không phải sửa rải rác qua các câu lệnh `switch` không liên quan:
 
 ```ts
 // auth/providers/registry.ts
@@ -82,7 +82,7 @@ export const providers = {
 export type ProviderId = keyof typeof providers;
 ```
 
-Mỗi registry đều đi kèm một **bộ contract test dùng chung** mà mọi implementation phải vượt qua trước khi được đăng ký.
+Mỗi registry đều đi kèm một bộ contract test dùng chung mà mọi implementation phải vượt qua trước khi được đăng ký.
 
 ---
 
@@ -102,19 +102,19 @@ Rất nhiều sự cố trên production bắt nguồn từ những lỗi dễ �
 
 Mục 11 (`Changing shared code`) là một trong những phần thực tế nhất của skill này. Bất cứ khi nào agent chỉnh sửa, đổi tên hoặc xóa code dùng chung, nó bắt buộc phải:
 
-1. **Tìm toàn bộ caller và tham chiếu** — bao gồm các câu lệnh import, re-export, dynamic registry key, SQL, template, file cấu hình và CI script.
+1. **Tìm toàn bộ caller và tham chiếu**, bao gồm các câu lệnh import, re-export, dynamic registry key, SQL, template, file cấu hình và CI script.
 2. **Liệt kê tất cả tính năng bị ảnh hưởng** trong kế hoạch trước khi bắt tay vào sửa.
 3. **Viết characterisation test trước** nếu hành vi hiện tại chưa có độ phủ test.
 4. **Chạy test cho mọi tính năng bị ảnh hưởng**, chứ không chỉ tính năng mới.
-5. **Dọn dẹp triệt để khi xóa bỏ** — xóa sạch các helper, type, mock, fixture, biến môi trường và tài liệu bị mồ côi, không để lại bất kỳ cảnh báo unused-code nào.
+5. **Dọn dẹp triệt để khi xóa bỏ:** xóa sạch các helper, type, mock, fixture, biến môi trường và tài liệu bị mồ côi, không để lại cảnh báo unused-code nào.
 
 ---
 
 ## 6. Kỷ luật của Agent: Ngăn chặn AI tự phá hoại
 
-Đây có lẽ là phần mang lại giá trị đòn bẩy cao nhất trong toàn bộ repository (§14). Nó nhắm thẳng vào những lỗi tệ hại nhất của các coding agent tự hành:
+Mục 14 (§14) nhắm thẳng vào những lỗi tệ hại nhất của các coding agent tự hành:
 
-- **Không bao giờ sửa, làm yếu, bỏ qua hoặc xóa một bài test chỉ để nó pass.** Nếu nghi ngờ bài test bị sai, hãy dừng lại và giải thích — chỉ sửa đổi khi có sự đồng ý của con người.
+- **Không bao giờ sửa, làm yếu, bỏ qua hoặc xóa một bài test chỉ để nó pass.** Nếu nghi ngờ bài test bị sai, hãy dừng lại và giải thích, chỉ sửa đổi khi có sự đồng ý của con người.
 - **Không bao giờ giả mạo thành công:** Không hardcode kết quả kỳ vọng, không mock bỏ chính phần logic đang cần test, không xử lý đặc biệt (special-case) cho dữ liệu test ngay trong code production.
 - **Dừng lại sau 2–3 lần thử thất bại** với cùng một vấn đề. Báo cáo lại những gì đã thử, những gì quan sát được và các giả thuyết của bạn thay vì tiếp tục cày nát repo.
 - **Không bao giờ tuyên bố "xong" khi chưa chạy kiểm chứng.** Xong nghĩa là mọi bước kiểm tra trong danh sách 15 mục của §15 (build, formatter, linter, type checker, toàn bộ bộ test liên quan) đều đã thực sự được chạy và pass.

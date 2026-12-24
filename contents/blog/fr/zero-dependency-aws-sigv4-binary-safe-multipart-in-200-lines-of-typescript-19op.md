@@ -14,25 +14,25 @@ featured: false
 draft: false
 ---
 
-Intégrer `@aws-sdk/client-s3` dans un plan de contrôle auto-hébergé uniquement pour vérifier la connexion à un bucket S3 fait partie de ces choix de dépendances qui vous coûtent discrètement des mégaoctets de `node_modules`, des builds Docker plus lents et du bruit transitif dans la chaîne d'approvisionnement.
+Intégrer `@aws-sdk/client-s3` dans un plan de contrôle auto-hébergé uniquement pour vérifier la connexion à un bucket S3 ajoute des mégaoctets de `node_modules`, des builds Docker plus lents et du bruit transitif dans la chaîne d'approvisionnement.
 
-Dans **Nitrobase**, les transferts d'objets en masse passent déjà par `rclone`. Tout ce que le plan de contrôle Node.js doit faire par lui-même, c'est :
+Dans Nitrobase, les transferts d'objets en masse passent déjà par `rclone`. Tout ce que le plan de contrôle Node.js doit faire par lui-même, c'est :
 
 1. Signer une requête `ListBuckets` sans corps pour tester un endpoint compatible S3 (AWS S3, Cloudflare R2, MinIO, Backblaze B2).
 2. Construire et analyser des charges utiles `multipart/form-data` sûres pour les données binaires lors de la communication avec des API de synchronisation cloud (telles que les exports et le stockage Appwrite).
 
 Plutôt que d'installer un SDK, Nitrobase implémente ces deux mécanismes dans deux petits modules sans aucune dépendance, en utilisant uniquement `node:crypto` et `Buffer` :
 
-- [`src/server/services/cloud-sync/sigv4.ts`](https://github.com/AydenGroup/nitrobase/blob/main/src/server/services/cloud-sync/sigv4.ts) (**97 lignes**)
-- [`src/server/services/cloud-sync/multipart.ts`](https://github.com/AydenGroup/nitrobase/blob/main/src/server/services/cloud-sync/multipart.ts) (**112 lignes**)
+- [`src/server/services/cloud-sync/sigv4.ts`](https://github.com/AydenGroup/nitrobase/blob/main/src/server/services/cloud-sync/sigv4.ts) (97 lignes)
+- [`src/server/services/cloud-sync/multipart.ts`](https://github.com/AydenGroup/nitrobase/blob/main/src/server/services/cloud-sync/multipart.ts) (112 lignes)
 
-Voici les cas limites subtils qui font échouer en production les protocoles HTTP « simples » codés à la main — et comment ces ~200 lignes les gèrent proprement.
+Ci-dessous, les cas limites qui font échouer en production les protocoles HTTP codés à la main, et comment ces ~200 lignes les gèrent.
 
 ---
 
 ## 1. AWS SigV4 en 97 lignes (`sigv4.ts`)
 
-Sur le papier, AWS Signature Version 4 est simple — hacher la requête canonique, construire un `StringToSign`, dériver une clé de signature HMAC-SHA256 en 4 étapes et attacher l'en-tête `Authorization` — mais deux détails font trébucher presque toutes les premières implémentations :
+Sur le papier, AWS Signature Version 4 est simple (hacher la requête canonique, construire un `StringToSign`, dériver une clé de signature HMAC-SHA256 en 4 étapes et attacher l'en-tête `Authorization`), mais deux détails font trébucher presque toutes les premières implémentations :
 
 ### Piège A : `encodeURIComponent` n'est pas conforme à la RFC 3986
 
@@ -46,7 +46,7 @@ const encode = (value: string) =>
   );
 ```
 
-Les paramètres de requête sont encodés individuellement et triés de manière déterministe par clé — puis par valeur lorsque les clés se répètent — avant d'être joints avec `&`.
+Les paramètres de requête sont encodés individuellement et triés de manière déterministe par clé (puis par valeur lorsque les clés se répètent) avant d'être joints avec `&`.
 
 ### Piège B : dérivation de la clé de signature et horloges testables
 
@@ -62,13 +62,13 @@ const signingKey = hmac(
 );
 ```
 
-Et comme la seule réponse XML S3 que Nitrobase lit dans ce flux est `ListBuckets`, `parseBucketNames()` extrait `<Bucket>...<Name>...</Name></Bucket>` en 5 lignes — sans avoir besoin d'aucune dépendance de parseur XML.
+Comme la seule réponse XML S3 que Nitrobase lit dans ce flux est `ListBuckets`, `parseBucketNames()` extrait `<Bucket>...<Name>...</Name></Bucket>` en 5 lignes, sans aucune dépendance de parseur XML.
 
 ---
 
 ## 2. `multipart/form-data` RFC 7578 sûr pour les données binaires en 112 lignes (`multipart.ts`)
 
-Lors de la migration ou de l'exportation de données depuis des fournisseurs cloud, il faut souvent à la fois **envoyer** des requêtes `multipart/form-data` et **analyser** des réponses HTTP multipart contenant des blobs binaires arbitraires.
+Lors de la migration ou de l'exportation de données depuis des fournisseurs cloud, il faut souvent à la fois envoyer des requêtes `multipart/form-data` et analyser des réponses HTTP multipart contenant des blobs binaires arbitraires.
 
 ### Piège A : la concaténation de chaînes corrompt les parties binaires
 
@@ -81,7 +81,7 @@ Convertir un `Buffer` en chaîne UTF-8 pour concaténer des en-têtes `--boundar
 
 `parseMultipart(body: Buffer, boundary: string)` parcourt les offsets bruts du `Buffer` avec `body.indexOf(delimiter)` au lieu de décoder l'ensemble de la charge utile en texte :
 
-1. Recherche `--${boundary}` et s'arrête proprement lorsque `--` suit immédiatement le délimiteur.
+1. Recherche `--${boundary}` et s'arrête lorsque `--` suit immédiatement le délimiteur.
 2. Découpe les en-têtes entre `\r\n` et `\r\n\r\n`, en ne décodant que le bloc d'en-têtes en UTF-8 et en passant les noms d'en-têtes en minuscules.
 3. Repère le marqueur `\r\n--${boundary}` suivant et renvoie `body.subarray(headerEnd + 4, next)` comme une tranche de `Buffer` sans copie pour les données de la partie.
 4. Extrait à la fois les paramètres `Content-Disposition` entre guillemets (`name="foo\"bar"`) et nus (`name=foo`) via `dispositionParam()`.

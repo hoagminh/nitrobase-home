@@ -18,9 +18,9 @@ Khi bạn giám sát các VPS từ xa qua SSH mà không cài đặt một agent
 
 Cách đó chạy ổn trên một server đang rảnh rỗi. Nhưng trên cả một dàn server với chu kỳ polling dày đặc, việc mở 6 đến 8 kênh thực thi SSH cho mỗi tick sẽ làm tăng độ trễ, đốt CPU ở cả hai phía, và biến các lỗi cục bộ thành bài toán xử lý timeout đầy rối rắm.
 
-Trong **Nitrobase** (`src/server/services/monitoring/commands.ts` và `parsers.ts`), mỗi tick giám sát chỉ chạy **duy nhất một lệnh SSH cho mỗi server**—thu thập số liệu `/proc`, dung lượng ổ đĩa, trạng thái health của container, cờ OOM, trạng thái mạng proxy và mức sử dụng tài nguyên trực tiếp của container chỉ trong một round-trip, mà không cần cài agent hay kéo các secret của container qua mạng.
+Trong Nitrobase (`src/server/services/monitoring/commands.ts` và `parsers.ts`), mỗi tick giám sát chỉ chạy một lệnh SSH cho mỗi server. Lệnh này thu thập số liệu `/proc`, dung lượng ổ đĩa, trạng thái health của container, cờ OOM, trạng thái mạng proxy và mức sử dụng tài nguyên trực tiếp của container trong một round-trip, mà không cần cài agent hay kéo các secret của container qua mạng.
 
-Dưới đây là cách bộ ghép kênh một lệnh này hoạt động, cùng năm cái bẫy tinh vi của Linux và Docker có thể âm thầm làm sai lệch số liệu nếu bạn parse một cách ngây thơ.
+Các phần sau mô tả cách bộ ghép kênh một lệnh này hoạt động, cùng năm cái bẫy của Linux và Docker có thể làm sai lệch số liệu nếu bạn parse một cách ngây thơ.
 
 ## 1. Ghép các collector vào một SSH round-trip duy nhất
 
@@ -49,12 +49,12 @@ printf '\n@@nitrobase-collector %s\n' containers
 
 Hai chi tiết nhỏ giúp cơ chế này vận hành bền bỉ trên production:
 
-- **Cô lập bằng subshell `( ... ) 2>/dev/null`:** Nếu Docker chưa được cài trên một VPS mới (`command -v docker || exit 0`), hoặc không có container nào (`[ -n "$ids" ] || exit 0`), thì chỉ riêng subshell đó thoát—các chỉ số `/proc` của máy chủ vẫn được trả về nguyên vẹn trong cùng một phản hồi SSH.
-- **Parse marker hai tầng (`splitCollectorOutput` + `splitSections`):** Mọi parser đều là hàm thuần (pure) và được viết theo hướng phòng thủ—các dòng không nhận diện được sẽ bị bỏ qua và các trường bị thiếu trở thành `null` thay vì ném lỗi làm rơi mất cả tick.
+- **Cô lập bằng subshell `( ... ) 2>/dev/null`:** Nếu Docker chưa được cài trên một VPS mới (`command -v docker || exit 0`), hoặc không có container nào (`[ -n "$ids" ] || exit 0`), thì chỉ riêng subshell đó thoát, còn các chỉ số `/proc` của máy chủ vẫn được trả về nguyên vẹn trong cùng một phản hồi SSH.
+- **Parse marker hai tầng (`splitCollectorOutput` + `splitSections`):** Mọi parser đều là hàm thuần (pure) và được viết theo hướng phòng thủ. Các dòng không nhận diện được sẽ bị bỏ qua và các trường bị thiếu trở thành `null` thay vì ném lỗi làm rơi mất cả tick.
 
 ## 2. Năm cái bẫy của Linux `/proc`, `df` và Docker dễ đánh lừa các parser đơn giản
 
-Đọc trực tiếp từ `/proc` sạch sẽ hơn nhiều so với việc scrape output phụ thuộc locale của `top` hay `free`, nhưng các bộ đếm thô của kernel cũng ẩn chứa nhiều góc khuất:
+Đọc trực tiếp từ `/proc` sạch hơn so với việc scrape output phụ thuộc locale của `top` hay `free`, nhưng các bộ đếm thô của kernel cũng ẩn chứa nhiều góc khuất:
 
 ### Bẫy 1: Đếm trùng jiffies CPU `guest` trong `/proc/stat`
 
@@ -64,7 +64,7 @@ Dòng `cpu ` đầu tiên của `/proc/stat` có tới 10 trường số:
 user  nice  system  idle  iowait  irq  softirq  steal  [guest  guest_nice]
 ```
 
-Nếu bạn cộng tất cả 10 trường để tính `total`, tỷ lệ phần trăm CPU sẽ bị sai trên các máy chủ ảo hóa—bởi vì Linux **đã tính gộp `guest` và `guest_nice` vào bên trong `user` và `nice` rồi**.
+Nếu bạn cộng tất cả 10 trường để tính `total`, tỷ lệ phần trăm CPU sẽ bị sai trên các máy chủ ảo hóa vì Linux đã tính gộp `guest` và `guest_nice` vào bên trong `user` và `nice`.
 
 `parseCpuStat()` cắt chính xác 8 cột đầu tiên (`fields.slice(0, 8)`) và tính `idle = fields[3] + (fields[4] ?? 0)` (`idle + iowait`). Giữa hai tick, `cpuPercent()` cũng kiểm tra để tránh trường hợp bộ đếm bị reset sau khi reboot (`if (total <= 0 || idle < 0) return null`).
 
@@ -76,7 +76,7 @@ Linux tận dụng triệt để phần RAM trống cho page cache và buffers. 
 
 ### Bẫy 3: Đếm trùng lưu lượng mạng Docker trong `/proc/net/dev`
 
-Mỗi gói tin đi vào container đều đi qua card mạng của host (`eth0`/`ens3`) **và** một Docker bridge (`docker0`/`br-*`) **và** một cặp interface `veth*`. Nếu cộng tổng mọi interface trong `/proc/net/dev`, băng thông báo cáo sẽ cao gấp 2 đến 3 lần băng thông thực tế của server.
+Mỗi gói tin đi vào container đều đi qua card mạng của host (`eth0`/`ens3`), một Docker bridge (`docker0`/`br-*`) và một cặp interface `veth*`. Nếu cộng tổng mọi interface trong `/proc/net/dev`, băng thông báo cáo sẽ cao gấp 2 đến 3 lần băng thông thực tế của server.
 
 `parseNetDev()` lọc bỏ `ignorePrefixes` (loopback `lo`, các Docker bridge và interface `veth*`) trước khi cộng `rx` (cột 0) và `tx` (cột 8), đồng thời `rate()` trả về `null` nếu bộ đếm bị tràn vòng (wrap) hoặc reset (`delta < 0`).
 
@@ -84,13 +84,13 @@ Mỗi gói tin đi vào container đều đi qua card mạng của host (`eth0`/
 
 Trên một Docker host, `df -kPT` trả về cả các pseudo filesystem (`tmpfs`, `overlay`, `squashfs`), các mount của container, và chính thiết bị khối gốc (root block device) được bind-mount dưới nhiều đường dẫn khác nhau (như `/etc/hosts` hoặc các volume của container).
 
-`parseDf()` loại bỏ các pseudo filesystem cũng như các tiền tố mount bị bỏ qua (`isReportedMount()`), và khử trùng lặp những filesystem nền giống hệt nhau—chỉ giữ lại **đường dẫn mount ngắn nhất** (ví dụ `/`) để một ổ đĩa bị đầy không bắn ra năm cảnh báo trùng lặp.
+`parseDf()` loại bỏ các pseudo filesystem cũng như các tiền tố mount bị bỏ qua (`isReportedMount()`), và khử trùng lặp những filesystem nền giống hệt nhau, chỉ giữ lại đường dẫn mount ngắn nhất (ví dụ `/`) để một ổ đĩa bị đầy không bắn ra năm cảnh báo trùng lặp.
 
 ### Bẫy 5: Làm rò rỉ secret của container qua `docker inspect`
 
-Việc chạy lệnh `docker inspect $ids` thông thường sẽ trả về toàn bộ cấu hình JSON của mọi container—bao gồm cả `.Config.Env` chứa toàn bộ mật khẩu database, API key và JWT secret trên server—trong mỗi tick giám sát.
+Việc chạy lệnh `docker inspect $ids` thông thường sẽ trả về toàn bộ cấu hình JSON của mọi container (bao gồm cả `.Config.Env` chứa toàn bộ mật khẩu database, API key và JWT secret trên server) trong mỗi tick giám sát.
 
-Thay vào đó, `INSPECT_FORMAT` **chỉ** yêu cầu các trường vận hành phân tách bằng dấu tab:
+Thay vào đó, `INSPECT_FORMAT` *chỉ* yêu cầu các trường vận hành phân tách bằng dấu tab:
 
 ```text
 {{.Name}}  <app-label>  <service-label>  {{.State.Status}}  {{.State.Health.Status}}
@@ -107,6 +107,6 @@ Các biến môi trường và secret của container thậm chí không bao gi�
 - [ ] Loại trừ `lo`, các Docker bridge và `veth*` trong `/proc/net/dev`, đồng thời khử trùng lặp các thiết bị bind-mount trong `df -kPT` về đường dẫn mount ngắn nhất của chúng
 - [ ] Dùng allowlist tường minh cho `docker inspect --format` để các secret trong `.Config.Env` không bao giờ đi qua đường truyền giám sát
 
-Bạn không cần phải cài một monitoring agent nặng nề lên mọi VPS chỉ để lấy số liệu CPU, bộ nhớ, ổ đĩa, mạng và trạng thái container đáng tin cậy—bạn chỉ cần một lệnh SSH có cấu trúc tốt cùng các parser tôn trọng đúng cách Linux thực sự báo cáo các bộ đếm của mình.
+Bạn không cần cài một monitoring agent lên mọi VPS để lấy số liệu CPU, bộ nhớ, ổ đĩa, mạng và trạng thái container đáng tin cậy; một lệnh SSH có cấu trúc tốt cùng các parser đọc đúng bộ đếm của Linux là đủ.
 
 Mã nguồn Nitrobase: [https://github.com/AydenGroup/nitrobase](https://github.com/AydenGroup/nitrobase)

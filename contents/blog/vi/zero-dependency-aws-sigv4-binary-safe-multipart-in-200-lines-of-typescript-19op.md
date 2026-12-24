@@ -14,25 +14,25 @@ featured: false
 draft: false
 ---
 
-Việc kéo `@aws-sdk/client-s3` vào một control plane tự host chỉ để kiểm tra kết nối S3 bucket là một trong những quyết định về dependency âm thầm ngốn thêm hàng megabyte `node_modules`, làm chậm quá trình build Docker và kéo theo hàng loạt nhiễu chuỗi cung ứng (supply-chain) bắc cầu.
+Việc kéo `@aws-sdk/client-s3` vào một control plane tự host chỉ để kiểm tra kết nối S3 bucket ngốn thêm hàng megabyte `node_modules`, làm chậm quá trình build Docker và kéo theo hàng loạt nhiễu chuỗi cung ứng (supply-chain) bắc cầu.
 
-Trong **Nitrobase**, việc truyền tải object khối lượng lớn vốn đã đi qua `rclone`. Tất cả những gì control plane Node.js cần tự xử lý chỉ là:
+Trong Nitrobase, việc truyền tải object khối lượng lớn vốn đã đi qua `rclone`. Tất cả những gì control plane Node.js cần tự xử lý chỉ là:
 
 1. Ký một request `ListBuckets` không có body để kiểm thử endpoint tương thích S3 (AWS S3, Cloudflare R2, MinIO, Backblaze B2).
 2. Tạo và phân tích (parse) các payload `multipart/form-data` an toàn nhị phân khi giao tiếp với các API đồng bộ đám mây (như export và storage của Appwrite).
 
 Thay vì cài đặt cả một SDK, Nitrobase triển khai cả hai tác vụ này trong hai module nhỏ, không phụ thuộc ngoài, chỉ sử dụng `node:crypto` và `Buffer`:
 
-- [`src/server/services/cloud-sync/sigv4.ts`](https://github.com/AydenGroup/nitrobase/blob/main/src/server/services/cloud-sync/sigv4.ts) (**97 dòng**)
-- [`src/server/services/cloud-sync/multipart.ts`](https://github.com/AydenGroup/nitrobase/blob/main/src/server/services/cloud-sync/multipart.ts) (**112 dòng**)
+- [`src/server/services/cloud-sync/sigv4.ts`](https://github.com/AydenGroup/nitrobase/blob/main/src/server/services/cloud-sync/sigv4.ts) (97 dòng)
+- [`src/server/services/cloud-sync/multipart.ts`](https://github.com/AydenGroup/nitrobase/blob/main/src/server/services/cloud-sync/multipart.ts) (112 dòng)
 
-Dưới đây là những trường hợp biên tinh vi khiến các giao thức HTTP tự viết tưởng chừng "đơn giản" dễ gặp lỗi trên production — và cách ~200 dòng code này xử lý chúng gọn gàng.
+Các phần sau trình bày những trường hợp biên khiến các bản triển khai giao thức HTTP tự viết dễ gặp lỗi trên production, và cách ~200 dòng code này xử lý chúng.
 
 ---
 
 ## 1. AWS SigV4 trong 97 dòng (`sigv4.ts`)
 
-Về mặt khái niệm, AWS Signature Version 4 khá thẳng thắn — băm canonical request, dựng chuỗi `StringToSign`, dẫn xuất khóa ký HMAC-SHA256 qua 4 bước rồi gắn header `Authorization` — nhưng có hai chi tiết nhỏ khiến hầu như mọi bản triển khai đầu tay đều vấp phải:
+Về mặt khái niệm, AWS Signature Version 4 khá thẳng thắn (băm canonical request, dựng chuỗi `StringToSign`, dẫn xuất khóa ký HMAC-SHA256 qua 4 bước rồi gắn header `Authorization`), nhưng có hai chi tiết nhỏ khiến hầu như mọi bản triển khai đầu tay đều vấp phải:
 
 ### Cạm bẫy A: `encodeURIComponent` không tuân thủ RFC 3986
 
@@ -46,7 +46,7 @@ const encode = (value: string) =>
   );
 ```
 
-Các tham số truy vấn được mã hóa riêng lẻ và sắp xếp nhất quán theo key — và theo value nếu key bị lặp lại — trước khi nối bằng `&`.
+Các tham số truy vấn được mã hóa riêng lẻ và sắp xếp nhất quán theo key (và theo value nếu key bị lặp lại) trước khi nối bằng `&`.
 
 ### Cạm bẫy B: Dẫn xuất khóa ký và khả năng kiểm thử thời gian
 
@@ -62,13 +62,13 @@ const signingKey = hmac(
 );
 ```
 
-Và vì phản hồi S3 XML duy nhất mà Nitrobase đọc trong luồng này là `ListBuckets`, `parseBucketNames()` trích xuất `<Bucket>...<Name>...</Name></Bucket>` chỉ trong 5 dòng — không cần bất kỳ thư viện XML parser nào.
+Vì phản hồi S3 XML duy nhất mà Nitrobase đọc trong luồng này là `ListBuckets`, `parseBucketNames()` trích xuất `<Bucket>...<Name>...</Name></Bucket>` trong 5 dòng mà không cần thư viện XML parser nào.
 
 ---
 
 ## 2. `multipart/form-data` chuẩn RFC 7578 an toàn nhị phân trong 112 dòng (`multipart.ts`)
 
-Khi di chuyển (migrate) hoặc xuất dữ liệu từ các nhà cung cấp đám mây, bạn thường phải vừa **gửi** request `multipart/form-data` vừa **phân tích** HTTP response dạng multipart chứa các khối dữ liệu nhị phân bất kỳ.
+Khi di chuyển (migrate) hoặc xuất dữ liệu từ các nhà cung cấp đám mây, bạn thường phải vừa gửi request `multipart/form-data` vừa phân tích HTTP response dạng multipart chứa các khối dữ liệu nhị phân bất kỳ.
 
 ### Cạm bẫy A: Nối chuỗi làm hỏng dữ liệu nhị phân
 
@@ -81,7 +81,7 @@ Việc chuyển đổi `Buffer` sang chuỗi UTF-8 để nối các header `--bo
 
 `parseMultipart(body: Buffer, boundary: string)` quét trực tiếp các offset của `Buffer` thô bằng `body.indexOf(delimiter)` thay vì giải mã toàn bộ payload thành văn bản:
 
-1. Tìm `--${boundary}` và dừng lại gọn gàng khi thấy `--` theo ngay sau dấu phân cách.
+1. Tìm `--${boundary}` và dừng lại khi thấy `--` theo ngay sau dấu phân cách.
 2. Cắt phần header nằm giữa `\r\n` và `\r\n\r\n`, chỉ giải mã khối header thành UTF-8 và chuyển tên key của header về chữ thường.
 3. Tìm mốc `\r\n--${boundary}` tiếp theo và trả về `body.subarray(headerEnd + 4, next)` như một lát cắt `Buffer` không sao chép (zero-copy) cho payload của phần đó.
 4. Trích xuất cả tham số `Content-Disposition` có dấu ngoặc kép (`name="foo\"bar"`) lẫn không ngoặc kép (`name=foo`) thông qua `dispositionParam()`.

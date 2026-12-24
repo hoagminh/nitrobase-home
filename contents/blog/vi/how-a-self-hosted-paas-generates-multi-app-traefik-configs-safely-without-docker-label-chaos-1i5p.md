@@ -18,13 +18,13 @@ Hầu hết các hệ thống Docker trên một server đơn lẻ đều cấu 
 
 Nhưng một khi bạn xây dựng một PaaS self-hosted chạy nhiều ứng dụng, container label lại trở thành gánh nặng:
 
-- Một file Compose do người dùng cung cấp có thể khai báo các label trùng tên—hoặc chiếm quyền điều khiển—tên router hay middleware của một ứng dụng khác.
+- Một file Compose do người dùng cung cấp có thể khai báo các label trùng tên hoặc chiếm quyền điều khiển tên router hay middleware của một ứng dụng khác.
 - Việc thêm domain, bật/tắt HTTPS, hoặc chuyển một hostname ra sau Cloudflare Tunnel buộc bạn phải tạo lại các container ứng dụng đang chạy chỉ để sửa một label.
-- Những tình huống biên tinh vi—như redirect `/` mà không làm hỏng các API `POST /`, hoặc chặn mặc định (fail closed) khi thiếu thông tin xác thực Basic Auth—rất khó diễn đạt sạch sẽ bằng các chuỗi label phẳng.
+- Những tình huống biên (như redirect `/` mà không làm hỏng các API `POST /`, hoặc chặn mặc định (fail closed) khi thiếu thông tin xác thực Basic Auth) rất khó diễn đạt sạch sẽ bằng các chuỗi label phẳng.
 
-Trong **Nitrobase**, việc định tuyến (routing) của Traefik không bao giờ dựa vào container label của người dùng. Thay vào đó, mỗi ứng dụng đều có một file **file-provider YAML** được tạo riêng (`app-<appKey>.yml`), xây dựng bởi một pipeline TypeScript thuần, đã được viết unit test đầy đủ qua `src/server/services/templates/route-auth.ts` và `src/server/services/templates/traefik-dynamic.ts`.
+Trong Nitrobase, việc định tuyến (routing) của Traefik không bao giờ dựa vào container label của người dùng. Mỗi ứng dụng đều có một file file-provider YAML được tạo riêng (`app-<appKey>.yml`), xây dựng bởi một pipeline TypeScript thuần, đã được viết unit test đầy đủ qua `src/server/services/templates/route-auth.ts` và `src/server/services/templates/traefik-dynamic.ts`.
 
-Dưới đây là cách pipeline này biến đổi một template manifest và danh sách domain của ứng dụng thành cấu hình định tuyến Traefik cô lập hoàn toàn.
+Pipeline này biến đổi một template manifest và danh sách domain của ứng dụng thành cấu hình định tuyến Traefik cô lập qua bốn giai đoạn.
 
 ## Pipeline định tuyến 4 giai đoạn
 
@@ -48,7 +48,7 @@ Mỗi giai đoạn là một phép biến đổi thuần trên `RouteInput[]`, g
 
 ## Giai đoạn 1: Mở rộng path route và redirect gốc chỉ dành cho `GET` (`route-auth.ts`)
 
-Nhiều stack self-hosted phục vụ nhiều service nội bộ phía sau cùng một domain—ví dụ: ứng dụng chính ở `/` và trang quản trị hoặc API ở `/api` hay `/studio`.
+Nhiều stack self-hosted phục vụ nhiều service nội bộ phía sau cùng một domain, chẳng hạn ứng dụng chính ở `/` và trang quản trị hoặc API ở `/api` hay `/studio`.
 
 `withPathRoutes()` đọc `[[domains]].paths` từ template manifest và mở rộng từng route chính thành các entry `RouteInput` bổ sung dùng chung cấu hình `host` và `https`, trỏ tới `service` và `port` của từng sub-path thông qua `Host(\`...\`) && PathPrefix(\`...\`)`.
 
@@ -58,7 +58,7 @@ Trước khi mở rộng các sub-path, `withRootRedirects()` gắn các khai b�
 rule: "Host(`storage.example.com`) && Path(`/`) && Method(`GET`)"
 ```
 
-Tại sao lại dùng `Method('GET')` cùng `permanent: false`? Bởi vì các API chạy trên cùng domain—chẳng hạn như S3 STS—gửi request `POST /` trực tiếp tới đường dẫn gốc. Nếu redirect mọi HTTP method trên `/`, các API client sẽ hỏng; giới hạn redirect chỉ cho `GET` giúp điều hướng trình duyệt sang trang console mà vẫn giữ nguyên vẹn các lời gọi API `POST /`.
+Tại sao lại dùng `Method('GET')` cùng `permanent: false`? Các API chạy trên cùng domain (chẳng hạn như S3 STS) gửi request `POST /` trực tiếp tới đường dẫn gốc. Nếu redirect mọi HTTP method trên `/`, các API client sẽ hỏng; giới hạn redirect chỉ cho `GET` giúp điều hướng trình duyệt sang trang console mà vẫn giữ nguyên vẹn các lời gọi API `POST /`.
 
 ## Giai đoạn 2: Basic Auth fail-closed và `removeHeader: true`
 
@@ -76,10 +76,10 @@ Một sai lầm phổ biến khi cấu hình reverse proxy với Cloudflare Tunn
 
 Cách làm đó tạo ra hai lỗi cùng lúc:
 
-- Bất kỳ ai phát hiện ra địa chỉ IP thật của VPS đều có thể gửi `Host: app.example.com` thẳng tới `:80` và **vượt qua hoàn toàn Cloudflare Access cùng WAF**.
+- Bất kỳ ai phát hiện ra địa chỉ IP thật của VPS đều có thể gửi `Host: app.example.com` thẳng tới `:80` và vượt qua hoàn toàn Cloudflare Access cùng WAF.
 - Nếu entrypoint `web` vẫn gắn redirect HTTPS, request HTTP thuần từ tunnel của Cloudflare đi vào `:80` sẽ bị đẩy vào vòng lặp redirect vô hạn.
 
-`servedThroughTunnel()` đánh dấu mọi tunnel host với `{ https: false, tunnel: true }`. Trong `generateTraefikDynamic()`, các route dùng tunnel chỉ bind duy nhất vào **entrypoint nội bộ `tunnel` không công khai** của Traefik—không bao giờ gắn vào `web`, không có ACME `certResolver` và cũng không có middleware redirect HTTPS.
+`servedThroughTunnel()` đánh dấu mọi tunnel host với `{ https: false, tunnel: true }`. Trong `generateTraefikDynamic()`, các route dùng tunnel chỉ bind duy nhất vào entrypoint nội bộ `tunnel` không công khai của Traefik, không bao giờ gắn vào `web`, không có ACME `certResolver` và cũng không có middleware redirect HTTPS.
 
 ## Giai đoạn 4: File YAML cô lập cho từng ứng dụng (`app-<appKey>.yml`)
 
@@ -87,7 +87,7 @@ Cuối cùng, `generateTraefikDynamic()` chuyển danh sách route đã kiểm t
 
 - **Không xung đột giữa các ứng dụng:** Mọi tên router, service và middleware đều được gắn tiền tố `app-<appKey>-` (`app-a1b2c3d4e5f6-0`, `app-a1b2c3d4e5f6-0-auth`, `app-a1b2c3d4e5f6-https-redirect`).
 - **Kiểm tra hợp lệ trước khi ghi file:** Tên miền (`assertHostname`), tra cứu container (`ROUTE_SERVICE_UNKNOWN`), cổng (`1..65535`), tiền tố đường dẫn (`/^\/[A-Za-z0-9._~\-/]*$/`), và các định danh `host + pathPrefix` trùng lặp (`ROUTE_DUPLICATE`) đều được kiểm tra kỹ trước khi ghi bất kỳ byte YAML nào.
-- **Upstream theo tên container:** Mỗi service trỏ trực tiếp tới `http://<container>:<port>` trên mạng proxy dùng chung, nhờ vậy việc đổi domain, bật Basic Auth hay chuyển sang Cloudflare Tunnel chỉ cần ghi lại file `app-<appKey>.yml`—Traefik sẽ tự động nạp lại (hot-reload) mà không cần khởi động lại bất kỳ container nào.
+- **Upstream theo tên container:** Mỗi service trỏ trực tiếp tới `http://<container>:<port>` trên mạng proxy dùng chung, nhờ vậy việc đổi domain, bật Basic Auth hay chuyển sang Cloudflare Tunnel chỉ cần ghi lại file `app-<appKey>.yml`. Traefik sẽ tự động nạp lại (hot-reload) mà không cần khởi động lại bất kỳ container nào.
 
 ## Checklist của tôi cho định tuyến Traefik đa ứng dụng bằng file-provider
 

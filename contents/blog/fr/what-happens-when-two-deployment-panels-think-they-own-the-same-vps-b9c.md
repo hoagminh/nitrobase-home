@@ -28,9 +28,9 @@ Un panneau met à jour Traefik. L'autre annule la modification. L'un supprime un
 
 Les commandes prises individuellement peuvent être correctes. L'hypothèse de propriété, elle, ne l'est pas.
 
-Ce problème a façonné le mécanisme de propriété du serveur dans **Nitrobase**.
+Ce problème a façonné le mécanisme de propriété du serveur dans Nitrobase.
 
-Nitrobase vient tout juste d'être lancé et est encore en **Beta**. L'objectif de cette fonctionnalité est modeste mais crucial : avant de modifier un VPS géré, déterminer quelle instance Nitrobase est autorisée à y intervenir — et refuser l'opération lorsque la réponse pointe ailleurs.
+Nitrobase vient tout juste d'être lancé et est encore en **Beta**. L'objectif de cette fonctionnalité est modeste mais important : avant de modifier un VPS géré, déterminer quelle instance Nitrobase est autorisée à y intervenir, et refuser l'opération lorsque la réponse pointe ailleurs.
 
 ## La version dangereuse de l'« état souhaité »
 
@@ -216,7 +216,7 @@ Il pourrait sembler plus simple de placer un label d'instance directement sur ch
 
 Nitrobase évite délibérément de s'appuyer sur cela.
 
-Les labels de volume Docker sont en pratique immuables dans le cycle de vie attendu par Compose. Les modifier peut amener Compose à demander la recréation du volume — précisément le comportement qu'une migration de propriété doit éviter lorsque le volume contient des données d'application.
+Les labels de volume Docker sont en pratique immuables dans le cycle de vie attendu par Compose. Les modifier peut amener Compose à recréer le volume, ce qui est précisément le comportement qu'une migration de propriété doit éviter lorsque le volume contient des données d'application.
 
 À la place, un volume nommé est associé à son projet Compose, et la propriété du projet est déduite du dossier de l'application et des conteneurs étiquetés.
 
@@ -227,8 +227,6 @@ Container labels -----/
 ```
 
 C'est visuellement moins direct que d'étiqueter chaque objet, mais cela évite de transformer une réparation de métadonnées en une opération de perte de données.
-
-Le système de propriété le plus sûr n'est pas celui qui possède le plus de labels. C'est celui qui ne détruit pas de données en essayant d'améliorer ses labels.
 
 ## Le nettoyage est le moment où la propriété devient concrète
 
@@ -250,7 +248,7 @@ Les ressources étrangères (`foreign`) sont refusées.
 
 Les ressources sans propriétaire enregistré exigent un parcours renforcé, réservé à l'administrateur de l'instance, ainsi qu'une phrase explicite. L'interface avertit qu'elles peuvent appartenir à un autre panneau ou être antérieures aux marqueurs de propriété.
 
-Même dans ce cas, il s'agit d'une décision de risque humaine — et non d'une preuve fabriquée par le logiciel.
+Même dans ce cas, il s'agit d'une décision de risque humaine, et non d'une preuve fabriquée par le logiciel.
 
 ## Les labels ne constituent pas une frontière de sécurité face à root
 
@@ -317,7 +315,7 @@ Cette dernière question est facile à négliger. Se connecter à une machine ne
 
 ## Le problème que cette fonctionnalité cherche à résoudre
 
-L'auto-hébergement redonne aux utilisateurs le contrôle de leurs serveurs et de leurs données. Un panneau de gestion devrait réduire les opérations répétitives sans supposer silencieusement que chaque objet visible via SSH lui appartient.
+L'auto-hébergement redonne aux utilisateurs le contrôle de leurs serveurs et de leurs données. Un panneau de gestion devrait réduire les opérations répétitives sans supposer que chaque objet visible via SSH lui appartient.
 
 Les marqueurs de propriété de Nitrobase tentent de rendre cette hypothèse explicite :
 
@@ -333,12 +331,10 @@ future operations can ask:
 “Is this actually mine to change?”
 ```
 
-Il reste encore des cas limites à tester durant la Beta — d'anciennes installations, des prises de contrôle partiellement terminées, des dossiers d'application copiés manuellement, des snapshots de serveur et la récupération après perte de l'état du plan de contrôle.
+Il reste encore des cas limites à tester durant la Beta : d'anciennes installations, des prises de contrôle partiellement terminées, des dossiers d'application copiés manuellement, des snapshots de serveur et la récupération après perte de l'état du plan de contrôle.
 
-Mais le principe que je veux préserver est simple :
+Le principe que je veux préserver est simple :
 
 > L'accès à l'infrastructure ne vaut pas propriété de l'infrastructure, et l'incertitude ne donne pas la permission de supprimer.
-
-Parfois, la fonctionnalité de déploiement la plus sûre est celle qui refuse de déployer.
 
 Code source de Nitrobase : [https://github.com/AydenGroup/nitrobase](https://github.com/AydenGroup/nitrobase)

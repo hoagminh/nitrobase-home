@@ -22,17 +22,17 @@ The uncomfortable question comes later:
 
 > What happens when a second panel connects to the same server and believes the same infrastructure belongs to it?
 
-This is not a normal multi-user conflict. Both panels may have root access. Both may believe their database contains the desired state. Both may be capable of “repairing” the server until it matches that state.
+This is not a normal multi-user conflict. Both panels may have root access, both may believe their database contains the desired state, and both may be capable of "repairing" the server until it matches that state.
 
-One panel updates Traefik. The other changes it back. One removes a container it cannot find in its database. The other recreates it. A cleanup screen sees an unfamiliar volume and offers to delete it.
+One panel updates Traefik while the other changes it back. One removes a container it cannot find in its database while the other recreates it. A cleanup screen sees an unfamiliar volume and offers to delete it.
 
-The individual commands may be correct. The ownership assumption is not.
+Each individual command may be valid, even though the ownership assumption behind it is wrong.
 
-This problem shaped the server-ownership mechanism in **Nitrobase**.
+This problem shaped the server-ownership mechanism in Nitrobase.
 
-Nitrobase has only recently launched and is still in **Beta**. The goal of this feature is small but important: before changing a managed VPS, establish which Nitrobase instance is allowed to act there—and refuse when the answer points somewhere else.
+Nitrobase has only recently launched and is still in **Beta**. The goal of this feature is small but important: before changing a managed VPS, establish which Nitrobase instance is allowed to act there, and refuse when the answer points somewhere else.
 
-## The dangerous version of “desired state”
+## The dangerous version of "desired state"
 
 A deployment panel normally works from two views of the world:
 
@@ -57,11 +57,11 @@ Panel Alpha ---------\
 Panel Beta ----------/
 ```
 
-Alpha does not know what Beta deployed. Beta does not know which resources Alpha still needs. Absence from one database does not mean a resource is abandoned.
+Alpha does not know what Beta deployed, and Beta does not know which resources Alpha still needs. Absence from one database does not mean a resource is abandoned.
 
 This creates a rule I now consider fundamental:
 
-> “I do not recognize this resource” is not evidence that I may delete it.
+> "I do not recognize this resource" is not evidence that I may delete it.
 
 ## An SSH connection does not prove ownership
 
@@ -70,9 +70,9 @@ Successfully connecting as root proves capability, not authority.
 An SSH key tells Nitrobase that it *can* execute commands. It does not tell Nitrobase whether another installation already manages the server.
 
 ```text
-SSH authentication answers:  “May I enter this machine?”
+SSH authentication answers:  "May I enter this machine?"
 
-Ownership answers:           “May this panel manage these resources?”
+Ownership answers:           "May this panel manage these resources?"
 ```
 
 Those are separate questions, so Nitrobase needs a separate identity.
@@ -93,7 +93,7 @@ Nitrobase records ownership at three levels:
 | Traefik and app containers | `nitrobase.instance` Docker label |
 | Application folder | Reserved `.nitrobase-instance` marker |
 
-The result is not a perfect distributed consensus system. It is a set of durable signals placed beside the things the panel may later modify or delete.
+The result is not a distributed consensus system. It is a set of durable signals placed beside the things the panel may later modify or delete.
 
 ```text
 /etc/nitrobase/
@@ -147,7 +147,7 @@ Result: deployment refused
 
 Nitrobase reports that another instance manages the server instead of attempting to merge two control-plane states.
 
-This can feel inconvenient during a migration, but silent coexistence would be worse. If both panels can independently update the reverse proxy, routes, networks, and application folders, there is no reliable definition of “current.”
+This can feel inconvenient during a migration, but silent coexistence would be worse. If both panels can independently update the reverse proxy, routes, networks, and application folders, there is no reliable definition of "current."
 
 Refusal turns an ambiguous infrastructure state into an explicit administrative decision.
 
@@ -160,7 +160,7 @@ There are legitimate reasons to move authority:
 - a staging panel is being promoted;
 - an administrator intentionally replaces one control plane with another.
 
-But “I have the SSH key” is still not enough evidence to perform a takeover automatically.
+But "I have the SSH key" is still not enough evidence to perform a takeover automatically.
 
 The safe sequence is closer to this:
 
@@ -174,7 +174,7 @@ The safe sequence is closer to this:
 
 Nitrobase supports an explicit takeover path during bootstrap. It is a deliberate exception to the normal refusal, not a fallback triggered merely because the new panel cannot understand the old marker.
 
-The distinction protects against a common operational mistake: using a fresh panel to “inspect” an existing server and accidentally converting inspection into control.
+The distinction protects against a common operational mistake: using a fresh panel to "inspect" an existing server and accidentally converting inspection into control.
 
 ## App resources need their own identity too
 
@@ -200,7 +200,7 @@ Unknown may mean:
 - another tool created similar resources;
 - the current panel has incomplete evidence.
 
-None of those meanings imply “safe to delete.”
+None of those meanings imply "safe to delete."
 
 ```text
 Known to be mine      -> potentially manageable
@@ -216,7 +216,7 @@ It might seem simpler to place an instance label directly on every Docker volume
 
 Nitrobase deliberately avoids relying on that.
 
-Docker volume labels are effectively immutable in the lifecycle that Compose expects. Changing them can lead Compose to request recreation of the volume—the exact behavior an ownership migration must avoid when the volume contains application data.
+Docker volume labels are effectively immutable in the lifecycle that Compose expects. Changing them can lead Compose to recreate the volume, which is the exact behavior an ownership migration must avoid when the volume contains application data.
 
 Instead, a named volume is associated with its Compose project, and the project ownership is derived from the application folder and labelled containers.
 
@@ -228,15 +228,13 @@ Container labels -----/
 
 This is less visually direct than labelling every object, but it avoids turning metadata repair into a data-loss operation.
 
-The safest ownership system is not the one with the most labels. It is the one that does not destroy data while trying to improve its labels.
-
 ## Cleanup is where ownership becomes real
 
 Ownership metadata is easy to describe when deploying. Its value becomes visible when deleting.
 
 Nitrobase's orphan view can find application folders, labelled containers, and volumes that no longer correspond to an app in the current panel database.
 
-But it does not equate “not in my database” with “mine to wipe.”
+But it does not equate "not in my database" with "mine to wipe."
 
 Before removing an orphan, Nitrobase checks again:
 
@@ -250,7 +248,7 @@ Foreign resources are refused.
 
 Resources with no recorded owner require a stronger, instance-administrator-only path and an explicit phrase. The interface warns that they may belong to another panel or predate ownership markers.
 
-Even then, this is a human risk decision—not proof manufactured by the software.
+Even then, this is a human risk decision, not proof manufactured by the software.
 
 ## Labels are not a security boundary against root
 
@@ -298,7 +296,7 @@ explicit resume on the new machine
 one active authority
 ```
 
-Server ownership is one layer of that process. It prevents an unrelated fresh instance from quietly claiming the same infrastructure, while recovery controls prevent two copies of the same instance from acting simultaneously.
+Server ownership is one layer of that process. It prevents an unrelated fresh instance from silently claiming the same infrastructure, while recovery controls prevent two copies of the same instance from acting simultaneously.
 
 ## My checklist before connecting an existing VPS
 
@@ -317,7 +315,7 @@ That final question is easy to overlook. Connecting to a machine should not auto
 
 ## The problem this feature is trying to solve
 
-Self-hosting gives users control over their servers and data. A management panel should reduce repetitive operations without quietly assuming that every object visible through SSH belongs to it.
+Self-hosting gives users control over their servers and data. A management panel should reduce repetitive operations without assuming that every object visible through SSH belongs to it.
 
 Nitrobase's ownership markers try to make that assumption explicit:
 
@@ -330,15 +328,13 @@ Panel identity
       |
       v
 future operations can ask:
-“Is this actually mine to change?”
+"Is this actually mine to change?"
 ```
 
-There are more edge cases to test during Beta—older installations, partially completed takeovers, manually copied application folders, server snapshots, and recovery from lost control-plane state.
+There are more edge cases to test during Beta: older installations, partially completed takeovers, manually copied application folders, server snapshots, and recovery from lost control-plane state.
 
-But the principle I want to preserve is simple:
+The principle I want to preserve is simple:
 
 > Infrastructure access is not infrastructure ownership, and uncertainty is not permission to delete.
-
-Sometimes the safest deployment feature is the one that refuses to deploy.
 
 Nitrobase source code: [https://github.com/AydenGroup/nitrobase](https://github.com/AydenGroup/nitrobase)

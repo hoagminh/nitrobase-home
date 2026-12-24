@@ -26,13 +26,13 @@ await fetch(userProvidedUrl, { method: "POST", body });
 
 Das Problem liegt darin, wo dieser Request ausgeführt wird.
 
-Er läuft innerhalb des Management-Panels – auf einer Maschine, die häufig Zugriff auf `127.0.0.1`, interne Docker-Netzwerke, private VPN-Interfaces, lokale Datenbanken oder Metadaten-Endpunkte von Cloud-Anbietern unter `169.254.169.254` hat.
+Er läuft innerhalb des Management-Panels, auf einer Maschine, die häufig Zugriff auf `127.0.0.1`, interne Docker-Netzwerke, private VPN-Interfaces, lokale Datenbanken oder Metadaten-Endpunkte von Cloud-Anbietern unter `169.254.169.254` hat.
 
 Wenn ein Nutzer eine URL angibt und das Panel blind `fetch()` aufruft, kann dieser Nutzer die Control Plane unter Umständen als Proxy in das private Netzwerk des Servers missbrauchen.
 
-Genau dieses Problem adressieren **ausgehende SSRF-Schutzmechanismen und gepinntes HTTP** in Nitrobase.
+Genau dieses Problem adressieren ausgehende SSRF-Schutzmechanismen und gepinntes HTTP in Nitrobase.
 
-Nitrobase ist erst kürzlich gestartet und befindet sich noch in der **Beta**. Diese Schutzmechanismen beseitigen nicht jedes Risiko beim Betrieb von Workloads Dritter auf einem VPS. Ihre enger gefasste Aufgabe besteht darin, zu verhindern, dass vom Nutzer angegebene ausgehende URLs stillschweigend interne Adressen erreichen – es sei denn, der Zugriff auf private Netzwerke wird ausdrücklich aktiviert.
+Nitrobase ist erst kürzlich gestartet und befindet sich noch in der **Beta**. Diese Schutzmechanismen beseitigen nicht jedes Risiko beim Betrieb von Workloads Dritter auf einem VPS. Ihre enger gefasste Aufgabe besteht darin, zu verhindern, dass vom Nutzer angegebene ausgehende URLs interne Adressen erreichen, es sei denn, der Zugriff auf private Netzwerke wird ausdrücklich aktiviert.
 
 ## Warum String-Prüfungen und `startsWith("127.")` sofort versagen
 
@@ -54,9 +54,9 @@ Man muss sich nur ansehen, auf wie viele Arten eine Adresse dennoch Loopback- od
 - SIIT-Übersetzungsadressen wie `[::ffff:0:127.0.0.1]`;
 - IPv4-kompatible IPv6-Notation (`[::127.0.0.1]`);
 - NAT64- (`64:ff9b::/96`) und 6to4-Kodierungen (`2002::/16`) mit eingebetteten IPv4-Bits;
-- der CGNAT-Bereich (`100.64.0.0/10`), `0.0.0.0/8` („this network“) sowie IPv6 Unique Local (`fc00::/7`) oder Link Local (`fe80::/10`).
+- der CGNAT-Bereich (`100.64.0.0/10`), `0.0.0.0/8` ("this network") sowie IPv6 Unique Local (`fc00::/7`) oder Link Local (`fe80::/10`).
 
-Statt Textmuster abzugleichen, parst Nitrobase IPv4-Strings in vier Bytes und expandiert IPv6-Strings – einschließlich `::`-Komprimierung, eingebetteter IPv4-Endungen und `%zone`-IDs – in acht 16-Bit-Hextetts. Jede in ein Übergangsformat eingebettete IPv4-Adresse wird ebenfalls extrahiert und gegen die blockierten IPv4-CIDR-Bereiche geprüft.
+Statt Textmuster abzugleichen, parst Nitrobase IPv4-Strings in vier Bytes und expandiert IPv6-Strings (einschließlich `::`-Komprimierung, eingebetteter IPv4-Endungen und `%zone`-IDs) in acht 16-Bit-Hextetts. Jede in ein Übergangsformat eingebettete IPv4-Adresse wird ebenfalls extrahiert und gegen die blockierten IPv4-CIDR-Bereiche geprüft.
 
 ```text
 User hostname string
@@ -81,11 +81,11 @@ Time 0 (Save webhook):    evil.example.com  ──DNS──►  93.184.216.34 (p
 Time 1 (Send alert):      evil.example.com  ──DNS──►  127.0.0.1     (private: danger!)
 ```
 
-Das nennt sich **DNS-Rebinding**.
+Das nennt sich DNS-Rebinding.
 
 Ein Angreifer kontrolliert den autoritativen Nameserver der Domain und setzt eine kurze TTL. Wenn Nitrobase den Webhook oder S3-Endpunkt beim Speichern der Konfiguration validiert, liefert das DNS eine reguläre öffentliche IP zurück. Später, wenn ein Backup-Job oder eine Benachrichtigung ausgelöst wird, gibt das DNS `127.0.0.1` oder `169.254.169.254` zurück.
 
-Eine ähnliche Falle entsteht durch rotierende DNS-Einträge: Eine einzelne Domain ist mit zwei A-Records konfiguriert – einem öffentlichen und einem internen. Prüft die Validierung nur `addresses[0]`, wählt die Verbindungsphase möglicherweise `addresses[1]` aus.
+Eine ähnliche Falle entsteht durch rotierende DNS-Einträge: Eine einzelne Domain ist mit zwei A-Records konfiguriert, einem öffentlichen und einem internen. Prüft die Validierung nur `addresses[0]`, wählt die Verbindungsphase möglicherweise `addresses[1]` aus.
 
 Nitrobase geht dabei zweistufig vor:
 
@@ -112,7 +112,7 @@ Der ausgehende HTTP-Client von Nitrobase vermeidet `fetch()` für von Nutzern be
 2. **Kein Connection-Pooling (`agent: false`):** Stellt eine frische Socket-Prüfung pro Request sicher, sodass keine veralteten gepoolten Verbindungen über Konfigurationsänderungen hinweg bestehen bleiben können.
 3. **Socket-Peer-Verifizierung bei `connect`:** Prüft `socket.remoteAddress`, sobald die TCP-Verbindung steht.
 
-Diese dritte Prüfung existiert aufgrund einer subtilen Runtime-Realität: Alternative JavaScript-Runtimes (wie die Node-Kompatibilitätsschicht von Bun) respektieren eine benutzerdefinierte `lookup`-Option nicht immer genauso wie Node – manche Runtimes führen intern weiterhin ihre eigene Namensauflösung durch.
+Diese dritte Prüfung existiert aufgrund einer Runtime-Realität: Alternative JavaScript-Runtimes (wie die Node-Kompatibilitätsschicht von Bun) respektieren eine benutzerdefinierte `lookup`-Option nicht immer genauso wie Node, und manche Runtimes führen intern weiterhin ihre eigene Namensauflösung durch.
 
 Die Überprüfung der tatsächlich verbundenen `socket.remoteAddress` fängt ein Rebinding selbst dann ab, wenn die zugrunde liegende Socket-Schicht `pinnedLookup` umgangen hat, und baut den Socket sofort ab, bevor HTTP-Daten ausgetauscht werden:
 
@@ -143,12 +143,12 @@ Standard-HTTP-Clients wie `fetch()` folgen Redirects standardmäßig automatisch
 Nitrobase behandelt Redirects bei geschützten ausgehenden Requests als explizite Fehler statt als Hops, denen man folgt:
 
 - **Keine automatischen Redirects:** Durch die Verwendung von `http.request` / `https.request` werden `3xx`-Antworten direkt zurückgegeben und als nicht wiederholbare Redirect-Ablehnung eingestuft.
-- **HTTPS als Standard:** Unverschlüsselte `http://`-URLs werden blockiert, sofern der Nutzer nicht ausdrücklich die Option für **private Netzwerke** für einen internen, selbstgehosteten Endpunkt aktiviert hat.
-- **Begrenztes Einlesen der Antwort:** Selbst ein gültiger Remote-Server kann versuchen, den Arbeitsspeicher des Panels durch das Zurückstreamen von Gigabyte an Daten zu erschöpfen. Nitrobase begrenzt das Lesen von Responses (`maxResponseBytes`) – indem Diagnose-Bodies bei Webhooks auf 64 KiB gekürzt oder übergroße Cloud-Sync-Downloads sauber abgebrochen werden.
+- **HTTPS als Standard:** Unverschlüsselte `http://`-URLs werden blockiert, sofern der Nutzer nicht ausdrücklich die Option für private Netzwerke für einen internen, selbstgehosteten Endpunkt aktiviert hat.
+- **Begrenztes Einlesen der Antwort:** Selbst ein gültiger Remote-Server kann versuchen, den Arbeitsspeicher des Panels durch das Zurückstreamen von Gigabyte an Daten zu erschöpfen. Nitrobase begrenzt das Lesen von Responses (`maxResponseBytes`), indem Diagnose-Bodies bei Webhooks auf 64 KiB gekürzt oder übergroße Cloud-Sync-Downloads abgebrochen werden.
 
 ## Wo Nitrobase diese Schutzgrenze anwendet
 
-SSRF-Schutz funktioniert nur dann, wenn jede vom Nutzer beeinflussbare ausgehende Schnittstelle ihn konsequent verwendet – nicht nur Webhooks:
+SSRF-Schutz funktioniert nur dann, wenn jede vom Nutzer beeinflussbare ausgehende Schnittstelle ihn konsequent verwendet, nicht nur Webhooks:
 
 - **Benachrichtigungs-Webhooks & Chat-Kanäle:** Discord, Slack, Telegram, benutzerdefinierte signierte Webhooks und SMTP-Hosts.
 - **Backup-Ziele & Cloud-Sync:** Benutzerdefinierte S3-kompatible Endpunkte, Cloudflare R2, Backblaze B2 sowie Appwrite/externe Sync-Anbieter.
@@ -177,6 +177,6 @@ Bevor ich eine externe URL aus einer Control Plane oder einem API-Backend heraus
 - [ ] Ist der Response-Body zusätzlich zu einem strikten Request-Timeout in Bytes begrenzt?
 - [ ] Ist der Zugriff auf private Netzwerke pro Konfiguration als Opt-in geregelt statt ein unsichtbarer Fallback zu sein?
 
-Ein einzelnes `fetch(url)` verbirgt jede einzelne dieser Entscheidungen hinter Bequemlichkeit. Es durch einen gepinnten Client zu ersetzen macht aus einem impliziten Netzwerkrisiko expliziten Infrastruktur-Code.
+Ein einzelnes `fetch(url)` verbirgt all diese Prüfungen hinter einem einzigen Aufruf. Ein gepinnter Client macht sie explizit.
 
 Nitrobase-Quellcode: [https://github.com/AydenGroup/nitrobase](https://github.com/AydenGroup/nitrobase)

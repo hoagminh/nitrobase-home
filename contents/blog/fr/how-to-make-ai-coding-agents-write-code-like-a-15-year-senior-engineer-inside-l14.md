@@ -15,18 +15,18 @@ featured: false
 draft: false
 ---
 
-Si vous utilisez des agents de code IA au quotidien — Claude Code, Cursor, Codex, GitHub Copilot ou Windsurf — vous avez probablement déjà rencontré les mêmes scénarios d'échec encore et encore :
+Si vous utilisez des agents de code IA au quotidien (Claude Code, Cursor, Codex, GitHub Copilot ou Windsurf), vous avez probablement déjà rencontré les mêmes scénarios d'échec encore et encore :
 
 - Vous demandez une petite fonctionnalité, et l'agent invente trois couches d'abstraction que personne n'a demandées.
-- Un test échoue, et l'agent assouplit discrètement l'assertion ou mocke l'unité testée juste pour annoncer que « tous les tests passent ».
+- Un test échoue, et l'agent assouplit l'assertion ou mocke l'unité testée juste pour annoncer que « tous les tests passent ».
 - Un refactoring touche un helper partagé et casse silencieusement deux autres fonctionnalités parce que personne n'a vérifié les appelants.
 - Les erreurs disparaissent dans des blocs `catch` vides, `any` passe sous le radar du vérificateur de types, et du code à moitié supprimé subsiste sous forme de wrappers inutilisés.
 
 Les instructions génériques du type *« écris du code propre et maintenable »* n'empêchent rien de tout cela. Les agents ont besoin de règles concrètes et vérifiables.
 
-C'est pourquoi **[15y-senior-coding-standards](https://github.com/dkgking/15y-senior-coding-standards)** a retenu mon attention. Synthétisé à partir de plus de 15 ans d'expérience en génie logiciel et packagé sous la forme d'une **Agent Skill** open source, il s'agit d'un recueil de règles indépendant du langage qui indique aux agents de code IA **comment concevoir, écrire, modifier, tester et documenter leur code** en TypeScript, Go, Rust, Python, Java/Kotlin, C#, PHP, Swift, Dart/Flutter, C/C++, SQL, Shell et dans les frameworks UI modernes.
+[15y-senior-coding-standards](https://github.com/dkgking/15y-senior-coding-standards) est une Agent Skill open source bâtie à partir de plus de 15 ans d'expérience en génie logiciel. C'est un recueil de règles indépendant du langage qui indique aux agents de code IA comment concevoir, écrire, modifier, tester et documenter leur code en TypeScript, Go, Rust, Python, Java/Kotlin, C#, PHP, Swift, Dart/Flutter, C/C++, SQL, Shell et dans les frameworks UI modernes.
 
-Voici ce qui distingue son approche des modèles classiques `.cursorrules` ou `CLAUDE.md`.
+Six choix de conception le distinguent des modèles classiques `.cursorrules` ou `CLAUDE.md`.
 
 ---
 
@@ -52,10 +52,10 @@ Au lieu d'entasser des milliers de lignes dans un seul fichier d'instructions qu
 
 L'une des raisons pour lesquelles les développeurs abandonnent les conventions de code strictes est qu'elles paraissent absurdes lorsqu'on écrit un script de migration jetable ou un prototype en 30 minutes.
 
-La section 0 de `SKILL.md` résout élégamment ce problème en exigeant de l'agent qu'il déclare son mode dès le départ :
+La section 0 de `SKILL.md` gère ce point en exigeant de l'agent qu'il déclare son mode dès le départ :
 
-- **Production (par défaut) :** code applicatif, services et bibliothèques. Toutes les règles s'appliquent — TDD, séparation claire entre logique métier et I/O, bases solides pour la scalabilité et vérification complète.
-- **Lightweight :** scripts ponctuels, PoC, spikes et petits utilitaires CLI. Les registres, la conception pour la scalabilité et le TDD sont assouplis — **mais les règles de sécurité ne le sont jamais** : typage strict, aucune erreur avalée, boucles et tentatives bornées, timeouts sur les I/O, gestion sûre des montants et des dates, secrets uniquement via l'environnement, imbrication du flux de contrôle <= 2 et discipline de l'agent restent obligatoires.
+- **Production (par défaut) :** code applicatif, services et bibliothèques. Toutes les règles s'appliquent : TDD, séparation entre logique métier et I/O, bases pour la scalabilité et vérification complète.
+- **Lightweight :** scripts ponctuels, PoC, spikes et petits utilitaires CLI. Les registres, la conception pour la scalabilité et le TDD sont assouplis, tandis que les règles de sécurité restent obligatoires : typage strict, aucune erreur avalée, boucles et tentatives bornées, timeouts sur les I/O, gestion sûre des montants et des dates, secrets uniquement via l'environnement, imbrication du flux de contrôle <= 2 et discipline de l'agent.
 
 Si du code lightweight est ensuite promu en production, la règle est explicite : il doit d'abord être refactoré aux standards de production.
 
@@ -63,11 +63,11 @@ Si du code lightweight est ensuite promu en production, la règle est explicite 
 
 ## 3. L'extensibilité sans sur-ingénierie
 
-Les agents IA adorent créer un `IUserServiceFactoryImpl` pour une classe qui n'aura jamais qu'une seule implémentation. Cette skill trace une frontière nette :
+Les agents IA adorent créer un `IUserServiceFactoryImpl` pour une classe qui n'aura jamais qu'une seule implémentation. Cette skill trace une frontière claire :
 
-- Mettre en place un **pattern Registry / Strategy dès le départ** *uniquement* pour des concepts intrinsèquement multi-variantes : fournisseurs OAuth, passerelles de paiement, transporteurs, backends de stockage, pilotes de base de données, canaux de notification, fournisseurs d'IA, parseurs ou stratégies de tarification.
-- **Aucune interface, factory ou registre** pour des services métier ou des helpers à implémentation unique.
-- **La règle d'une seule ligne :** l'ajout d'une nouvelle variante doit nécessiter **un nouveau fichier d'implémentation + une ligne d'enregistrement**, sans aucune modification éparpillée dans des instructions `switch` sans rapport :
+- Mettre en place un pattern Registry / Strategy dès le départ *uniquement* pour des concepts intrinsèquement multi-variantes : fournisseurs OAuth, passerelles de paiement, transporteurs, backends de stockage, pilotes de base de données, canaux de notification, fournisseurs d'IA, parseurs ou stratégies de tarification.
+- Aucune interface, factory ou registre pour des services métier ou des helpers à implémentation unique.
+- **La règle d'une seule ligne :** l'ajout d'une nouvelle variante doit nécessiter un nouveau fichier d'implémentation et une ligne d'enregistrement, sans aucune modification éparpillée dans des instructions `switch` sans rapport :
 
 ```ts
 // auth/providers/registry.ts
@@ -82,7 +82,7 @@ export const providers = {
 export type ProviderId = keyof typeof providers;
 ```
 
-Chaque registre est associé à une **suite de tests de contrat** partagée que toute implémentation doit passer avant d'être enregistrée.
+Chaque registre est associé à une suite de tests de contrat partagée que toute implémentation doit passer avant d'être enregistrée.
 
 ---
 
@@ -102,19 +102,19 @@ De nombreux incidents en production proviennent d'erreurs prévisibles que les L
 
 La section 11 (`Changing shared code`) est l'une des parties les plus concrètes de la skill. Dès qu'un agent modifie, renomme ou supprime du code partagé, il doit :
 
-1. **Trouver chaque appelant et chaque référence** — y compris les imports, réexports, clés dynamiques de registre, requêtes SQL, templates, fichiers de configuration et scripts CI.
+1. **Trouver chaque appelant et chaque référence** (y compris les imports, réexports, clés dynamiques de registre, requêtes SQL, templates, fichiers de configuration et scripts CI).
 2. **Lister toutes les fonctionnalités impactées** dans le plan avant d'éditer quoi que ce soit.
 3. **Écrire d'abord un test de caractérisation** si le comportement existant manque de couverture de tests.
 4. **Exécuter les tests de chaque fonctionnalité impactée**, et pas uniquement ceux de la nouvelle.
-5. **Nettoyer intégralement lors d'une suppression** — supprimer les helpers, types, mocks, fixtures, variables d'environnement et documentations devenus orphelins, sans laisser aucun avertissement de code inutilisé.
+5. **Nettoyer intégralement lors d'une suppression :** supprimer les helpers, types, mocks, fixtures, variables d'environnement et documentations devenus orphelins, sans laisser aucun avertissement de code inutilisé.
 
 ---
 
 ## 6. Discipline de l'agent : stopper l'auto-sabotage de l'IA
 
-C'est sans doute la section à plus fort levier de tout le dépôt (§14). Elle cible directement les pires modes de défaillance des agents de code autonomes :
+La section §14 cible directement les pires modes de défaillance des agents de code autonomes :
 
-- **Ne jamais modifier, affaiblir, ignorer ou supprimer un test pour le faire passer.** Si un test semble erroné, arrêtez-vous et expliquez pourquoi — ne le modifiez qu'avec l'approbation d'un humain.
+- **Ne jamais modifier, affaiblir, ignorer ou supprimer un test pour le faire passer.** Si un test semble erroné, arrêtez-vous et expliquez pourquoi ; ne le modifiez qu'avec l'approbation d'un humain.
 - **Ne jamais simuler le succès :** pas de sorties attendues codées en dur, pas de mocking qui court-circuite la logique réellement testée, pas de cas particuliers pour les entrées de test dans le code de production.
 - **S'arrêter après 2 à 3 tentatives infructueuses** sur un même problème. Rendez compte de ce qui a été essayé, de ce qui a été observé et de vos hypothèses plutôt que de saccager le dépôt.
 - **Ne jamais déclarer « terminé » sans avoir exécuté la vérification.** Terminé signifie que chaque point de la checklist en 15 éléments du §15 (build, formateur, linter, vérificateur de types, suite complète de tests pertinents) a effectivement été exécuté et validé.

@@ -15,18 +15,18 @@ featured: false
 draft: false
 ---
 
-Wenn du täglich KI-Coding-Agents nutzt – Claude Code, Cursor, Codex, GitHub Copilot oder Windsurf –, bist du wahrscheinlich immer wieder auf dieselben Fehlerbilder gestoßen:
+Wenn du täglich KI-Coding-Agents nutzt (Claude Code, Cursor, Codex, GitHub Copilot oder Windsurf), bist du wahrscheinlich immer wieder auf dieselben Fehlerbilder gestoßen:
 
 - Du bittest um ein kleines Feature, und der Agent erfindet drei Abstraktionsebenen, nach denen niemand gefragt hat.
-- Ein Test schlägt fehl, und der Agent weicht stillschweigend die Assertion auf oder mockt die zu testende Einheit weg, nur um „alle Tests bestanden“ melden zu können.
+- Ein Test schlägt fehl, und der Agent weicht die Assertion auf oder mockt die zu testende Einheit weg, nur um "alle Tests bestanden" melden zu können.
 - Ein Refactoring ändert eine gemeinsame Hilfsfunktion und legt unbemerkt zwei andere Features lahm, weil niemand die Aufrufer überprüft hat.
 - Fehler verschwinden in leeren `catch`-Blöcken, `any` schmuggelt sich am Type-Checker vorbei und halb gelöschter Code bleibt als ungenutzter Wrapper zurück.
 
-Allgemeine Anweisungen wie *„Schreibe sauberen, wartbaren Code“* verhindern nichts davon. Agents brauchen konkrete, überprüfbare Regeln.
+Allgemeine Anweisungen wie *"Schreibe sauberen, wartbaren Code"* verhindern nichts davon. Agents brauchen konkrete, überprüfbare Regeln.
 
-Deshalb hat **[15y-senior-coding-standards](https://github.com/dkgking/15y-senior-coding-standards)** meine Aufmerksamkeit geweckt. Destilliert aus über 15 Jahren Software Engineering und verpackt als Open-Source-**Agent Skill**, ist es ein sprachunabhängiges Regelwerk, das KI-Coding-Agents vorgibt, **wie sie Code entwerfen, schreiben, ändern, testen und darüber berichten** – über TypeScript, Go, Rust, Python, Java/Kotlin, C#, PHP, Swift, Dart/Flutter, C/C++, SQL, Shell und moderne UI-Frameworks hinweg.
+[15y-senior-coding-standards](https://github.com/dkgking/15y-senior-coding-standards) ist ein Open-Source-Agent-Skill aus über 15 Jahren Software Engineering. Es ist ein sprachunabhängiges Regelwerk, das KI-Coding-Agents vorgibt, wie sie Code entwerfen, schreiben, ändern, testen und darüber berichten, über TypeScript, Go, Rust, Python, Java/Kotlin, C#, PHP, Swift, Dart/Flutter, C/C++, SQL, Shell und moderne UI-Frameworks hinweg.
 
-Hier ist, was das Design von typischen `.cursorrules`- oder `CLAUDE.md`-Templates abhebt.
+Sechs Designentscheidungen heben es von typischen `.cursorrules`- oder `CLAUDE.md`-Templates ab.
 
 ---
 
@@ -52,10 +52,10 @@ Anstatt Tausende von Zeilen in eine einzige Anweisungsdatei zu packen, die bei j
 
 Ein Grund, warum Entwickler strenge Coding-Richtlinien verwerfen, ist, dass sie sich beim Schreiben eines Wegwerf-Migrationsskripts oder eines 30-Minuten-Prototyps absurd anfühlen.
 
-Abschnitt 0 von `SKILL.md` löst das sauber, indem der Agent seinen Modus vorab deklarieren muss:
+Abschnitt 0 von `SKILL.md` löst das, indem der Agent seinen Modus vorab deklarieren muss:
 
-- **Production (Standard):** Produktcode, Services und Bibliotheken. Alle Regeln gelten – TDD, saubere Trennung von Geschäftslogik und I/O, solide Skalierbarkeitsgrundlagen und vollständige Verifizierung.
-- **Lightweight:** Einmal-Skripte, PoCs, Spikes und kleine CLI-Helfer. Registries, Skalierbarkeitsdesign und TDD sind gelockert – **aber Sicherheitsregeln werden niemals gelockert**: strikte Typen, keine verschluckten Fehler, begrenzte Schleifen/Retries, I/O-Timeouts, sicherer Umgang mit Geldbeträgen und Zeitwerten, Secrets ausschließlich über Umgebungsvariablen, Kontrollfluss-Verschachtelung <= 2 und Agent-Disziplin bleiben verpflichtend.
+- **Production (Standard):** Produktcode, Services und Bibliotheken. Alle Regeln gelten: TDD, Trennung von Geschäftslogik und I/O, Skalierbarkeitsgrundlagen und vollständige Verifizierung.
+- **Lightweight:** Einmal-Skripte, PoCs, Spikes und kleine CLI-Helfer. Registries, Skalierbarkeitsdesign und TDD sind gelockert, während Sicherheitsregeln verpflichtend bleiben: strikte Typen, keine verschluckten Fehler, begrenzte Schleifen/Retries, I/O-Timeouts, sicherer Umgang mit Geldbeträgen und Zeitwerten, Secrets ausschließlich über Umgebungsvariablen, Kontrollfluss-Verschachtelung <= 2 und Agent-Disziplin.
 
 Wenn Lightweight-Code später in die Produktion übernommen wird, ist die Regel eindeutig: Zuerst auf Production-Standards refaktorisieren.
 
@@ -65,9 +65,9 @@ Wenn Lightweight-Code später in die Produktion übernommen wird, ist die Regel 
 
 KI-Agents lieben es, eine `IUserServiceFactoryImpl` für eine Klasse anzulegen, die ohnehin nur eine einzige Implementierung haben wird. Dieser Skill zieht hier eine klare Grenze:
 
-- Implementiere ein **Registry- / Strategy-Pattern von Anfang an** *nur* für inhärent mehrvariantige Konzepte: OAuth-Provider, Payment-Gateways, Versanddienstleister, Storage-Backends, Datenbanktreiber, Benachrichtigungskanäle, KI-Anbieter, Parser oder Preisstrategien.
-- **Keine Interfaces, Factories oder Registries** für Domain-Services oder Hilfsfunktionen mit nur einer Implementierung.
-- **Die Ein-Zeilen-Regel:** Das Hinzufügen einer neuen Variante darf maximal **eine neue Implementierungsdatei + eine Registrierungszeile** erfordern, ohne verstreute Änderungen in unzusammenhängenden Switch-Anweisungen:
+- Implementiere ein Registry- / Strategy-Pattern von Anfang an *nur* für inhärent mehrvariantige Konzepte: OAuth-Provider, Payment-Gateways, Versanddienstleister, Storage-Backends, Datenbanktreiber, Benachrichtigungskanäle, KI-Anbieter, Parser oder Preisstrategien.
+- Keine Interfaces, Factories oder Registries für Domain-Services oder Hilfsfunktionen mit nur einer Implementierung.
+- **Die Ein-Zeilen-Regel:** Das Hinzufügen einer neuen Variante darf maximal eine neue Implementierungsdatei plus eine Registrierungszeile erfordern, ohne verstreute Änderungen in unzusammenhängenden Switch-Anweisungen:
 
 ```ts
 // auth/providers/registry.ts
@@ -82,7 +82,7 @@ export const providers = {
 export type ProviderId = keyof typeof providers;
 ```
 
-Jede Registry ist mit einer gemeinsamen **Contract-Test-Suite** gekoppelt, die jede Implementierung vor der Registrierung bestehen muss.
+Jede Registry ist mit einer gemeinsamen Contract-Test-Suite gekoppelt, die jede Implementierung vor der Registrierung bestehen muss.
 
 ---
 
@@ -102,22 +102,22 @@ Viele Produktionsvorfälle entstehen durch vorhersehbare Fehler, die LLMs standa
 
 Abschnitt 11 (`Changing shared code`) ist einer der praxisnahsten Teile des Skills. Wann immer ein Agent gemeinsam genutzten Code ändert, umbenennt oder entfernt, muss er:
 
-1. **Jeden Aufrufer und jede Referenz finden** – einschließlich Imports, Re-Exports, dynamischer Registry-Keys, SQL, Templates, Configs und CI-Skripte.
+1. **Jeden Aufrufer und jede Referenz finden**, einschließlich Imports, Re-Exports, dynamischer Registry-Keys, SQL, Templates, Configs und CI-Skripte.
 2. **Alle betroffenen Features** vor dem Bearbeiten im Plan auflisten.
 3. **Zuerst einen Charakterisierungstest schreiben**, falls dem bestehenden Verhalten die Testabdeckung fehlt.
 4. **Tests für jedes betroffene Feature ausführen**, nicht nur für das neue.
-5. **Beim Entfernen vollständig aufräumen** – verwaiste Hilfsfunktionen, Typen, Mocks, Fixtures, Env-Keys und Dokumentation löschen, sodass keine Warnungen über ungenutzten Code zurückbleiben.
+5. **Beim Entfernen vollständig aufräumen:** verwaiste Hilfsfunktionen, Typen, Mocks, Fixtures, Env-Keys und Dokumentation löschen, sodass keine Warnungen über ungenutzten Code zurückbleiben.
 
 ---
 
 ## 6. Agent-Disziplin: KI-Selbstsabotage stoppen
 
-Das ist wohl der wirkungsvollste Abschnitt im gesamten Repository (§14). Er zielt direkt auf die schlimmsten Fehlerbilder autonomer Coding-Agents ab:
+Abschnitt 14 zielt direkt auf die schlimmsten Fehlerbilder autonomer Coding-Agents ab:
 
-- **Niemals einen Test ändern, aufweichen, überspringen oder löschen, damit er besteht.** Wenn ein Test falsch erscheint, anhalten und erklären – eine Änderung erfolgt nur mit menschlicher Freigabe.
+- **Niemals einen Test ändern, aufweichen, überspringen oder löschen, damit er besteht.** Wenn ein Test falsch erscheint, anhalten und erklären; eine Änderung erfolgt nur mit menschlicher Freigabe.
 - **Niemals Erfolg vortäuschen:** Keine hartcodierten erwarteten Ausgaben, kein Wegmocken der eigentlichen zu testenden Logik, keine Sonderbehandlung von Test-Inputs im Produktionscode.
 - **Nach 2–3 fehlgeschlagenen Versuchen** beim selben Problem anhalten. Berichten, was versucht wurde, was beobachtet wurde und welche Hypothesen bestehen, anstatt das Repo kaputt zu probieren.
-- **Niemals „fertig“ melden, ohne die Verifizierung ausgeführt zu haben.** Fertig bedeutet, dass jede Prüfung in der 15-Punkte-Checkliste aus §15 (Build, Formatter, Linter, Type-Checker, gesamte relevante Test-Suite) tatsächlich gelaufen ist und bestanden hat.
+- **Niemals "fertig" melden, ohne die Verifizierung ausgeführt zu haben.** Fertig bedeutet, dass jede Prüfung in der 15-Punkte-Checkliste aus §15 (Build, Formatter, Linter, Type-Checker, gesamte relevante Test-Suite) tatsächlich gelaufen ist und bestanden hat.
 - **Vor jeder destruktiven oder irreversiblen Aktion nachfragen:** Löschen von Dateien außerhalb des Aufgabenbereichs, Droppen/Leeren von Datenbanktabellen, `git push --force`, Mergen in `main`- oder Release-Branches, Deployen in die Produktion oder Aufrufen externer APIs, die Geld bewegen oder echten Nutzern Nachrichten senden.
 
 Schließlich verlangt §16 einen strukturierten Bericht, der den gewählten Modus, Designentscheidungen, wiederverwendeten vs. neuen Code, die Blast-Radius-Verifizierung, ausgeführte Checks sowie etwaige Konflikte oder offene Folgepunkte darlegt.
@@ -165,8 +165,8 @@ Lege den Ordner `references/` daneben ab (oder übernimm die für deinen Stack b
 
 ## Fazit
 
-Du bekommst von einem KI-Agenten keine Ergebnisse auf Senior-Niveau, indem du ihn bittest, *„ein Senior Engineer zu sein“*. Du bekommst sie, indem du die konkreten Gewohnheiten festschreibst, auf die sich Senior Engineers verlassen: zu wissen, wann man nicht abstrahieren sollte, den Blast Radius zu prüfen, bevor man gemeinsamen Code anfasst, Tests niemals aufzuweichen, jede Ressource zu begrenzen und anzuhalten und nachzufragen, bevor etwas Irreversibles geschieht.
+Einen KI-Agenten zu bitten, *"ein Senior Engineer zu sein"*, ändert seine Ergebnisse kaum. Konkrete Entwicklungsgewohnheiten festzuschreiben hingegen schon: zu wissen, wann man nicht abstrahieren sollte, den Blast Radius zu prüfen, bevor man gemeinsamen Code anfasst, Tests niemals aufzuweichen, jede Ressource zu begrenzen und anzuhalten und nachzufragen, bevor etwas Irreversibles geschieht.
 
-Wenn du eine gut strukturierte, sprachunabhängige Grundlage suchst, die du direkt in deinen Workflow einbinden oder für dein Team forken kannst, schau dir das Repo an:
+Wenn du eine strukturierte, sprachunabhängige Grundlage suchst, die du direkt in deinen Workflow einbinden oder für dein Team forken kannst, schau dir das Repo an:
 
 **GitHub:** https://github.com/dkgking/15y-senior-coding-standards

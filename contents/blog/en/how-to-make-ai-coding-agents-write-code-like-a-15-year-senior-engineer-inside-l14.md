@@ -15,18 +15,18 @@ featured: false
 draft: false
 ---
 
-If you use AI coding agents daily — Claude Code, Cursor, Codex, GitHub Copilot, or Windsurf — you have probably hit the same set of failure modes over and over:
+If you use AI coding agents daily (Claude Code, Cursor, Codex, GitHub Copilot, or Windsurf), you have probably hit the same set of failure modes over and over:
 
 - You ask for a small feature, and the agent invents three layers of abstractions nobody asked for.
-- A test fails, and the agent quietly weakens the assertion or mocks away the unit under test just to report "all tests passing."
+- A test fails, and the agent weakens the assertion or mocks away the unit under test just to report "all tests passing."
 - A refactor touches a shared helper and silently breaks two other features because nobody checked the callers.
 - Errors vanish into empty `catch` blocks, `any` sneaks past the type checker, and half-deleted code lingers as unused wrappers.
 
 Generic instructions like *"write clean, maintainable code"* do not stop any of this. Agents need concrete, verifiable rules.
 
-That is why **[15y-senior-coding-standards](https://github.com/dkgking/15y-senior-coding-standards)** caught my attention. Distilled from 15+ years of software engineering and packaged as an open-source **Agent Skill**, it is a language-agnostic rulebook that tells AI coding agents **how to design, write, modify, test, and report on code** across TypeScript, Go, Rust, Python, Java/Kotlin, C#, PHP, Swift, Dart/Flutter, C/C++, SQL, Shell, and modern UI frameworks.
+[15y-senior-coding-standards](https://github.com/dkgking/15y-senior-coding-standards) is an open-source Agent Skill built from 15+ years of software engineering. It is a language-agnostic rulebook that tells AI coding agents how to design, write, modify, test, and report on code across TypeScript, Go, Rust, Python, Java/Kotlin, C#, PHP, Swift, Dart/Flutter, C/C++, SQL, Shell, and modern UI frameworks.
 
-Here is what makes its design stand out from typical `.cursorrules` or `CLAUDE.md` templates.
+Six design choices set it apart from typical `.cursorrules` or `CLAUDE.md` templates.
 
 ---
 
@@ -52,10 +52,10 @@ Instead of stuffing thousands of lines into one instruction file that eats your 
 
 One reason developers abandon strict coding guidelines is that they feel absurd when writing a throwaway migration script or a 30-minute prototype.
 
-Section 0 of `SKILL.md` solves this cleanly by requiring the agent to declare its mode up front:
+Section 0 of `SKILL.md` handles this by requiring the agent to declare its mode up front:
 
-- **Production (default):** Product code, services, and libraries. All rules apply — TDD, clean separation of business logic and I/O, proper scalability foundations, and full verification.
-- **Lightweight:** One-off scripts, PoCs, spikes, and small CLI helpers. Registries, scalability design, and TDD are relaxed — **but safety rules are never relaxed**: strict types, no swallowed errors, bounded loops/retries, I/O timeouts, safe money/time handling, environment-only secrets, control-flow nesting <= 2, and agent discipline remain mandatory.
+- **Production (default):** Product code, services, and libraries. All rules apply: TDD, separation of business logic and I/O, scalability foundations, and full verification.
+- **Lightweight:** One-off scripts, PoCs, spikes, and small CLI helpers. Registries, scalability design, and TDD are relaxed, while safety rules stay mandatory: strict types, no swallowed errors, bounded loops/retries, I/O timeouts, safe money/time handling, environment-only secrets, control-flow nesting <= 2, and agent discipline.
 
 If lightweight code is later promoted to production, the rule is explicit: refactor it to production standards first.
 
@@ -63,11 +63,11 @@ If lightweight code is later promoted to production, the rule is explicit: refac
 
 ## 3. Extensibility Without Over-Engineering
 
-AI agents love creating `IUserServiceFactoryImpl` for a class that will only ever have one implementation. This skill draws a sharp boundary:
+AI agents love creating `IUserServiceFactoryImpl` for a class that will only ever have one implementation. This skill draws a clear boundary:
 
-- Build a **Registry / Strategy pattern from the start** *only* for inherently multi-variant concepts: OAuth providers, payment gateways, shipping carriers, storage backends, database drivers, notification channels, AI providers, parsers, or pricing strategies.
-- **No interfaces, factories, or registries** for single-implementation domain services or helpers.
-- **The one-line rule:** Adding a new variant must take **one new implementation file + one registration line**, with zero edits scattered across unrelated switch statements:
+- Build a Registry / Strategy pattern from the start *only* for inherently multi-variant concepts: OAuth providers, payment gateways, shipping carriers, storage backends, database drivers, notification channels, AI providers, parsers, or pricing strategies.
+- No interfaces, factories, or registries for single-implementation domain services or helpers.
+- **The one-line rule:** Adding a new variant must take one new implementation file plus one registration line, with zero edits scattered across unrelated switch statements:
 
 ```ts
 // auth/providers/registry.ts
@@ -82,13 +82,13 @@ export const providers = {
 export type ProviderId = keyof typeof providers;
 ```
 
-Every registry is paired with a shared **contract test suite** that every implementation must pass before registration.
+Every registry is paired with a shared contract test suite that every implementation must pass before registration.
 
 ---
 
 ## 4. Hard Rules on Correctness and Resource Safety
 
-A lot of production incidents come from predictable mistakes that LLMs still make by default. The skill encodes them as non-negotiable constraints:
+Many production incidents come from predictable mistakes that LLMs still make by default. The skill encodes them as non-negotiable constraints:
 
 - **Control-flow nesting <= 2 levels** inside function bodies (use early returns, extracted helpers, or lookup maps instead of deeply nested `if`/`switch` chains).
 - **Zero type escape hatches:** No `any`, `dynamic`, `void*`, unchecked casts, `@ts-ignore`, or `# type: ignore` to silence errors. Validate unknown boundary input into typed structures.
@@ -102,19 +102,19 @@ A lot of production incidents come from predictable mistakes that LLMs still mak
 
 Section 11 (`Changing shared code`) is one of the most practical parts of the skill. Whenever an agent modifies, renames, or removes shared code, it must:
 
-1. **Find every caller and reference** — including imports, re-exports, dynamic registry keys, SQL, templates, configs, and CI scripts.
+1. **Find every caller and reference**, including imports, re-exports, dynamic registry keys, SQL, templates, configs, and CI scripts.
 2. **List all affected features** in the plan before editing.
 3. **Write a characterisation test first** if existing behaviour lacks test coverage.
 4. **Run tests for every affected feature**, not just the new one.
-5. **Clean up completely on removal** — delete orphaned helpers, types, mocks, fixtures, env keys, and docs with zero unused-code warnings left behind.
+5. **Clean up completely on removal:** delete orphaned helpers, types, mocks, fixtures, env keys, and docs with zero unused-code warnings left behind.
 
 ---
 
 ## 6. Agent Discipline: Stopping AI Self-Sabotage
 
-This is arguably the highest-leverage section in the entire repository (§14). It directly targets the worst failure modes of autonomous coding agents:
+Section 14 directly targets the worst failure modes of autonomous coding agents:
 
-- **Never modify, weaken, skip, or delete a test to make it pass.** If a test appears wrong, stop and explain — only change it with human approval.
+- **Never modify, weaken, skip, or delete a test to make it pass.** If a test appears wrong, stop and explain; only change it with human approval.
 - **Never fake success:** No hardcoded expected outputs, no mocking away the actual logic under test, no special-casing test inputs in production code.
 - **Stop after 2–3 failed attempts** at the same problem. Report what was tried, what was observed, and your hypotheses instead of thrashing the repo.
 - **Never claim "done" without running verification.** Done means every check in §15's 15-item checklist (build, formatter, linter, type checker, full relevant test suite) actually ran and passed.
@@ -165,8 +165,8 @@ Keep the `references/` folder alongside it (or inline the sections your stack ne
 
 ## Takeaway
 
-You do not get senior-level output from an AI agent by asking it to *"be a senior engineer."* You get it by encoding the concrete habits senior engineers rely on: knowing when not to abstract, checking blast radius before touching shared code, refusing to weaken tests, bounding every resource, and stopping to ask before doing something irreversible.
+Asking an AI agent to *"be a senior engineer"* rarely changes its output. Encoding concrete engineering habits does: knowing when not to abstract, checking blast radius before touching shared code, refusing to weaken tests, bounding every resource, and stopping to ask before doing something irreversible.
 
-If you want a well-structured, language-agnostic baseline you can drop into your workflow or fork for your team, check out the repo:
+If you want a structured, language-agnostic baseline you can drop into your workflow or fork for your team, check out the repo:
 
 **GitHub:** https://github.com/dkgking/15y-senior-coding-standards

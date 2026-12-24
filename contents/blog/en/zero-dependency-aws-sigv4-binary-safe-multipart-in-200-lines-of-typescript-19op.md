@@ -14,25 +14,25 @@ featured: false
 draft: false
 ---
 
-Pulling `@aws-sdk/client-s3` into a self-hosted control plane just to verify an S3 bucket connection is one of those dependency decisions that quietly costs you megabytes of `node_modules`, slower Docker builds, and transitive supply-chain noise.
+Pulling `@aws-sdk/client-s3` into a self-hosted control plane just to verify an S3 bucket connection adds megabytes of `node_modules`, slower Docker builds, and transitive supply-chain noise.
 
-In **Nitrobase**, bulk object transfers already go through `rclone`. All the Node.js control plane needs to do on its own is:
+In Nitrobase, bulk object transfers already go through `rclone`. All the Node.js control plane needs to do on its own is:
 
 1. Sign one bodyless `ListBuckets` request to test an S3-compatible endpoint (AWS S3, Cloudflare R2, MinIO, Backblaze B2).
 2. Build and parse binary-safe `multipart/form-data` payloads when talking to cloud-sync APIs (such as Appwrite exports and storage).
 
 Instead of installing an SDK, Nitrobase implements both in two small, zero-dependency modules using only `node:crypto` and `Buffer`:
 
-- [`src/server/services/cloud-sync/sigv4.ts`](https://github.com/AydenGroup/nitrobase/blob/main/src/server/services/cloud-sync/sigv4.ts) (**97 lines**)
-- [`src/server/services/cloud-sync/multipart.ts`](https://github.com/AydenGroup/nitrobase/blob/main/src/server/services/cloud-sync/multipart.ts) (**112 lines**)
+- [`src/server/services/cloud-sync/sigv4.ts`](https://github.com/AydenGroup/nitrobase/blob/main/src/server/services/cloud-sync/sigv4.ts) (97 lines)
+- [`src/server/services/cloud-sync/multipart.ts`](https://github.com/AydenGroup/nitrobase/blob/main/src/server/services/cloud-sync/multipart.ts) (112 lines)
 
-Here are the subtle edge cases that make "simple" hand-rolled HTTP protocols fail in production—and how those ~200 lines handle them cleanly.
+Below are the edge cases that break hand-rolled HTTP protocol implementations in production, and how those ~200 lines handle them.
 
 ---
 
 ## 1. AWS SigV4 in 97 lines (`sigv4.ts`)
 
-AWS Signature Version 4 is straightforward conceptually—hash the canonical request, build a `StringToSign`, derive a 4-step HMAC-SHA256 signing key, and attach the `Authorization` header—but two details trip up almost every first implementation:
+AWS Signature Version 4 is straightforward conceptually (hash the canonical request, build a `StringToSign`, derive a 4-step HMAC-SHA256 signing key, and attach the `Authorization` header), but two details trip up almost every first implementation:
 
 ### Trap A: `encodeURIComponent` is not RFC 3986 compliant
 
@@ -46,7 +46,7 @@ const encode = (value: string) =>
   );
 ```
 
-Query parameters are encoded individually and sorted deterministically by key—and by value when keys repeat—before joining with `&`.
+Query parameters are encoded individually and sorted deterministically by key (and by value when keys repeat) before joining with `&`.
 
 ### Trap B: Signing key derivation and testable clocks
 
@@ -62,13 +62,13 @@ const signingKey = hmac(
 );
 ```
 
-And because the only S3 XML response Nitrobase reads in this path is `ListBuckets`, `parseBucketNames()` extracts `<Bucket>...<Name>...</Name></Bucket>` in 5 lines—no XML parser dependency required.
+Because the only S3 XML response Nitrobase reads in this path is `ListBuckets`, `parseBucketNames()` extracts `<Bucket>...<Name>...</Name></Bucket>` in 5 lines with no XML parser dependency.
 
 ---
 
 ## 2. Binary-safe RFC 7578 `multipart/form-data` in 112 lines (`multipart.ts`)
 
-When migrating or exporting data from cloud providers, you often have to both **send** `multipart/form-data` requests and **parse** multipart HTTP responses containing arbitrary binary blobs.
+When migrating or exporting data from cloud providers, you often have to both send `multipart/form-data` requests and parse multipart HTTP responses containing arbitrary binary blobs.
 
 ### Trap A: String concatenation corrupts binary parts
 
@@ -81,7 +81,7 @@ Converting a `Buffer` to a UTF-8 string to concatenate `--boundary` headers sile
 
 `parseMultipart(body: Buffer, boundary: string)` scans raw `Buffer` offsets with `body.indexOf(delimiter)` instead of decoding the whole payload as text:
 
-1. Finds `--${boundary}` and stops cleanly when `--` immediately follows the delimiter.
+1. Finds `--${boundary}` and stops when `--` immediately follows the delimiter.
 2. Slices headers between `\r\n` and `\r\n\r\n`, decoding only the header block as UTF-8 and lowercasing header keys.
 3. Finds the next `\r\n--${boundary}` marker and returns `body.subarray(headerEnd + 4, next)` as a zero-copy `Buffer` slice for the part payload.
 4. Extracts both quoted (`name="foo\"bar"`) and bare (`name=foo`) `Content-Disposition` parameters via `dispositionParam()`.

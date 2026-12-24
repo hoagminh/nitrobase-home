@@ -14,15 +14,15 @@ featured: false
 draft: false
 ---
 
-Mọi nền tảng PaaS self-hosted rồi cũng sẽ bổ sung trình hướng dẫn "dán `docker-compose.yml` của riêng bạn"—và khi các AI coding agent tạo file Compose ngay tức thì, ngày càng có nhiều lập trình viên triển khai các file Compose YAML không đáng tin cậy hoặc chỉ tin cậy một phần lên các VPS dùng chung hơn bao giờ hết.
+Mọi nền tảng PaaS self-hosted rồi cũng sẽ bổ sung trình hướng dẫn "dán `docker-compose.yml` của riêng bạn". Khi các AI coding agent tạo file Compose ngay tức thì, ngày càng có nhiều lập trình viên triển khai các file Compose YAML không đáng tin cậy hoặc chỉ tin cậy một phần lên các VPS dùng chung hơn bao giờ hết.
 
-Vấn đề nằm ở chỗ: **chạy `docker compose up` trên một file YAML chưa được kiểm tra hợp lệ tương đương với việc trao thẳng quyền root trên máy chủ.**
+Chạy `docker compose up` trên một file YAML chưa được kiểm tra hợp lệ tương đương với việc trao thẳng quyền root trên máy chủ.
 
-Phần lớn các trình kiểm tra đơn giản chỉ chặn `privileged: true` và `/var/run/docker.sock` rồi coi như xong việc. Cách làm đó để ngỏ ít nhất **bảy** lỗ hổng thoát ly thực sự.
+Phần lớn các trình kiểm tra đơn giản chỉ chặn `privileged: true` và `/var/run/docker.sock` rồi dừng lại ở đó. Cách làm đó để ngỏ ít nhất bảy lỗ hổng thoát ly thực sự.
 
-Trong **Nitrobase**, các file Compose mẫu và không đáng tin cậy đều đi qua [`src/server/services/templates/compose-policy.ts`](https://github.com/AydenGroup/nitrobase/blob/main/src/server/services/templates/compose-policy.ts) và [`custom-compose.ts`](https://github.com/AydenGroup/nitrobase/blob/main/src/server/services/templates/custom-compose.ts) theo **hai lượt kiểm tra**: một lần trên mô hình đã chuyển đổi (`raw`), và lần thứ hai trên đầu ra của `docker compose config` (`resolved`) ngay trước khi chạy `docker compose up`.
+Trong Nitrobase, các file Compose mẫu và không đáng tin cậy đều đi qua [`src/server/services/templates/compose-policy.ts`](https://github.com/AydenGroup/nitrobase/blob/main/src/server/services/templates/compose-policy.ts) và [`custom-compose.ts`](https://github.com/AydenGroup/nitrobase/blob/main/src/server/services/templates/custom-compose.ts) theo hai lượt kiểm tra: một lần trên mô hình đã chuyển đổi (`raw`), và lần thứ hai trên đầu ra của `docker compose config` (`resolved`) ngay trước khi chạy `docker compose up`.
 
-Dưới đây là 7 kỹ thuật thoát ly tinh vi mà cổng kiểm tra chính sách hai lượt này bắt được.
+Các phần sau trình bày 7 kỹ thuật thoát ly mà cổng kiểm tra chính sách hai lượt này chặn lại.
 
 ---
 
@@ -57,7 +57,7 @@ volumes:
 
 ## 3. Mount chính thư mục ứng dụng (hoặc thư mục cha của nó) để đánh cắp secret
 
-Ngay cả khi bạn giới hạn bind mount chỉ được phép dùng "các đường dẫn nằm trong thư mục ứng dụng", việc cho phép container mount chính `appRoot`—hoặc thư mục cha như `/etc/nitrobase` hay `/`—sẽ trao cho container toàn bộ `.env`, `custom.env`, `database-links.env`, `docker-compose.yml`, cùng các tệp đánh dấu quyền sở hữu của bảng điều khiển.
+Ngay cả khi bạn giới hạn bind mount chỉ được phép dùng "các đường dẫn nằm trong thư mục ứng dụng", việc cho phép container mount chính `appRoot` (hoặc thư mục cha như `/etc/nitrobase` hay `/`) sẽ trao cho container toàn bộ `.env`, `custom.env`, `database-links.env`, `docker-compose.yml`, cùng các tệp đánh dấu quyền sở hữu của bảng điều khiển.
 
 Nitrobase áp đặt hai bất biến đường dẫn nghiêm ngặt trong `compose-policy.ts`:
 
@@ -74,13 +74,13 @@ export const RESERVED_APP_ENTRIES = new Set([
 ```
 
 - `assertBindableInApp()` từ chối việc mount chính `appRoot` hoặc bất kỳ đường dẫn nào có phân đoạn đầu tiên nằm trong `RESERVED_APP_ENTRIES`.
-- `assertNotAboveApp()` từ chối `/` hoặc bất kỳ thư mục tổ tiên nào chứa `appRoot`—**ngay cả khi** danh sách cho phép (allowlist) của template cố tình cho phép điều đó.
+- `assertNotAboveApp()` từ chối `/` hoặc bất kỳ thư mục tổ tiên nào chứa `appRoot`, ngay cả khi danh sách cho phép (allowlist) của template cố tình cho phép điều đó.
 
 ---
 
 ## 4. `privileged: true` ẩn bên trong các hook `post_start` / `pre_stop`
 
-Docker Compose hiện đại hỗ trợ các lifecycle hook (`post_start` và `pre_stop`) mang cờ `privileged` riêng—tách biệt hoàn toàn với `service.privileged`.
+Docker Compose hiện đại hỗ trợ các lifecycle hook (`post_start` và `pre_stop`) mang cờ `privileged` riêng, tách biệt với `service.privileged`.
 
 ```ts
 for (const hook of [...listOf(svc.post_start), ...listOf(svc.pre_stop)]) {
@@ -96,7 +96,7 @@ Nitrobase cũng sử dụng `isTruthy()` khớp với ngữ nghĩa của YAML 1.
 
 ## 5. Thoát ly trong lúc build: `build.ssh`, `build.entitlements`, `build.privileged`, và `additional_contexts`
 
-Một file Compose độc hại thậm chí không cần container phải khởi chạy—nó có thể thoát ly ngay trong quá trình `docker compose build`:
+Một file Compose độc hại thậm chí không cần container phải khởi chạy; nó có thể thoát ly ngay trong quá trình `docker compose build`:
 
 - `build.ssh` chuyển tiếp socket của SSH agent trên máy chủ vào bên trong container build.
 - `build.entitlements` và `build.privileged` cấp các quyền BuildKit nâng cao.
@@ -122,7 +122,7 @@ Ngay cả khi không mount từ máy chủ, Compose vẫn cho phép một servic
 Trong một hệ thống PaaS đa ứng dụng, các Docker label và network *chính là* control-plane:
 
 - **Giả mạo label:** Nếu một service không đáng tin cậy tự đặt các label sở hữu `routed`, `app`, hoặc `instance` của bảng điều khiển, hệ thống giám sát hoặc Traefik có thể định tuyến lưu lượng tới nó hoặc gán nhầm quyền sở hữu. `assertSafeCompose()` từ chối mọi tiền tố label dành riêng và xác minh chính xác các giá trị `app`, `instance`, và `routed` trên từng service, đồng thời loại bỏ các label dành riêng của bảng điều khiển khỏi các network cấp cao nhất.
-- **Luồn lách network:** Các network proxy dùng chung và network liên kết cơ sở dữ liệu (`nitrobase_link_*`) được giữ riêng và bị từ chối trong Compose YAML—ngay cả khi có trong allowlist. Nitrobase chỉ gắn container vào các network dùng chung *sau khi* đã chạy `up` thông qua `docker network connect`, ngăn không cho Compose đăng ký các bí danh DNS service giả mạo trên các network dùng chung.
+- **Luồn lách network:** Các network proxy dùng chung và network liên kết cơ sở dữ liệu (`nitrobase_link_*`) được giữ riêng và bị từ chối trong Compose YAML, ngay cả khi có trong allowlist. Nitrobase chỉ gắn container vào các network dùng chung *sau khi* đã chạy `up` thông qua `docker network connect`, ngăn không cho Compose đăng ký các bí danh DNS service giả mạo trên các network dùng chung.
 - **`ports` không giới hạn:** Chỉ những cổng được phê duyệt rõ ràng trong `publishedPorts` mới vượt qua `checkPorts()` (với tùy chọn chỉ ràng buộc loopback `127.0.0.1` để truy cập qua SSH tunnel).
 
 ---

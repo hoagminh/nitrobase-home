@@ -26,13 +26,13 @@ await fetch(userProvidedUrl, { method: "POST", body });
 
 Le problème réside dans l'endroit où cette requête est exécutée.
 
-Elle s'exécute à l'intérieur du panneau de gestion — sur une machine qui a souvent accès à `127.0.0.1`, aux réseaux Docker internes, à des interfaces VPN privées, à des bases de données locales ou aux endpoints de métadonnées des fournisseurs cloud à l'adresse `169.254.169.254`.
+Elle s'exécute à l'intérieur du panneau de gestion, sur une machine qui a souvent accès à `127.0.0.1`, aux réseaux Docker internes, à des interfaces VPN privées, à des bases de données locales ou aux endpoints de métadonnées des fournisseurs cloud à l'adresse `169.254.169.254`.
 
 Si un utilisateur fournit une URL et que le panneau appelle aveuglément `fetch()`, cet utilisateur peut potentiellement transformer le plan de contrôle en proxy vers le réseau privé du serveur.
 
-C'est précisément le problème que résolvent les **protections SSRF sortantes et le HTTP épinglé** dans Nitrobase.
+C'est précisément le problème que résolvent les protections SSRF sortantes et le HTTP épinglé dans Nitrobase.
 
-Nitrobase vient tout juste d'être lancé et est encore en **Beta**. Ces protections n'éliminent pas tous les risques liés à l'exécution de charges de travail tierces sur un VPS. Leur rôle plus ciblé est d'empêcher les URL sortantes fournies par les utilisateurs d'atteindre discrètement des adresses internes, à moins que l'accès au réseau privé ne soit explicitement activé.
+Nitrobase vient tout juste d'être lancé et est encore en **Beta**. Ces protections n'éliminent pas tous les risques liés à l'exécution de charges de travail tierces sur un VPS. Leur rôle plus ciblé est d'empêcher les URL sortantes fournies par les utilisateurs d'atteindre des adresses internes, à moins que l'accès au réseau privé ne soit explicitement activé.
 
 ## Pourquoi les vérifications de chaînes et `startsWith("127.")` échouent immédiatement
 
@@ -56,7 +56,7 @@ Songez au nombre de façons dont une adresse peut tout de même atteindre le loo
 - les encodages NAT64 (`64:ff9b::/96`) et 6to4 (`2002::/16`) avec des bits IPv4 intégrés ;
 - l'espace CGNAT (`100.64.0.0/10`), `0.0.0.0/8` (« ce réseau »), ainsi que les plages IPv6 unique-local (`fc00::/7`) ou link-local (`fe80::/10`).
 
-Au lieu de faire correspondre des motifs textuels, Nitrobase parse les chaînes IPv4 en quatre octets et développe les chaînes IPv6 — y compris la compression `::`, les terminaisons IPv4 intégrées et les identifiants `%zone` — en huit hextets de 16 bits. Toute adresse IPv4 intégrée dans un format de transition est également extraite et évaluée par rapport aux plages CIDR IPv4 bloquées.
+Au lieu de faire correspondre des motifs textuels, Nitrobase parse les chaînes IPv4 en quatre octets et développe les chaînes IPv6 (y compris la compression `::`, les terminaisons IPv4 intégrées et les identifiants `%zone`) en huit hextets de 16 bits. Toute adresse IPv4 intégrée dans un format de transition est également extraite et évaluée par rapport aux plages CIDR IPv4 bloquées.
 
 ```text
 User hostname string
@@ -81,11 +81,11 @@ Time 0 (Save webhook):    evil.example.com  ──DNS──►  93.184.216.34 (p
 Time 1 (Send alert):      evil.example.com  ──DNS──►  127.0.0.1     (private: danger!)
 ```
 
-C'est ce qu'on appelle le **DNS rebinding**.
+C'est ce qu'on appelle le DNS rebinding.
 
 Un attaquant contrôle le serveur de noms faisant autorité du domaine avec un TTL court. Lorsque Nitrobase valide le webhook ou l'endpoint S3 lors de l'enregistrement de la configuration, le DNS renvoie une adresse IP publique normale. Plus tard, lorsqu'une tâche de sauvegarde ou une notification se déclenche, le DNS renvoie `127.0.0.1` ou `169.254.169.254`.
 
-Un piège similaire se produit avec les enregistrements DNS rotatifs : un seul domaine configuré avec deux enregistrements A — un public, un interne. Si la validation ne vérifie que `addresses[0]`, la phase de connexion peut très bien choisir `addresses[1]`.
+Un piège similaire se produit avec les enregistrements DNS rotatifs : un seul domaine configuré avec deux enregistrements A (un public, un interne). Si la validation ne vérifie que `addresses[0]`, la phase de connexion peut très bien choisir `addresses[1]`.
 
 Nitrobase gère cela en deux étapes :
 
@@ -112,7 +112,7 @@ Le client HTTP sortant de Nitrobase évite `fetch()` pour les hôtes influencés
 2. **Pas de pooling de connexions (`agent: false`) :** garantit une vérification fraîche du socket à chaque requête afin qu'aucune connexion obsolète issue d'un pool ne persiste après un changement de configuration.
 3. **Vérification du pair du socket lors du `connect` :** inspecte `socket.remoteAddress` dès que la connexion TCP est établie.
 
-Cette troisième vérification existe en raison d'une subtile réalité inter-runtimes : les runtimes JavaScript alternatifs (comme la couche de compatibilité Node de Bun) ne respectent pas toujours une option `lookup` personnalisée de la même manière que Node — certains runtimes effectuent encore leur propre résolution en interne.
+Cette troisième vérification existe en raison d'une subtile réalité inter-runtimes : les runtimes JavaScript alternatifs (comme la couche de compatibilité Node de Bun) ne respectent pas toujours une option `lookup` personnalisée de la même manière que Node ; certains runtimes effectuent encore leur propre résolution en interne.
 
 Vérifier le véritable `socket.remoteAddress` connecté permet de détecter un rebinding même si la couche socket sous-jacente a contourné `pinnedLookup`, en fermant immédiatement le socket avant que des données HTTP ne soient échangées :
 
@@ -143,8 +143,8 @@ Les clients HTTP standard comme `fetch()` suivent automatiquement les redirectio
 Nitrobase traite les redirections sur les requêtes sortantes protégées comme des échecs explicites plutôt que comme des sauts à suivre :
 
 - **Pas de redirections automatiques :** l'utilisation de `http.request` / `https.request` signifie que les réponses `3xx` sont renvoyées directement et classées comme un rejet de redirection non réessayable.
-- **HTTPS par défaut :** les URL `http://` en clair sont bloquées à moins que l'utilisateur n'ait explicitement activé l'option **réseau privé** pour un endpoint interne auto-hébergé.
-- **Lecture plafonnée de la réponse :** même un serveur distant valide peut tenter d'épuiser la mémoire du panneau en renvoyant des gigaoctets en streaming. Nitrobase borne la lecture des réponses (`maxResponseBytes`) — soit en tronquant les corps de diagnostic à 64 Kio pour les webhooks, soit en interrompant proprement les téléchargements de synchronisation cloud trop volumineux.
+- **HTTPS par défaut :** les URL `http://` en clair sont bloquées à moins que l'utilisateur n'ait explicitement activé l'option réseau privé pour un endpoint interne auto-hébergé.
+- **Lecture plafonnée de la réponse :** même un serveur distant valide peut tenter d'épuiser la mémoire du panneau en renvoyant des gigaoctets en streaming. Nitrobase borne la lecture des réponses (`maxResponseBytes`), soit en tronquant les corps de diagnostic à 64 Kio pour les webhooks, soit en interrompant proprement les téléchargements de synchronisation cloud trop volumineux.
 
 ## Où Nitrobase applique cette frontière
 

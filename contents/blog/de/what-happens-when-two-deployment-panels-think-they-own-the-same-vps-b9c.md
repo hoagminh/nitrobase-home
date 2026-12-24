@@ -22,15 +22,15 @@ Die unangenehme Frage kommt später:
 
 > Was passiert, wenn sich ein zweites Panel mit demselben Server verbindet und glaubt, dieselbe Infrastruktur gehöre ihm?
 
-Das ist kein gewöhnlicher Mehrbenutzer-Konflikt. Beide Panels können Root-Zugriff haben. Beide können davon ausgehen, dass ihre Datenbank den gewünschten Zielzustand abbildet. Beide können in der Lage sein, den Server zu „reparieren“, bis er diesem Zustand entspricht.
+Das ist kein gewöhnlicher Mehrbenutzer-Konflikt. Beide Panels können Root-Zugriff haben, beide können davon ausgehen, dass ihre Datenbank den gewünschten Zielzustand abbildet, und beide können in der Lage sein, den Server zu "reparieren", bis er diesem Zustand entspricht.
 
-Ein Panel aktualisiert Traefik. Das andere ändert es wieder zurück. Eines entfernt einen Container, den es in seiner Datenbank nicht findet. Das andere erstellt ihn neu. Eine Bereinigungsansicht entdeckt ein unbekanntes Volume und bietet an, es zu löschen.
+Ein Panel aktualisiert Traefik, während das andere es wieder zurückändert. Eines entfernt einen Container, den es in seiner Datenbank nicht findet, während das andere ihn neu erstellt. Eine Bereinigungsansicht entdeckt ein unbekanntes Volume und bietet an, es zu löschen.
 
-Die einzelnen Befehle mögen korrekt sein. Die Annahme über die Eigentümerschaft ist es nicht.
+Jeder einzelne Befehl mag korrekt sein, auch wenn die Annahme über die Eigentümerschaft dahinter falsch ist.
 
-Dieses Problem hat den Server-Ownership-Mechanismus in **Nitrobase** geprägt.
+Dieses Problem hat den Server-Ownership-Mechanismus in Nitrobase geprägt.
 
-Nitrobase ist erst vor Kurzem gestartet und befindet sich noch in der **Beta**-Phase. Das Ziel dieses Features ist klein, aber wichtig: Bevor ein verwalteter VPS verändert wird, soll festgestellt werden, welche Nitrobase-Instanz dort agieren darf – und die Aktion verweigern, wenn die Antwort auf eine andere Instanz verweist.
+Nitrobase ist erst vor Kurzem gestartet und befindet sich noch in der **Beta**-Phase. Das Ziel dieses Features ist klein, aber wichtig: Bevor ein verwalteter VPS verändert wird, soll festgestellt werden, welche Nitrobase-Instanz dort agieren darf, und die Aktion verweigern, wenn die Antwort auf eine andere Instanz verweist.
 
 ## Die gefährliche Variante des „Desired State“
 
@@ -57,11 +57,11 @@ Panel Alpha ---------\
 Panel Beta ----------/
 ```
 
-Alpha weiß nicht, was Beta deployed hat. Beta weiß nicht, welche Ressourcen Alpha noch benötigt. Dass eine Ressource in einer Datenbank fehlt, bedeutet nicht, dass sie verwaist ist.
+Alpha weiß nicht, was Beta deployed hat, und Beta weiß nicht, welche Ressourcen Alpha noch benötigt. Dass eine Ressource in einer Datenbank fehlt, bedeutet nicht, dass sie verwaist ist.
 
 Daraus ergibt sich eine Regel, die ich inzwischen für grundlegend halte:
 
-> „Ich erkenne diese Ressource nicht“ ist kein Beweis dafür, dass ich sie löschen darf.
+> "Ich erkenne diese Ressource nicht" ist kein Beweis dafür, dass ich sie löschen darf.
 
 ## Eine SSH-Verbindung beweist keine Eigentümerschaft
 
@@ -93,7 +93,7 @@ Nitrobase erfasst die Eigentümerschaft auf drei Ebenen:
 | Traefik- und App-Container | Docker-Label `nitrobase.instance` |
 | Anwendungsordner | Reservierter Marker `.nitrobase-instance` |
 
-Das Ergebnis ist kein perfektes verteiltes Konsenssystem. Es ist eine Reihe beständiger Signale, die direkt neben den Dingen abgelegt werden, die das Panel später ändern oder löschen könnte.
+Das Ergebnis ist kein verteiltes Konsenssystem. Es ist eine Reihe beständiger Signale, die direkt neben den Dingen abgelegt werden, die das Panel später ändern oder löschen könnte.
 
 ```text
 /etc/nitrobase/
@@ -147,7 +147,7 @@ Result: deployment refused
 
 Nitrobase meldet, dass eine andere Instanz den Server verwaltet, anstatt zu versuchen, zwei Control-Plane-Zustände zusammenzuführen.
 
-Während einer Migration mag sich das unpraktisch anfühlen, doch eine stille Koexistenz wäre schlimmer. Wenn beide Panels unabhängig voneinander den Reverse-Proxy, Routen, Netzwerke und Anwendungsordner aktualisieren können, gibt es keine verlässliche Definition von „aktuell“.
+Während einer Migration mag sich das unpraktisch anfühlen, doch eine stille Koexistenz wäre schlimmer. Wenn beide Panels unabhängig voneinander den Reverse-Proxy, Routen, Netzwerke und Anwendungsordner aktualisieren können, gibt es keine verlässliche Definition von "aktuell".
 
 Die Ablehnung macht aus einem mehrdeutigen Infrastrukturzustand eine explizite administrative Entscheidung.
 
@@ -160,7 +160,7 @@ Es gibt legitime Gründe, die Zuständigkeit zu übertragen:
 - ein Staging-Panel wird hochgestuft;
 - ein Administrator ersetzt eine Control Plane bewusst durch eine andere.
 
-Aber „Ich habe den SSH-Schlüssel“ reicht noch immer nicht als Nachweis, um eine Übernahme automatisch durchzuführen.
+Aber "Ich habe den SSH-Schlüssel" reicht noch immer nicht als Nachweis, um eine Übernahme automatisch durchzuführen.
 
 Die sichere Reihenfolge sieht eher so aus:
 
@@ -172,9 +172,9 @@ Die sichere Reihenfolge sieht eher so aus:
 5. Let the new panel converge the server
 ```
 
-Nitrobase unterstützt einen expliziten Übernahmepfad während des Bootstraps. Das ist eine bewusste Ausnahme von der regulären Ablehnung – kein Fallback, der einfach ausgelöst wird, weil das neue Panel den alten Marker nicht versteht.
+Nitrobase unterstützt einen expliziten Übernahmepfad während des Bootstraps. Das ist eine bewusste Ausnahme von der regulären Ablehnung, kein Fallback, der einfach ausgelöst wird, weil das neue Panel den alten Marker nicht versteht.
 
-Diese Unterscheidung schützt vor einem häufigen Betriebsfehler: Ein frisches Panel zur „Inspektion“ eines bestehenden Servers zu verwenden und diese Inspektion versehentlich in Kontrolle zu verwandeln.
+Diese Unterscheidung schützt vor einem häufigen Betriebsfehler: Ein frisches Panel zur "Inspektion" eines bestehenden Servers zu verwenden und diese Inspektion versehentlich in Kontrolle zu verwandeln.
 
 ## Auch App-Ressourcen brauchen eine eigene Identität
 
@@ -200,7 +200,7 @@ Unbekannt kann bedeuten:
 - ein anderes Tool hat ähnliche Ressourcen angelegt;
 - dem aktuellen Panel liegen nur unvollständige Nachweise vor.
 
-Keine dieser Bedeutungen besagt „sicher zum Löschen“.
+Keine dieser Bedeutungen besagt "sicher zum Löschen".
 
 ```text
 Known to be mine      -> potentially manageable
@@ -216,7 +216,7 @@ Es könnte einfacher erscheinen, direkt auf jedem Docker-Volume ein Instanz-Labe
 
 Nitrobase vermeidet es bewusst, sich darauf zu verlassen.
 
-Docker-Volume-Labels sind im von Compose erwarteten Lebenszyklus faktisch unveränderlich. Sie zu ändern kann dazu führen, dass Compose eine Neuerstellung des Volumes anfordert – genau das Verhalten, das eine Ownership-Migration vermeiden muss, wenn das Volume Anwendungsdaten enthält.
+Docker-Volume-Labels sind im von Compose erwarteten Lebenszyklus faktisch unveränderlich. Sie zu ändern kann dazu führen, dass Compose das Volume neu erstellt, genau das Verhalten, das eine Ownership-Migration vermeiden muss, wenn das Volume Anwendungsdaten enthält.
 
 Stattdessen wird ein benanntes Volume seinem Compose-Projekt zugeordnet, und die Eigentümerschaft des Projekts wird aus dem Anwendungsordner und den gelabelten Containern abgeleitet.
 
@@ -228,15 +228,13 @@ Container labels -----/
 
 Das ist visuell weniger direkt, als jedes Objekt einzeln zu labeln, verhindert aber, dass eine Metadaten-Reparatur zu einer Datenverlust-Operation wird.
 
-Das sicherste Ownership-System ist nicht das mit den meisten Labels. Es ist dasjenige, das keine Daten zerstört, während es versucht, seine Labels zu verbessern.
-
 ## Bei der Bereinigung wird Eigentümerschaft konkret
 
 Ownership-Metadaten lassen sich beim Deployen leicht beschreiben. Ihr Wert wird beim Löschen sichtbar.
 
 Die Orphan-Ansicht von Nitrobase erkennt Anwendungsordner, gelabelte Container und Volumes, die keiner App mehr in der aktuellen Panel-Datenbank entsprechen.
 
-Doch sie setzt „nicht in meiner Datenbank“ nicht gleich mit „darf von mir gelöscht werden“.
+Doch sie setzt "nicht in meiner Datenbank" nicht gleich mit "darf von mir gelöscht werden".
 
 Bevor Nitrobase eine verwaiste Ressource entfernt, prüft es erneut:
 
@@ -250,7 +248,7 @@ Fremde Ressourcen werden abgelehnt.
 
 Ressourcen ohne hinterlegten Eigentümer erfordern einen strengeren Pfad, der ausschließlich Instanz-Administratoren vorbehalten ist, sowie eine explizite Bestätigungsphrase. Die Oberfläche warnt davor, dass sie möglicherweise zu einem anderen Panel gehören oder vor der Einführung von Ownership-Markern erstellt wurden.
 
-Selbst dann bleibt dies eine menschliche Risikoentscheidung – kein von der Software erzeugter Beweis.
+Selbst dann bleibt dies eine menschliche Risikoentscheidung, kein von der Software erzeugter Beweis.
 
 ## Labels sind keine Sicherheitsgrenze gegen Root
 
@@ -317,7 +315,7 @@ Diese letzte Frage übersieht man leicht. Sich mit einem Server zu verbinden dar
 
 ## Welches Problem dieses Feature lösen soll
 
-Self-Hosting gibt Nutzern Kontrolle über ihre Server und Daten. Ein Management-Panel sollte wiederkehrende Aufgaben reduzieren, ohne stillschweigend anzunehmen, dass ihm jedes über SSH sichtbare Objekt gehört.
+Self-Hosting gibt Nutzern Kontrolle über ihre Server und Daten. Ein Management-Panel sollte wiederkehrende Aufgaben reduzieren, ohne anzunehmen, dass ihm jedes über SSH sichtbare Objekt gehört.
 
 Die Ownership-Marker von Nitrobase versuchen, diese Annahme explizit zu machen:
 
@@ -333,12 +331,10 @@ future operations can ask:
 “Is this actually mine to change?”
 ```
 
-Während der Beta gibt es noch weitere Grenzfälle zu testen – ältere Installationen, unvollständig abgeschlossene Übernahmen, manuell kopierte Anwendungsordner, Server-Snapshots und die Wiederherstellung nach einem verlorenen Control-Plane-Zustand.
+Während der Beta gibt es noch weitere Grenzfälle zu testen: ältere Installationen, unvollständig abgeschlossene Übernahmen, manuell kopierte Anwendungsordner, Server-Snapshots und die Wiederherstellung nach einem verlorenen Control-Plane-Zustand.
 
-Doch das Prinzip, das ich bewahren möchte, ist einfach:
+Das Prinzip, das ich bewahren möchte, ist einfach:
 
 > Infrastrukturzugriff ist keine Eigentümerschaft an der Infrastruktur, und Unsicherheit ist keine Erlaubnis zum Löschen.
-
-Manchmal ist das sicherste Deployment-Feature dasjenige, das das Deployment verweigert.
 
 Nitrobase-Quellcode: [https://github.com/AydenGroup/nitrobase](https://github.com/AydenGroup/nitrobase)

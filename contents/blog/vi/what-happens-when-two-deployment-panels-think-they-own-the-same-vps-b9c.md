@@ -22,15 +22,15 @@ Câu hỏi khó chịu sẽ đến sau đó:
 
 > Điều gì xảy ra khi một panel thứ hai kết nối vào cùng server đó và tin rằng toàn bộ hạ tầng kia cũng thuộc về nó?
 
-Đây không phải là một xung đột đa người dùng thông thường. Cả hai panel đều có thể có quyền root. Cả hai đều có thể tin rằng database của mình đang lưu trạng thái mong muốn (desired state). Và cả hai đều có khả năng “sửa chữa” server cho đến khi nó khớp với trạng thái đó.
+Đây không phải là một xung đột đa người dùng thông thường. Cả hai panel đều có thể có quyền root. Cả hai đều có thể tin rằng database của mình đang lưu trạng thái mong muốn (desired state). Và cả hai đều có khả năng "sửa chữa" server cho đến khi nó khớp với trạng thái đó.
 
 Một panel cập nhật Traefik. Panel kia lại đổi ngược nó về. Một panel xóa một container vì không tìm thấy trong database của mình. Panel kia lại tạo lại nó. Một màn hình dọn dẹp nhìn thấy một volume lạ và đề xuất xóa bỏ.
 
 Từng câu lệnh riêng lẻ có thể đều đúng. Nhưng giả định về quyền sở hữu thì không.
 
-Vấn đề này đã định hình nên cơ chế xác định quyền sở hữu server (server-ownership) trong **Nitrobase**.
+Vấn đề này đã định hình nên cơ chế xác định quyền sở hữu server (server-ownership) trong Nitrobase.
 
-Nitrobase mới ra mắt gần đây và hiện vẫn đang ở giai đoạn **Beta**. Mục tiêu của tính năng này tuy nhỏ nhưng rất quan trọng: trước khi thay đổi một VPS được quản lý, cần xác định rõ instance Nitrobase nào được phép thao tác trên đó — và từ chối nếu câu trả lời lại chỉ về một nơi khác.
+Nitrobase mới ra mắt gần đây và hiện vẫn đang ở giai đoạn **Beta**. Mục tiêu của tính năng này tuy nhỏ nhưng rất quan trọng: trước khi thay đổi một VPS được quản lý, cần xác định rõ instance Nitrobase nào được phép thao tác trên đó, và từ chối nếu câu trả lời lại chỉ về một nơi khác.
 
 ## Phiên bản nguy hiểm của “trạng thái mong muốn”
 
@@ -61,7 +61,7 @@ Alpha không biết Beta đã triển khai những gì. Beta cũng không biết
 
 Điều này dẫn đến một nguyên tắc mà giờ đây tôi coi là nền tảng:
 
-> “Tôi không nhận ra tài nguyên này” không phải là bằng chứng cho thấy tôi được phép xóa nó.
+> "Tôi không nhận ra tài nguyên này" không phải là bằng chứng cho thấy tôi được phép xóa nó.
 
 ## Kết nối SSH không chứng minh quyền sở hữu
 
@@ -147,7 +147,7 @@ Result: deployment refused
 
 Nitrobase báo cáo rằng một instance khác đang quản lý server thay vì cố gắng hợp nhất trạng thái của hai control plane.
 
-Điều này có thể gây đôi chút bất tiện trong quá trình migration, nhưng việc âm thầm cùng tồn tại còn tệ hơn nhiều. Nếu cả hai panel đều có thể độc lập cập nhật reverse proxy, các route, network và thư mục ứng dụng, sẽ không còn một định nghĩa đáng tin cậy nào về trạng thái “hiện tại” nữa.
+Điều này có thể gây đôi chút bất tiện trong quá trình migration, nhưng việc âm thầm cùng tồn tại còn tệ hơn nhiều. Nếu cả hai panel đều có thể độc lập cập nhật reverse proxy, các route, network và thư mục ứng dụng, sẽ không còn một định nghĩa đáng tin cậy nào về trạng thái "hiện tại" nữa.
 
 Việc từ chối biến một trạng thái hạ tầng mơ hồ thành một quyết định quản trị rõ ràng.
 
@@ -160,7 +160,7 @@ Có những lý do chính đáng để chuyển giao thẩm quyền:
 - một panel staging đang được nâng cấp lên chính thức;
 - quản trị viên chủ đích thay thế một control plane này bằng một control plane khác.
 
-Nhưng “tôi có SSH key” vẫn không phải là bằng chứng đủ mạnh để tự động thực hiện việc tiếp quản.
+Nhưng "tôi có SSH key" vẫn không phải là bằng chứng đủ mạnh để tự động thực hiện việc tiếp quản.
 
 Trình tự an toàn sẽ gần với quy trình sau hơn:
 
@@ -174,7 +174,7 @@ Trình tự an toàn sẽ gần với quy trình sau hơn:
 
 Nitrobase hỗ trợ một luồng tiếp quản tường minh (explicit takeover) trong quá trình bootstrap. Đây là một ngoại lệ có chủ đích so với quy tắc từ chối thông thường, chứ không phải phương án dự phòng tự kích hoạt chỉ vì panel mới không hiểu được marker cũ.
 
-Sự phân biệt này giúp phòng tránh một sai lầm vận hành phổ biến: dùng một panel mới để “kiểm tra thử” một server đang chạy rồi vô tình biến việc kiểm tra đó thành quyền kiểm soát.
+Sự phân biệt này giúp phòng tránh một sai lầm vận hành phổ biến: dùng một panel mới để "kiểm tra thử" một server đang chạy rồi vô tình biến việc kiểm tra đó thành quyền kiểm soát.
 
 ## Tài nguyên ứng dụng cũng cần định danh riêng
 
@@ -200,7 +200,7 @@ Unknown có thể mang nhiều ý nghĩa:
 - một công cụ khác đã tạo ra các tài nguyên tương tự;
 - panel hiện tại chỉ có bằng chứng chưa đầy đủ.
 
-Không có trường hợp nào trong số đó đồng nghĩa với “an toàn để xóa”.
+Không có trường hợp nào trong số đó đồng nghĩa với "an toàn để xóa".
 
 ```text
 Known to be mine      -> potentially manageable
@@ -216,7 +216,7 @@ Thoạt nhìn, việc gắn trực tiếp một instance label lên mọi Docker
 
 Nitrobase chủ đích tránh phụ thuộc vào cách đó.
 
-Các label của Docker volume về cơ bản là bất biến trong vòng đời mà Compose kỳ vọng. Việc thay đổi chúng có thể khiến Compose yêu cầu tạo lại volume — đúng kiểu hành vi mà quá trình chuyển giao quyền sở hữu phải tránh bằng mọi giá khi volume đang chứa dữ liệu ứng dụng.
+Các label của Docker volume về cơ bản là bất biến trong vòng đời mà Compose kỳ vọng. Việc thay đổi chúng có thể khiến Compose yêu cầu tạo lại volume, đúng kiểu hành vi mà quá trình chuyển giao quyền sở hữu phải tránh bằng mọi giá khi volume đang chứa dữ liệu ứng dụng.
 
 Thay vào đó, một named volume được liên kết với Compose project của nó, và quyền sở hữu của project được suy ra từ thư mục ứng dụng cùng các container đã được gắn label.
 
@@ -228,15 +228,13 @@ Container labels -----/
 
 Cách này ít trực quan hơn so với việc gắn label cho mọi đối tượng, nhưng nó tránh biến việc sửa chữa metadata thành một thao tác gây mất dữ liệu.
 
-Hệ thống quản lý quyền sở hữu an toàn nhất không phải là hệ thống có nhiều label nhất. Đó là hệ thống không phá hủy dữ liệu trong lúc cố gắng hoàn thiện các label của mình.
-
 ## Dọn dẹp mới là lúc quyền sở hữu thực sự phát huy tác dụng
 
 Metadata về quyền sở hữu rất dễ mô tả lúc triển khai. Giá trị thực sự của nó chỉ lộ rõ khi xóa bỏ.
 
 Chế độ xem tài nguyên mồ côi (orphan view) của Nitrobase có thể tìm ra các thư mục ứng dụng, các container đã gắn label và các volume không còn tương ứng với ứng dụng nào trong database của panel hiện tại.
 
-Nhưng nó không đánh đồng “không có trong database của tôi” với “của tôi để xóa sạch”.
+Nhưng nó không đánh đồng "không có trong database của tôi" với "của tôi để xóa sạch".
 
 Trước khi gỡ bỏ một tài nguyên mồ côi, Nitrobase kiểm tra lại một lần nữa:
 
@@ -250,7 +248,7 @@ Các tài nguyên `foreign` sẽ bị từ chối.
 
 Những tài nguyên không có chủ sở hữu được ghi nhận đòi hỏi một luồng xử lý chặt chẽ hơn, chỉ dành riêng cho quản trị viên cấp instance cùng một cụm từ xác nhận tường minh. Giao diện cũng sẽ cảnh báo rằng chúng có thể thuộc về một panel khác hoặc đã tồn tại từ trước khi có ownership marker.
 
-Ngay cả khi đó, đây vẫn là một quyết định chấp nhận rủi ro của con người — chứ không phải bằng chứng do phần mềm tự tạo ra.
+Ngay cả khi đó, đây vẫn là một quyết định chấp nhận rủi ro của con người, chứ không phải bằng chứng do phần mềm tự tạo ra.
 
 ## Label không phải là ranh giới bảo mật trước quyền root
 
@@ -317,7 +315,7 @@ Câu hỏi cuối cùng đó rất dễ bị bỏ qua. Kết nối vào một m�
 
 ## Vấn đề mà tính năng này hướng tới giải quyết
 
-Self-hosting trao cho người dùng quyền kiểm soát đối với server và dữ liệu của chính họ. Một panel quản lý nên giảm bớt các thao tác lặp đi lặp lại mà không âm thầm mặc định rằng mọi đối tượng nhìn thấy qua SSH đều thuộc về nó.
+Self-hosting trao cho người dùng quyền kiểm soát đối với server và dữ liệu của chính họ. Một panel quản lý nên giảm bớt các thao tác lặp đi lặp lại mà không mặc định rằng mọi đối tượng nhìn thấy qua SSH đều thuộc về nó.
 
 Các ownership marker của Nitrobase cố gắng làm cho giả định đó trở nên tường minh:
 
@@ -333,12 +331,10 @@ future operations can ask:
 “Is this actually mine to change?”
 ```
 
-Vẫn còn nhiều trường hợp biên (edge case) cần kiểm thử trong giai đoạn Beta — các bản cài đặt cũ, quá trình tiếp quản mới hoàn tất một phần, thư mục ứng dụng được sao chép thủ công, snapshot server, và khôi phục khi mất trạng thái của control plane.
+Vẫn còn nhiều trường hợp biên (edge case) cần kiểm thử trong giai đoạn Beta: các bản cài đặt cũ, quá trình tiếp quản mới hoàn tất một phần, thư mục ứng dụng được sao chép thủ công, snapshot server, và khôi phục khi mất trạng thái của control plane.
 
-Nhưng nguyên tắc mà tôi muốn giữ vững rất đơn giản:
+Nguyên tắc mà tôi muốn giữ vững rất đơn giản:
 
 > Quyền truy cập hạ tầng không phải là quyền sở hữu hạ tầng, và sự không chắc chắn không phải là giấy phép để xóa.
-
-Đôi khi tính năng triển khai an toàn nhất lại chính là tính năng từ chối triển khai.
 
 Mã nguồn Nitrobase: [https://github.com/AydenGroup/nitrobase](https://github.com/AydenGroup/nitrobase)

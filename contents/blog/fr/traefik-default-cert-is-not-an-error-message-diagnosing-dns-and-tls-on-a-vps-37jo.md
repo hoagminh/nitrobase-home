@@ -28,7 +28,7 @@ Peut-être que le domaine n'a pas encore d'enregistrement DNS. Peut-être que l'
 
 Lorsqu'on se contente d'afficher un badge rouge générique « Échec HTTPS », tous ces problèmes semblent identiques.
 
-C'est précisément ce problème que résout le **diagnostic de domaine et TLS** dans Nitrobase.
+C'est précisément ce problème que résout le diagnostic de domaine et TLS dans Nitrobase.
 
 Nitrobase vient tout juste d'être lancé et est encore en **Bêta**. Son registre de vérificateurs de domaine ne remplace pas un monitoring externe complet de disponibilité, et il ne peut pas corriger les enregistrements DNS chez votre bureau d'enregistrement. Son rôle est plus ciblé : sonder l'état réel du DNS et du TLS afin qu'un auto-hébergeur puisse voir en quelques secondes *quelle couche* pose problème au lieu de deviner.
 
@@ -48,7 +48,7 @@ Cette séparation via `appliesTo` évite une fausse alerte fréquente. Un domain
 
 L'un des échecs Let's Encrypt les plus sournois survient lors de la migration d'un domaine d'un ancien hébergeur vers un nouveau VPS.
 
-Vous mettez à jour l'enregistrement `A` avec la nouvelle adresse IPv4. Vous exécutez `ping app.example.com` depuis votre ordinateur portable et vous voyez la nouvelle IP. Tout semble correct — et pourtant l'émission du certificat ACME continue d'échouer.
+Vous mettez à jour l'enregistrement `A` avec la nouvelle adresse IPv4. Vous exécutez `ping app.example.com` depuis votre ordinateur portable et vous voyez la nouvelle IP. Tout semble correct, et pourtant l'émission du certificat ACME continue d'échouer.
 
 Le coupable est souvent un ancien enregistrement `AAAA` (IPv6) oublié chez le registrar. Let's Encrypt privilégie l'IPv6 lorsqu'un enregistrement `AAAA` existe : le challenge HTTP-01 atteint alors l'ancien serveur pendant que votre `ping` IPv4 atteint le nouveau.
 
@@ -68,7 +68,7 @@ Remonter `dns_partial` avec à la fois la liste résolue et le sous-ensemble cor
 
 Si vous testez HTTPS avec un `fetch("https://app.example.com")` standard ou un `tls.connect()` strict, Node lève une erreur de handshake opaque dès qu'un certificat est auto-signé ou expiré. Vous apprenez que le TLS a échoué, mais vous perdez l'accès au certificat lui-même.
 
-Le `certChecker` de Nitrobase ouvre un socket `tls.connect()` brut sur le port `443` avec le SNI (`servername`) défini sur le nom d'hôte et `rejectUnauthorized: false` — strictement pour inspecter le certificat en lecture seule, jamais pour envoyer des requêtes applicatives ou des identifiants :
+Le `certChecker` de Nitrobase ouvre un socket `tls.connect()` brut sur le port `443` avec le SNI (`servername`) défini sur le nom d'hôte et `rejectUnauthorized: false`, strictement pour inspecter le certificat en lecture seule, jamais pour envoyer des requêtes applicatives ou des identifiants :
 
 ```text
 tls.connect({ host, port: 443, servername, rejectUnauthorized: false })
@@ -86,11 +86,11 @@ Read socket.getPeerCertificate() + socket.authorized
 
 Cette simple distinction entre `cert_default` et `cert_untrusted` fait gagner un temps précieux :
 
-- **`cert_default` (`TRAEFIK DEFAULT CERT`) :** Traefik est joignable sur le port `443`, ce qui signifie que votre pare-feu et votre routage fonctionnent — ACME n'a simplement pas encore terminé d'émettre (ou n'a pas pu valider) le certificat Let's Encrypt.
+- **`cert_default` (`TRAEFIK DEFAULT CERT`) :** Traefik est joignable sur le port `443`, ce qui signifie que votre pare-feu et votre routage fonctionnent ; ACME n'a simplement pas encore terminé d'émettre (ou n'a pas pu valider) le certificat Let's Encrypt.
 - **`cert_untrusted` :** Autre chose a répondu sur le port `443` (un proxy mal configuré, un certificat d'origine auto-signé ou un mauvais hôte).
-- **`cert_unreachable` :** La connexion TCP/TLS a expiré ou a été entièrement refusée — vérifiez les règles de pare-feu sur le port `443` ou assurez-vous que Traefik est bien démarré.
+- **`cert_unreachable` :** La connexion TCP/TLS a expiré ou a été entièrement refusée. Vérifiez les règles de pare-feu sur le port `443` ou assurez-vous que Traefik est bien démarré.
 - **`cert_staging` :** HTTPS semble fonctionner dans certains outils, mais le certificat provient de l'autorité de staging de Let's Encrypt (`Fake LE`) et les navigateurs le rejetteront.
-- **`cert_expiring` :** Le certificat est valide aujourd'hui, mais approche de sa date d'expiration — ce qui vous avertit à l'avance si le renouvellement automatique a cessé de fonctionner.
+- **`cert_expiring` :** Le certificat est valide aujourd'hui, mais approche de sa date d'expiration, ce qui vous avertit à l'avance si le renouvellement automatique a cessé de fonctionner.
 
 ## Tester un vrai HTTPS avant d'acheter un domaine
 
@@ -100,7 +100,7 @@ Nitrobase prend en charge des fournisseurs DNS wildcard sans configuration (`ssl
 
 ## Ce que les vérifications de domaine ne peuvent toujours pas voir
 
-La propagation DNS est mondiale et mise en cache par les résolveurs récursifs. Une vérification exécutée depuis le plan de contrôle de Nitrobase voit ce que *son* résolveur voit — votre FAI local ou les serveurs de validation multi-perspectives de Let's Encrypt peuvent encore conserver un enregistrement en cache pendant quelques minutes.
+La propagation DNS est mondiale et mise en cache par les résolveurs récursifs. Une vérification exécutée depuis le plan de contrôle de Nitrobase voit ce que *son* résolveur voit ; votre FAI local ou les serveurs de validation multi-perspectives de Let's Encrypt peuvent encore conserver un enregistrement en cache pendant quelques minutes.
 
 De même, `certChecker` vérifie le certificat présenté sur le port `443`, et non si le conteneur applicatif derrière Traefik renvoie bien un code HTTP `200` (ce qui relève des health checks applicatifs).
 
