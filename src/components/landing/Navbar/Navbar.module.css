@@ -166,6 +166,28 @@
 	gap: 12px;
 }
 
+.langMenuItem,
+.langMenuItemActive {
+	border-radius: 6px;
+	font-size: 13.5px;
+	padding: 8px 10px;
+	transition: background-color 0.15s ease;
+}
+
+.langMenuItemActive {
+	background-color: var(--state-hover);
+	font-weight: 600;
+}
+
+.langOptionActive {
+	font-weight: 600;
+}
+
+.langCheckIcon {
+	color: var(--text-primary);
+	flex-shrink: 0;
+}
+
 .drawerActions {
 	display: flex;
 	flex-direction: column;

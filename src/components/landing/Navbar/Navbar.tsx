@@ -6,16 +6,24 @@ import {
 	Group,
 	Menu,
 	SegmentedControl,
+	Select,
 	Stack,
 	Text,
 	useMantineColorScheme,
 } from "@mantine/core";
 import { useLocation } from "@tanstack/react-router";
-import { Globe, Moon, Sun } from "lucide-react";
+import { Check, Moon, Sun } from "lucide-react";
 import { useEffect, useState } from "react";
 import { GitHubIcon } from "#/components/shared/GitHubIcon";
+import { LocaleFlag } from "#/components/shared/LocaleFlag";
 import { NAV_LINKS } from "#/constants/landing";
-import { isValidLocale, LocalizedLink, locales, useLocale } from "#/libs/i18n";
+import {
+	isValidLocale,
+	LocalizedLink,
+	locales,
+	resolveLocale,
+	useLocale,
+} from "#/libs/i18n";
 import { isHomePath } from "#/libs/navigation";
 import type { INavLink } from "#/types/landing";
 import styles from "./Navbar.module.css";
@@ -34,6 +42,7 @@ export function Navbar() {
 
 	const isDark = colorScheme === "dark";
 	const isHomePage = isHomePath(location.pathname);
+	const activeLocale = resolveLocale(currentLocale);
 
 	useEffect(() => {
 		const handleScroll = () => {
@@ -120,7 +129,7 @@ export function Navbar() {
 
 				<div className={styles.actions}>
 					<div className={styles.desktopActions}>
-						<Menu shadow="md" width={140} position="bottom-end">
+						<Menu shadow="md" width={180} position="bottom-end" radius="md">
 							<Menu.Target>
 								<ActionIcon
 									variant="default"
@@ -128,19 +137,35 @@ export function Navbar() {
 									radius="md"
 									aria-label={i18n._("Switch language")}
 								>
-									<Globe size={18} />
+									<LocaleFlag locale={activeLocale} shape="circle" size={20} />
 								</ActionIcon>
 							</Menu.Target>
-							<Menu.Dropdown>
-								{locales.map((loc) => (
-									<Menu.Item
-										key={loc.code}
-										onClick={() => switchLocale(loc.code)}
-										fw={currentLocale === loc.code ? 700 : 400}
-									>
-										{loc.nativeName}
-									</Menu.Item>
-								))}
+							<Menu.Dropdown p={6}>
+								{locales.map((loc) => {
+									const isActive = activeLocale === loc.code;
+									return (
+										<Menu.Item
+											key={loc.code}
+											onClick={() => switchLocale(loc.code)}
+											className={
+												isActive
+													? styles.langMenuItemActive
+													: styles.langMenuItem
+											}
+											leftSection={
+												<LocaleFlag locale={loc.code} shape="rect" />
+											}
+											rightSection={
+												isActive ? (
+													<Check size={14} className={styles.langCheckIcon} />
+												) : null
+											}
+											aria-current={isActive ? "true" : undefined}
+										>
+											{loc.nativeName}
+										</Menu.Item>
+									);
+								})}
 							</Menu.Dropdown>
 						</Menu>
 
@@ -238,10 +263,10 @@ export function Navbar() {
 							<Text className={styles.drawerMetaText}>
 								{i18n._("Language")}
 							</Text>
-							<SegmentedControl
-								value={currentLocale}
+							<Select
+								value={activeLocale}
 								onChange={(val) => {
-									if (isValidLocale(val)) {
+									if (val && isValidLocale(val)) {
 										switchLocale(val);
 									}
 								}}
@@ -249,8 +274,37 @@ export function Navbar() {
 									label: l.nativeName,
 									value: l.code,
 								}))}
+								leftSection={
+									<LocaleFlag locale={activeLocale} shape="circle" size={16} />
+								}
+								leftSectionWidth={34}
+								renderOption={({ option, checked }) => (
+									<Group gap={8} justify="space-between" w="100%" wrap="nowrap">
+										<Group gap={8} wrap="nowrap">
+											<LocaleFlag
+												locale={resolveLocale(option.value)}
+												shape="rect"
+												size={18}
+											/>
+											<span
+												className={
+													checked ? styles.langOptionActive : undefined
+												}
+											>
+												{option.label}
+											</span>
+										</Group>
+										{checked && (
+											<Check size={14} className={styles.langCheckIcon} />
+										)}
+									</Group>
+								)}
 								size="xs"
 								radius="md"
+								w={165}
+								allowDeselect={false}
+								aria-label={i18n._("Language")}
+								comboboxProps={{ withinPortal: true, zIndex: 400 }}
 							/>
 						</Group>
 					</Stack>
