@@ -2,8 +2,8 @@
 export default [
   {
     "name": "hoagminh",
-    "avatar": "/uploads/user_3.png",
-    "bio": "FE dev",
+    "avatar": "/uploads/images.jpg",
+    "bio": "Full-stack Developer",
     "email": "",
     "website": "",
     "twitter": "",

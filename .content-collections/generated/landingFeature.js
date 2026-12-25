@@ -215,5 +215,59 @@ export default {
         ]
       }
     ]
+  },
+  "zh": {
+    "benefitItems": [
+      {
+        "id": "vps-bootstrap",
+        "iconName": "server",
+        "title": "引导式 VPS 与 Traefik v3 初始化",
+        "desc": "通过 SSH 连接任意 Ubuntu 或 Debian VPS，或直接管理 Localhost。Nitrobase 会在安装 Docker CE、Traefik v3、免费 sslip.io / Let's Encrypt HTTPS，或无需开放 80/443 端口的隔离式 Cloudflare Tunnel 前预览所有变更。",
+        "action": "查看架构",
+        "tags": [
+          "Ubuntu / Debian",
+          "Traefik v3",
+          "Cloudflare Tunnel"
+        ]
+      },
+      {
+        "id": "supabase-full-stack",
+        "iconName": "database",
+        "title": "后端服务、数据库与 Git 应用",
+        "desc": "一键部署全栈 Supabase（Postgres、pgvector、ES256 密钥、Studio）、Appwrite、PocketBase、独立数据库（PostgreSQL、MySQL、MariaDB、Valkey、MongoDB）、n8n、Plausible、Umami、RustFS、Custom Compose，或通过 Dockerfile、Railpack 与 Static 部署 Git 仓库。",
+        "action": "探索技术栈",
+        "tags": [
+          "Supabase",
+          "Databases",
+          "Appwrite",
+          "Railpack / Git"
+        ]
+      },
+      {
+        "id": "cloud-sync-migration",
+        "iconName": "refresh-cw",
+        "title": "Cloud Sync、跨服迁移与 MCP Server",
+        "desc": "支持与 Supabase Cloud 及 Appwrite Cloud 双向导入导出并强制 TLS 校验。跨服务器迁移应用自带健康检查与自动回滚，还可通过内置 /api/mcp 服务器与 OpenAPI 3.1 REST API 接入 Claude Code 与 Cursor。",
+        "action": "了解 Cloud Sync 与 MCP",
+        "tags": [
+          "Cloud Sync",
+          "MCP Server",
+          "Auto-Rollback"
+        ]
+      },
+      {
+        "id": "enterprise-security",
+        "iconName": "shield-check",
+        "title": "AES-256-GCM 密钥库与 Restore Drills",
+        "desc": "静态密钥采用 AES-256-GCM + HKDF-SHA256（Format v3）加密，支持原子化 ENCRYPTION_KEY 轮换与严格的 Compose 安全策略；一致性 .tar.zst 备份支持 S3/R2/B2 自动恢复演练（Restore Drills），并配备 Split-Brain Guard、SETUP_TOKEN、2FA、RBAC 与审计日志。",
+        "action": "查看安全规格",
+        "tags": [
+          "AES-256-GCM v3",
+          "Restore Drills",
+          "S3 / R2 / B2",
+          "Split-Brain Guard"
+        ]
+      }
+    ]
   }
 }

@@ -100,10 +100,15 @@ function extractHeadings(markdown) {
   }
   return headings;
 }
+var CJK_CHAR_REGEX = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/gu;
 function estimateReadingTimeMinutes(markdown) {
   const plainText = markdown.replace(/```[\s\S]*?```/g, " ").replace(/`[^`]*`/g, " ").replace(/!\[.*?\]\(.*?\)/g, " ").replace(/\[([^\]]+)\]\([^)]+\)/g, "$1").replace(/[#>*_~\-|]/g, " ").trim();
-  const words = plainText ? plainText.split(/\s+/).length : 0;
-  return Math.max(1, Math.ceil(words / 200));
+  if (!plainText) return 1;
+  const cjkMatches = plainText.match(CJK_CHAR_REGEX);
+  const cjkCount = cjkMatches ? cjkMatches.length : 0;
+  const nonCjkText = plainText.replace(CJK_CHAR_REGEX, " ").trim();
+  const wordCount = nonCjkText ? nonCjkText.split(/\s+/).length : 0;
+  return Math.max(1, Math.ceil(cjkCount / 450 + wordCount / 200));
 }
 var posts = defineCollection2({
   name: "posts",

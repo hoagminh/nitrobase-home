@@ -99,5 +99,30 @@ export default {
         "imageUrl": "/uploads/step-3.png"
       }
     ]
+  },
+  "zh": {
+    "workflowSteps": [
+      {
+        "step": 1,
+        "badgeKey": "01",
+        "title": "连接 VPS 与引导式初始化",
+        "desc": "通过带 TOFU 主机密钥验证的 SSH 连接任意 Ubuntu 或 Debian VPS，或直接使用 Localhost。Nitrobase 会在安装 Docker CE、Traefik v3、自动 Let's Encrypt HTTPS 或 Cloudflare Tunnel 前预览每一步变更。",
+        "imageUrl": "/uploads/step-1.png"
+      },
+      {
+        "step": 2,
+        "badgeKey": "02",
+        "title": "部署后端、数据库与 Git 应用",
+        "desc": "一键启动 Supabase（内置 ES256 密钥与 Studio）、Appwrite、PocketBase、独立数据库（Postgres、MySQL、MariaDB、Valkey、MongoDB）、n8n 或自定义 Git 仓库（Dockerfile、Railpack、Static），也可直接从 Supabase 与 Appwrite Cloud 导入。",
+        "imageUrl": "/uploads/step-2.png"
+      },
+      {
+        "step": 3,
+        "badgeKey": "03",
+        "title": "加密备份、Restore Drills 与 AI 运维",
+        "desc": "定时将一致性 .tar.zst 备份同步至 S3、R2 或 B2，并通过自动化 Restore Drills 验证真实可恢复性。支持带健康检查与自动回滚的跨服务器迁移，亦可通过 REST API 与 MCP Server 自动化运维。",
+        "imageUrl": "/uploads/step-3.png"
+      }
+    ]
   }
 }
