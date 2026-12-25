@@ -52,4 +52,4 @@ Update your Nitrobase instance with a single command:
 curl -fsSL https://nitrobase.app/install.sh | bash
 ```
 
-Have feedback or questions? Join our [Discord community](https://discord.gg/MAxGYSTFY) or check out the [Restore Drills documentation](/docs/backup-recovery/restore-drills).
+Have feedback or questions? Join our [Discord community](https://discord.gg/C6vPwEpNV7) or check out the [Restore Drills documentation](/docs/backup-recovery/restore-drills).

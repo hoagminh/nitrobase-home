@@ -46,4 +46,4 @@ Darüber hinaus unterstützen Webhook- und Alarmbenachrichtigungen jetzt `NOTIFY
 curl -fsSL https://nitrobase.app/install.sh | bash
 ```
 
-Besuchen Sie unsere [Discord-Community](https://discord.gg/MAxGYSTFY) oder lesen Sie die [Restore-Drills-Dokumentation](/de/docs/backup-recovery/restore-drills).
+Besuchen Sie unsere [Discord-Community](https://discord.gg/C6vPwEpNV7) oder lesen Sie die [Restore-Drills-Dokumentation](/de/docs/backup-recovery/restore-drills).

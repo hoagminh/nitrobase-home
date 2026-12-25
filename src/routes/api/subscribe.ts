@@ -40,7 +40,7 @@ function buildWelcomePayload(
 			"Useful links:",
 			"- Documentation: https://nitrobase.app/docs",
 			"- GitHub Releases: https://github.com/AydenGroup/nitrobase/releases",
-			"- Discord Community: https://discord.gg/MAxGYSTFY",
+			"- Discord Community: https://discord.gg/C6vPwEpNV7",
 			"",
 			"— The Nitrobase Team",
 		].join("\n"),
@@ -55,7 +55,7 @@ function buildWelcomePayload(
 					<ul style="margin: 0; padding-left: 18px;">
 						<li><a href="https://nitrobase.app/docs" style="color: #111827;">Documentation</a></li>
 						<li><a href="https://github.com/AydenGroup/nitrobase/releases" style="color: #111827;">GitHub Releases</a></li>
-						<li><a href="https://discord.gg/MAxGYSTFY" style="color: #111827;">Discord Community</a></li>
+						<li><a href="https://discord.gg/C6vPwEpNV7" style="color: #111827;">Discord Community</a></li>
 					</ul>
 				</div>
 				<p style="margin: 16px 0 0; font-size: 13px; color: #6b7280;">

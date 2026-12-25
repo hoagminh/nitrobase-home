@@ -52,4 +52,4 @@ Cập nhật Nitrobase chỉ với một lệnh:
 curl -fsSL https://nitrobase.app/install.sh | bash
 ```
 
-Nếu bạn có góp ý hoặc câu hỏi, hãy tham gia [cộng đồng Discord](https://discord.gg/MAxGYSTFY) hoặc xem [tài liệu Restore Drills](/vi/docs/backup-recovery/restore-drills).
+Nếu bạn có góp ý hoặc câu hỏi, hãy tham gia [cộng đồng Discord](https://discord.gg/C6vPwEpNV7) hoặc xem [tài liệu Restore Drills](/vi/docs/backup-recovery/restore-drills).

@@ -46,4 +46,4 @@ De plus, les notifications et webhooks prennent désormais en charge `NOTIFY_LOC
 curl -fsSL https://nitrobase.app/install.sh | bash
 ```
 
-Rejoignez notre [communauté Discord](https://discord.gg/MAxGYSTFY) ou consultez la [documentation Restore Drills](/fr/docs/backup-recovery/restore-drills).
+Rejoignez notre [communauté Discord](https://discord.gg/C6vPwEpNV7) ou consultez la [documentation Restore Drills](/fr/docs/backup-recovery/restore-drills).

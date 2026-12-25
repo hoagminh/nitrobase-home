@@ -41,7 +41,7 @@ export const SITE_IDENTITY = {
 	origin: SITE_ORIGIN,
 	softwareVersion: "0.3.0",
 	githubUrl: "https://github.com/AydenGroup/nitrobase",
-	discordUrl: "https://discord.gg/MAxGYSTFY",
+	discordUrl: "https://discord.gg/C6vPwEpNV7",
 	supportEmail: "support@nitrobase.app",
 	licenseUrl: "https://github.com/AydenGroup/nitrobase/blob/main/LICENSE",
 	downloadUrl: `${SITE_ORIGIN}/install.sh`,
@@ -49,7 +49,7 @@ export const SITE_IDENTITY = {
 	defaultImageUrl: `${SITE_ORIGIN}/uploads/hero-preview.png`,
 	sameAs: [
 		"https://github.com/AydenGroup/nitrobase",
-		"https://discord.gg/MAxGYSTFY",
+		"https://discord.gg/C6vPwEpNV7",
 	],
 	featureList: [
 		"Self-hosted Supabase, Appwrite, and PocketBase deployment",

@@ -56,7 +56,7 @@ const SOCIAL_LINKS: readonly ISocialLink[] = [
 	{
 		id: "discord",
 		label: msg({ id: "Discord" }),
-		href: "https://discord.gg/MAxGYSTFY",
+		href: "https://discord.gg/C6vPwEpNV7",
 		icon: DiscordIcon,
 	},
 ];

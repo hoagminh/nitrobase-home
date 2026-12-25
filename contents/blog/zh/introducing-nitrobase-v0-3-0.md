@@ -52,4 +52,4 @@ Nitrobase v0.3.0 还将内置的 MCP Server 扩展至 **68 个工具**，让 AI 
 curl -fsSL https://nitrobase.app/install.sh | bash
 ```
 
-有任何反馈或疑问？欢迎加入我们的 [Discord 社区](https://discord.gg/MAxGYSTFY)，或查阅 [Restore Drills 文档](/docs/backup-recovery/restore-drills)。
+有任何反馈或疑问？欢迎加入我们的 [Discord 社区](https://discord.gg/C6vPwEpNV7)，或查阅 [Restore Drills 文档](/docs/backup-recovery/restore-drills)。
