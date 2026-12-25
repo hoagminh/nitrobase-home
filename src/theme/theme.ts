@@ -2,10 +2,10 @@ import { createTheme, type MantineThemeOverride } from "@mantine/core";
 
 export const mantineTheme: MantineThemeOverride = createTheme({
 	fontFamily:
-		"Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif",
+		"Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', sans-serif",
 	headings: {
 		fontFamily:
-			"Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif",
+			"Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', sans-serif",
 		sizes: {
 			h1: { fontSize: "4rem", lineHeight: "1.125", fontWeight: "700" },
 			h2: { fontSize: "2rem", lineHeight: "1.25", fontWeight: "600" },

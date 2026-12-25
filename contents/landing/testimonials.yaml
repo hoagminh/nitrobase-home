@@ -130,3 +130,25 @@ fr:
         API ciblés et les alertes multicanaux s'intègrent parfaitement dans le
         flux de travail de notre équipe.
       avatarUrl: /uploads/avatar-alex.png
+zh:
+  testimonials:
+    - id: alex-carter
+      name: Alex Carter
+      role: 全栈开发工程师
+      quote: Nitrobase 让自托管 Supabase 变得毫不费力。过去需要花费数小时手动配置 Docker Compose、Traefik 路由和 SSL 证书续期，如今只需一键即可完成。我们的生产集群运行得非常稳定流畅。
+      avatarUrl: /uploads/avatar-alex.png
+    - id: sophia-kim
+      name: Sophia Kim
+      role: 独立开发者
+      quote: 从托管版 Supabase Cloud 迁移到我自己 10 美元的 Hetzner VPS 后，每月基础设施账单直降 80%。一键 Cloud Sync 毫无阻碍地把整个数据库和 Storage 存储桶都拉取了过来。
+      avatarUrl: /uploads/avatar-sophia.png
+    - id: daniel-ruiz
+      name: Daniel Ruiz
+      role: CTO & 联合创始人
+      quote: 零停机跨服务器迁移和 AES-256 加密的 Cloudflare R2 异地备份，为我们工程团队提供了企业级韧性。我们 100% 掌控自己的数据，没有任何供应商锁定。
+      avatarUrl: /uploads/avatar-daniel.png
+    - id: marcus-vance
+      name: Marcus Vance
+      role: 首席 DevOps 工程师
+      quote: 无需在 VPS 上开放 80/443 端口就能通过 Cloudflare Tunnel 发布后端服务，这个设计太出色了。SSH TOFU 验证、细粒度 API Token 和多渠道告警无缝融入了我们团队的日常工作流。
+      avatarUrl: /uploads/avatar-alex.png

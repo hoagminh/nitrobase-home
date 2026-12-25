@@ -12,6 +12,7 @@ export const locales = [
 	{ code: "vi", name: "Vietnamese", nativeName: "Tiếng Việt" },
 	{ code: "de", name: "German", nativeName: "Deutsch" },
 	{ code: "fr", name: "French", nativeName: "Français" },
+	{ code: "zh", name: "Chinese", nativeName: "简体中文" },
 ] as const satisfies readonly LocaleDefinition[];
 
 export type Locale = (typeof locales)[number]["code"];

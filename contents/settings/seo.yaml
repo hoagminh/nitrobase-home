@@ -38,3 +38,13 @@ fr:
   twitter_handle: '@nitrobase'
   theme_color: '#101010'
   url: https://nitrobase.app
+zh:
+  site_name: Nitrobase
+  title: Nitrobase — 在任意 VPS 上自托管 Supabase 与后端服务
+  description: 适用于任意 VPS 的自托管 PaaS 与 BaaS 控制面板。使用 Docker、Traefik v3 与自动加密备份一键部署 Supabase、Appwrite、PocketBase、独立数据库及 Git 应用。
+  keywords: nitrobase, 自托管 supabase, vps 部署, paas 控制面板, docker paas, traefik v3, supabase cloud sync, appwrite cloud sync, 独立数据库, mcp server, 加密备份, restore drills
+  image: ''
+  author: Nitrobase
+  twitter_handle: '@nitrobase'
+  theme_color: '#101010'
+  url: https://nitrobase.app

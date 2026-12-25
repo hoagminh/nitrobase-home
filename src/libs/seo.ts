@@ -70,6 +70,7 @@ const OG_LOCALE_MAP: Record<Locale, string> = {
 	vi: "vi_VN",
 	de: "de_DE",
 	fr: "fr_FR",
+	zh: "zh_CN",
 };
 
 /**

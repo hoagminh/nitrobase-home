@@ -29,9 +29,25 @@ describe("SEO utilities", () => {
 		expect(alternates.find((a) => a.hrefLang === "en")?.href).toBe(
 			"https://nitrobase.app/blog/test",
 		);
+		expect(alternates.find((a) => a.hrefLang === "zh")?.href).toBe(
+			"https://nitrobase.app/zh/blog/test",
+		);
 		expect(alternates.find((a) => a.hrefLang === "x-default")?.href).toBe(
 			"https://nitrobase.app/blog/test",
 		);
+	});
+
+	it("emits zh_CN og:locale for Chinese pages", () => {
+		const head = generatePageHead({
+			title: "测试",
+			locale: "zh",
+		});
+		expect(
+			head.meta.find((m) => "property" in m && m.property === "og:locale"),
+		).toEqual({
+			property: "og:locale",
+			content: "zh_CN",
+		});
 	});
 
 	it("resolves relative image paths to absolute URLs and emits og:locale tags", () => {

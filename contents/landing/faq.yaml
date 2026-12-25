@@ -357,3 +357,33 @@ fr:
         le nombre de fichiers/octets des volumes et dossiers ainsi que les lignes
         des tables Postgres (et les tables MySQL/MariaDB), puis supprime la copie
         et alerte en cas de backup.drill_failed.
+zh:
+  faqItems:
+    - id: faq-1
+      question: 什么是 Nitrobase？它采用什么开源许可协议？
+      answer: Nitrobase 是一款采用 Fair-Source 协议（FSL-1.1-ALv2，每个版本发布满两年后自动转为 Apache 2.0）的自托管 PaaS 与 BaaS 控制面板。您可以免费用于个人、公司或客户项目，自由修改与自托管。内置一等支持的 Supabase、Appwrite、PocketBase、独立数据库（PostgreSQL、MySQL、MariaDB、Valkey、MongoDB）、n8n、Plausible、Umami 与 RustFS 模板，同时支持 Git 部署（Dockerfile、Railpack、Static）、Custom Compose、REST API 以及面向 AI Agents 的 MCP Server。
+    - id: faq-2
+      question: 需要什么操作系统、VPS 服务商和硬件配置？
+      answer: VPS 安装脚本与引导式服务器初始化支持任意服务商（Hetzner、DigitalOcean、Vultr、Linode、AWS、GCP、OVH、裸金属服务器等）上的 Ubuntu 与 Debian（amd64 或 arm64）；官方 Docker 安装镜像（ghcr.io/aydengroup/nitrobase-installer:latest）可在任何已安装 Docker 的系统上运行。面板本身及其 Postgres 仅占用约 300 MB 内存与 1 GB 磁盘；建议至少 2 GB 内存和 5 GB 可用磁盘空间（完整 Supabase 栈约占 1–1.5 GB 内存，小配置 VPS 建议额外配置 2 GB Swap）。
+    - id: faq-3
+      question: 自托管 Supabase 模板包含哪些组件？
+      answer: Nitrobase 部署经测试的 supabase/supabase 月度发行版（v1.YY.MM），包含 PostgreSQL + pgvector、Supavisor 连接池、Kong Gateway、GoTrue Auth、PostgREST、Realtime、Storage、Edge Functions 与 Studio。所有默认演示密钥都会自动替换为随机高强度凭据（v1.26.04+ 支持非对称 ES256 API 密钥），内置 Supabase 插件还提供 Edge Functions 管理、加密函数密钥、带审计日志的 SQL 执行器与 Storage 元数据修复功能。
+    - id: faq-4
+      question: Supabase Cloud 和 Appwrite Cloud 的 Cloud Sync 如何工作？
+      answer: Nitrobase 支持针对 Supabase Cloud 和 Appwrite Cloud 的一次性导入（云端迁移至自托管）与导出（自托管迁移至空白云端项目）。对于 Supabase，系统通过 TLS verify-full 连接迁移数据库，通过 rclone 同步 Storage 文件，并复制 Edge Functions 与 pg_cron 定时任务（默认暂停以避免误触旧地址）。对于 Appwrite，系统保留原有 Project ID，完整迁移用户、团队、数据库、存储、函数配置与平台设置。
+    - id: faq-5
+      question: Nitrobase 如何保障密钥、Compose 文件与备份的安全性？
+      answer: 所有存储的敏感凭据（SSH 密钥、应用环境变量、数据库密码、备份目标密钥）均使用带认证的 AES-256-GCM + HKDF-SHA256（Format v3）静态加密，支持原子化 ENCRYPTION_KEY 轮换及 ENCRYPTION_KEY_PREVIOUS 回退。每个 Compose 文件都会经过严格安全校验（禁止宿主机逃逸、特权容器以及保留标签/网络）。应用备份（含加密 env.enc 的 .tar.zst）和 OpenSSL AES-256-CBC 面板自备份可通过 rclone 上传至 S3、R2、B2 或本地目录，并由一次性 SETUP_TOKEN、2FA、RBAC 与 Split-Brain Guard 多重防护。
+    - id: faq-6
+      question: 可以不开放 80 和 443 端口就发布应用吗？
+      answer: 可以。Nitrobase 原生支持 Cloudflare Tunnel，仅需填写 Tunnel 连接器 Token，绝不调用 Cloudflare API。隧道流量被隔离在私有 Docker 网络（nitrobase-tunnel，172.31.254.0/29）中，并路由至 Traefik 的私有入口（http://nitrobase-traefik:8081）。开启 Tunnel-Only 模式后，您可以在 VPS 防火墙上完全关闭 80 和 443 端口。
+    - id: faq-7
+      question: 如何在不同服务器之间迁移应用？
+      answer: 在 App → Settings → Move to another server 中，Nitrobase 会先在源服务器创建一致性备份，再以相同的 App ID、数据和环境变量恢复到目标服务器，等待完整健康检查与稳定性验证通过后才移除旧副本。免费的 *.sslip.io 域名会自动跟随切换（自定义域名会列出需更新的精确 DNS 记录）；一旦发生任何异常，系统将清理目标副本并无损重启原应用。
+    - id: faq-8
+      question: Claude Code 或 Cursor 等 AI 编程代理可以管理 Nitrobase 吗？
+      answer: >-
+        可以。Nitrobase 在 /api/mcp 暴露无状态的 Streamable HTTP MCP Server，使用细粒度权限的 nbk_... Bearer Token 进行认证。所有非流式 /api/v1 接口都会自动映射为带只读/破坏性安全提示的 MCP 工具，内置 AI agent (read-only) 与 AI agent (operator) 预设模板，可在 Settings → API tokens 一键复制 Claude Code 与 Cursor 配置片段，同时支持限流与标记为 channel: mcp 的完整审计日志。
+    - id: faq-9
+      question: Verify Archive 与 Restore Drill（恢复演练）有什么区别？
+      answer: Verify Archive 会下载备份归档并校验其 SHA-256 哈希及 manifest.json 中的每个文件条目，仅证明归档文件未损坏，并不能保证实际可恢复。而 Restore Drill（可手动触发或按计划自动执行）会将备份真实恢复到一个隐藏的临时副本中，仅启动数据库服务（不启动 Web、Worker 或 Cron 服务，确保线上应用不受影响且不会误发邮件或 Webhook），比对数据卷/目录的文件数与字节数以及 Postgres 表行数（及 MySQL/MariaDB 表检查），完成后自动销毁临时副本并在失败时触发 backup.drill_failed 告警。

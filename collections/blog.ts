@@ -52,8 +52,11 @@ export function extractHeadings(markdown: string): BlogHeading[] {
 	return headings;
 }
 
+const CJK_CHAR_REGEX =
+	/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/gu;
+
 /**
- * Estimates reading time in minutes at ~200 words per minute (minimum 1 minute).
+ * Estimates reading time in minutes using ~450 CJK characters/min and ~200 Latin words/min (minimum 1 minute).
  */
 export function estimateReadingTimeMinutes(markdown: string): number {
 	const plainText = markdown
@@ -63,8 +66,14 @@ export function estimateReadingTimeMinutes(markdown: string): number {
 		.replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
 		.replace(/[#>*_~\-|]/g, " ")
 		.trim();
-	const words = plainText ? plainText.split(/\s+/).length : 0;
-	return Math.max(1, Math.ceil(words / 200));
+	if (!plainText) return 1;
+
+	const cjkMatches = plainText.match(CJK_CHAR_REGEX);
+	const cjkCount = cjkMatches ? cjkMatches.length : 0;
+	const nonCjkText = plainText.replace(CJK_CHAR_REGEX, " ").trim();
+	const wordCount = nonCjkText ? nonCjkText.split(/\s+/).length : 0;
+
+	return Math.max(1, Math.ceil(cjkCount / 450 + wordCount / 200));
 }
 
 /**
