@@ -12,7 +12,7 @@ import {
 } from "@mantine/core";
 import type { Author, Post } from "content-collections";
 import { ArrowLeft, ArrowRight, Calendar, Clock } from "lucide-react";
-import { useRef } from "react";
+import { useMemo, useRef } from "react";
 import { BlogQuickstartCta } from "#/features/blog/BlogQuickstartCta";
 import { useMarkdownEnhancements } from "#/features/markdown/useMarkdownEnhancements";
 import {
@@ -20,7 +20,8 @@ import {
 	type BlogPostSummary,
 	formatBlogDate,
 } from "#/libs/blog";
-import { LocalizedLink } from "#/libs/i18n";
+import { LocalizedLink, resolveLocale } from "#/libs/i18n";
+import { localizeHtmlLinks } from "#/libs/navigation";
 import styles from "./BlogPostView.module.css";
 
 interface BlogPostViewProps {
@@ -41,10 +42,15 @@ export function BlogPostView({
 	const { i18n } = useLingui();
 	const { colorScheme } = useMantineColorScheme();
 	const contentRef = useRef<HTMLDivElement>(null);
+	const activeLocale = resolveLocale(i18n.locale);
+	const localizedHtml = useMemo(
+		() => localizeHtmlLinks(post.html, activeLocale),
+		[post.html, activeLocale],
+	);
 
 	useMarkdownEnhancements({
 		rootRef: contentRef,
-		html: post.html,
+		html: localizedHtml,
 		isDark: colorScheme === "dark",
 		tableScrollClass: styles.tableScrollContainer,
 		headings: post.headings,
@@ -128,7 +134,7 @@ export function BlogPostView({
 						ref={contentRef}
 						className={styles.markdownBody}
 						// biome-ignore lint/security/noDangerouslySetInnerHtml: Compiled markdown HTML from trusted local content-collections
-						dangerouslySetInnerHTML={{ __html: post.html }}
+						dangerouslySetInnerHTML={{ __html: localizedHtml }}
 					/>
 
 					<BlogQuickstartCta styles={styles} />

@@ -23,7 +23,9 @@ import {
 	Mail,
 	Shield,
 } from "lucide-react";
-import { LocalizedLink } from "#/libs/i18n";
+import { useMemo } from "react";
+import { LocalizedLink, resolveLocale } from "#/libs/i18n";
+import { localizeHtmlLinks } from "#/libs/navigation";
 import styles from "./LegalDocumentView.module.css";
 
 interface LegalDocumentViewProps {
@@ -47,6 +49,11 @@ function formatLegalDate(dateStr: string, locale: string): string {
  */
 export function LegalDocumentView({ doc, activeSlug }: LegalDocumentViewProps) {
 	const { i18n } = useLingui();
+	const activeLocale = resolveLocale(i18n.locale);
+	const localizedHtml = useMemo(
+		() => localizeHtmlLinks(doc.html, activeLocale),
+		[doc.html, activeLocale],
+	);
 
 	return (
 		<Container size={1200} className={styles.container}>
@@ -111,7 +118,7 @@ export function LegalDocumentView({ doc, activeSlug }: LegalDocumentViewProps) {
 						<Box
 							className={styles.markdownBody}
 							// biome-ignore lint/security/noDangerouslySetInnerHtml: Trusted HTML compiled from internal markdown collection
-							dangerouslySetInnerHTML={{ __html: doc.html }}
+							dangerouslySetInnerHTML={{ __html: localizedHtml }}
 						/>
 					</Paper>
 				</Grid.Col>

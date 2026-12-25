@@ -27,14 +27,15 @@ import {
 	Rocket,
 	Server,
 } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
 	DOC_SECTIONS,
 	type DocSectionId,
 	getDocNavigationContext,
 } from "#/constants/docs-navigation";
 import { useMarkdownEnhancements } from "#/features/markdown/useMarkdownEnhancements";
-import { LocalizedLink } from "#/libs/i18n";
+import { LocalizedLink, resolveLocale } from "#/libs/i18n";
+import { localizeHtmlLinks } from "#/libs/navigation";
 import styles from "./DocsView.module.css";
 
 const SECTION_ICONS = {
@@ -68,10 +69,15 @@ export function DocsView({ doc, currentSlug }: DocsViewProps) {
 	const { i18n } = useLingui();
 	const { colorScheme } = useMantineColorScheme();
 	const contentRef = useRef<HTMLDivElement>(null);
+	const activeLocale = resolveLocale(i18n.locale);
+	const localizedHtml = useMemo(
+		() => localizeHtmlLinks(doc.html, activeLocale),
+		[doc.html, activeLocale],
+	);
 
 	useMarkdownEnhancements({
 		rootRef: contentRef,
-		html: doc.html,
+		html: localizedHtml,
 		isDark: colorScheme === "dark",
 		tableScrollClass: styles.tableScrollContainer,
 		mermaidContainerClass: styles.mermaidContainer,
@@ -222,7 +228,7 @@ export function DocsView({ doc, currentSlug }: DocsViewProps) {
 							ref={contentRef}
 							className={styles.markdownBody}
 							// biome-ignore lint/security/noDangerouslySetInnerHtml: Trusted HTML compiled from internal markdown collection
-							dangerouslySetInnerHTML={{ __html: doc.html }}
+							dangerouslySetInnerHTML={{ __html: localizedHtml }}
 						/>
 
 						{/* Pagination (Prev & Next) */}

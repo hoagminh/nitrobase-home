@@ -102,8 +102,7 @@ export function BlogQuickstartCta({ styles }: BlogQuickstartCtaProps) {
 				{CORE_DOC_LINKS.map((item) => (
 					<LocalizedLink
 						key={item.id}
-						to="/docs/$"
-						params={{ _splat: item.slug }}
+						to={`/docs/${item.slug}`}
 						className={styles.ctaDocLink}
 					>
 						<span>{i18n._(item.label)}</span>
