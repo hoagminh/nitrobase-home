@@ -1,4 +1,7 @@
 {
+	"Join Discord": "Tham gia Discord",
+	"Need help or have a question?": "Cần hỗ trợ hoặc có câu hỏi?",
+	"Join our Discord community to troubleshoot with the team and other self-hosters.": "Tham gia cộng đồng Discord để cùng đội ngũ Nitrobase và các self-hoster khác giải đáp sự cố.",
 	"404 - Not Found": "404 - Không tìm thấy trang",
 	"The page you are looking for does not exist.": "Trang bạn đang tìm kiếm không tồn tại.",
 	"Nitrobase Technical Documentation": "Tài liệu kỹ thuật Nitrobase",
@@ -120,6 +123,7 @@
 	"Based on real community feedback.": "Dựa trên đánh giá thực tế từ cộng đồng.",
 	"Switch language": "Ngôn ngữ",
 	"Toggle theme": "Chuyển giao diện",
+	"Discord": "Discord",
 	"GitHub": "GitHub",
 	"Get Started": "Bắt đầu ngay",
 	"Toggle navigation": "Chuyển đổi điều hướng",
@@ -171,7 +175,6 @@
 	"1-Click VPS Bootstrap": "Khởi tạo VPS 1-Click",
 	"AES-256 Encrypted Backups": "Sao lưu Mã hóa AES-256",
 	"100% Data Sovereignty": "100% Làm chủ Dữ liệu",
-	"Discord": "Discord",
 	"Self-host Supabase & BaaS, without the complexity.": "Tự host Supabase & BaaS, không còn rào cản phức tạp.",
 	"Nitrobase is a fair-source self-hosted PaaS & BaaS control panel. Connect any VPS, deploy Supabase, Appwrite, PocketBase, databases, or Git apps in minutes, and own your infrastructure 100%.": "Nitrobase là bảng điều khiển PaaS & BaaS tự lưu trữ theo mô hình fair-source. Kết nối bất kỳ VPS nào, triển khai Supabase, Appwrite, PocketBase, cơ sở dữ liệu hoặc kho Git trong vài phút và làm chủ hạ tầng 100%.",
 	"© {year} Nitrobase. All rights reserved.": "© {year} Nitrobase. Đã đăng ký bản quyền.",

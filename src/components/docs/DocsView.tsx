@@ -17,6 +17,7 @@ import {
 	Activity,
 	ArrowLeft,
 	ArrowRight,
+	ArrowUpRight,
 	BookOpen,
 	Boxes,
 	Code2,
@@ -28,6 +29,7 @@ import {
 	Server,
 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { DiscordIcon } from "#/components/shared/DiscordIcon";
 import {
 	DOC_SECTIONS,
 	type DocSectionId,
@@ -36,6 +38,7 @@ import {
 import { useMarkdownEnhancements } from "#/features/markdown/useMarkdownEnhancements";
 import { LocalizedLink, resolveLocale } from "#/libs/i18n";
 import { localizeHtmlLinks } from "#/libs/navigation";
+import { SITE_IDENTITY } from "#/libs/seo";
 import styles from "./DocsView.module.css";
 
 const SECTION_ICONS = {
@@ -230,6 +233,30 @@ export function DocsView({ doc, currentSlug }: DocsViewProps) {
 							// biome-ignore lint/security/noDangerouslySetInnerHtml: Trusted HTML compiled from internal markdown collection
 							dangerouslySetInnerHTML={{ __html: localizedHtml }}
 						/>
+
+						{/* Community Help CTA */}
+						<aside className={styles.communityHelpCard}>
+							<div className={styles.communityHelpText}>
+								<Text size="sm" fw={600} c="var(--text-primary)">
+									{i18n._("Need help or have a question?")}
+								</Text>
+								<Text size="xs" c="var(--text-secondary)">
+									{i18n._(
+										"Join our Discord community to troubleshoot with the team and other self-hosters.",
+									)}
+								</Text>
+							</div>
+							<a
+								href={SITE_IDENTITY.discordUrl}
+								target="_blank"
+								rel="noopener noreferrer"
+								className={styles.communityHelpBtn}
+							>
+								<DiscordIcon size={15} />
+								<span>{i18n._("Join Discord")}</span>
+								<ArrowUpRight size={14} aria-hidden="true" />
+							</a>
+						</aside>
 
 						{/* Pagination (Prev & Next) */}
 						<div className={styles.paginationGrid}>

@@ -11,11 +11,13 @@ import {
 } from "@mantine/core";
 import { useLocation } from "@tanstack/react-router";
 import { ShieldCheck } from "lucide-react";
+import { DiscordIcon } from "#/components/shared/DiscordIcon";
 import { GitHubIcon } from "#/components/shared/GitHubIcon";
 import { FOOTER_SECTIONS } from "#/constants/landing";
 import { NewsletterForm } from "#/features/newsletter/NewsletterForm";
 import { LocalizedLink } from "#/libs/i18n";
 import { isHomePath } from "#/libs/navigation";
+import { SITE_IDENTITY } from "#/libs/seo";
 import type { IFooterLink } from "#/types/landing";
 import styles from "./Footer.module.css";
 
@@ -26,37 +28,17 @@ interface ISocialLink {
 	icon: React.FC<{ size?: number }>;
 }
 
-function DiscordIcon({ size = 16 }: { size?: number }) {
-	return (
-		<svg
-			width={size}
-			height={size}
-			viewBox="0 0 24 24"
-			fill="none"
-			stroke="currentColor"
-			strokeWidth="2"
-			strokeLinecap="round"
-			strokeLinejoin="round"
-			aria-hidden="true"
-		>
-			<path d="M18 6h0a14.5 14.5 0 0 0-4-1.5 9.6 9.6 0 0 0-.4 1.5 13.8 13.8 0 0 0-3.2 0 9.6 9.6 0 0 0-.4-1.5 14.5 14.5 0 0 0-4 1.5C3.5 11 3.5 16 5 18a14.5 14.5 0 0 0 4.5 2.5 11 11 0 0 0 1-1.5 9 9 0 0 1-2.5-1.2c.2-.2.4-.3.6-.5a10 10 0 0 0 8 0c.2.2.4.3.6.5a9 9 0 0 1-2.5 1.2 11 11 0 0 0 1 1.5 14.5 14.5 0 0 0 4.5-2.5c1.5-2 1.5-7-1-12z" />
-			<circle cx="8.5" cy="12" r="1.5" />
-			<circle cx="15.5" cy="12" r="1.5" />
-		</svg>
-	);
-}
-
 const SOCIAL_LINKS: readonly ISocialLink[] = [
 	{
 		id: "github",
 		label: msg({ id: "GitHub" }),
-		href: "https://github.com/AydenGroup/nitrobase",
+		href: SITE_IDENTITY.githubUrl,
 		icon: GitHubIcon,
 	},
 	{
 		id: "discord",
 		label: msg({ id: "Discord" }),
-		href: "https://discord.gg/C6vPwEpNV7",
+		href: SITE_IDENTITY.discordUrl,
 		icon: DiscordIcon,
 	},
 ];

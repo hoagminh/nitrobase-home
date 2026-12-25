@@ -12,7 +12,9 @@ import {
 	Tooltip,
 } from "@mantine/core";
 import { ArrowUpRight, Check, Copy, Terminal } from "lucide-react";
+import { DiscordIcon } from "#/components/shared/DiscordIcon";
 import { LocalizedLink } from "#/libs/i18n";
+import { SITE_IDENTITY } from "#/libs/seo";
 
 const INSTALL_COMMAND =
 	"curl -fsSL https://nitrobase.app/install.sh | sudo bash";
@@ -109,6 +111,16 @@ export function BlogQuickstartCta({ styles }: BlogQuickstartCtaProps) {
 						<ArrowUpRight size={13} aria-hidden="true" />
 					</LocalizedLink>
 				))}
+				<a
+					href={SITE_IDENTITY.discordUrl}
+					target="_blank"
+					rel="noopener noreferrer"
+					className={styles.ctaDocLink}
+				>
+					<DiscordIcon size={14} />
+					<span>{i18n._("Join Discord")}</span>
+					<ArrowUpRight size={13} aria-hidden="true" />
+				</a>
 			</Group>
 		</aside>
 	);

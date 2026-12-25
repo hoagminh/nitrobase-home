@@ -1,4 +1,7 @@
 {
+	"Join Discord": "Rejoindre Discord",
+	"Need help or have a question?": "Besoin d'aide ou une question ?",
+	"Join our Discord community to troubleshoot with the team and other self-hosters.": "Rejoignez notre communauté Discord pour dépanner avec l'équipe et d'autres auto-hébergeurs.",
 	"404 - Not Found": "404 - Page introuvable",
 	"The page you are looking for does not exist.": "La page que vous recherchez n'existe pas.",
 	"Nitrobase Technical Documentation": "Documentation technique Nitrobase",
@@ -120,6 +123,7 @@
 	"Based on real community feedback.": "Basé sur de vrais retours de la communauté.",
 	"Switch language": "Changer de langue",
 	"Toggle theme": "Changer de thème",
+	"Discord": "Discord",
 	"GitHub": "GitHub",
 	"Get Started": "Commencer",
 	"Toggle navigation": "Basculer la navigation",
@@ -171,7 +175,6 @@
 	"1-Click VPS Bootstrap": "Amorçage VPS en 1 clic",
 	"AES-256 Encrypted Backups": "Sauvegardes chiffrées AES-256",
 	"100% Data Sovereignty": "100 % souveraineté des données",
-	"Discord": "Discord",
 	"Self-host Supabase & BaaS, without the complexity.": "Auto-hébergez Supabase & BaaS, sans la complexité.",
 	"Nitrobase is a fair-source self-hosted PaaS & BaaS control panel. Connect any VPS, deploy Supabase, Appwrite, PocketBase, databases, or Git apps in minutes, and own your infrastructure 100%.": "Nitrobase est un panneau de contrôle PaaS & BaaS auto-hébergé en fair-source. Connectez n'importe quel VPS, déployez Supabase, Appwrite, PocketBase, des bases de données ou des apps Git en quelques minutes et gardez 100 % du contrôle sur votre infrastructure.",
 	"© {year} Nitrobase. All rights reserved.": "© {year} Nitrobase. Tous droits réservés.",

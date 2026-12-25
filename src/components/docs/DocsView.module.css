@@ -524,9 +524,54 @@
 	overflow-x: auto;
 }
 
+/* Community Help CTA */
+.communityHelpCard {
+	margin-top: 40px;
+	padding: 18px 20px;
+	border-radius: 10px;
+	border: 1px solid var(--border-default);
+	background: var(--surface-primary);
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 16px;
+	flex-wrap: wrap;
+}
+
+.communityHelpText {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	min-width: 0;
+}
+
+.communityHelpBtn {
+	display: inline-flex;
+	align-items: center;
+	gap: 7px;
+	padding: 8px 14px;
+	border-radius: 8px;
+	border: 1px solid var(--border-default);
+	background: var(--bg-secondary);
+	color: var(--text-primary);
+	font-size: 13px;
+	font-weight: 600;
+	text-decoration: none;
+	white-space: nowrap;
+	transition:
+		border-color 0.15s ease,
+		color 0.15s ease,
+		transform 0.15s ease;
+}
+
+.communityHelpBtn:hover {
+	border-color: var(--text-secondary);
+	transform: translateY(-1px);
+}
+
 /* Pagination Cards */
 .paginationGrid {
-	margin-top: 48px;
+	margin-top: 24px;
 	padding-top: 24px;
 	border-top: 1px solid var(--border-default);
 }

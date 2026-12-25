@@ -14,6 +14,7 @@ import {
 import { useLocation } from "@tanstack/react-router";
 import { Check, Moon, Sun } from "lucide-react";
 import { useEffect, useState } from "react";
+import { DiscordIcon } from "#/components/shared/DiscordIcon";
 import { GitHubIcon } from "#/components/shared/GitHubIcon";
 import { LocaleFlag } from "#/components/shared/LocaleFlag";
 import { NAV_LINKS } from "#/constants/landing";
@@ -25,6 +26,7 @@ import {
 	useLocale,
 } from "#/libs/i18n";
 import { isHomePath } from "#/libs/navigation";
+import { SITE_IDENTITY } from "#/libs/seo";
 import type { INavLink } from "#/types/landing";
 import styles from "./Navbar.module.css";
 
@@ -181,7 +183,20 @@ export function Navbar() {
 
 						<ActionIcon
 							component="a"
-							href="https://github.com/AydenGroup/nitrobase"
+							href={SITE_IDENTITY.discordUrl}
+							target="_blank"
+							rel="noopener noreferrer"
+							variant="default"
+							size="lg"
+							radius="md"
+							aria-label={i18n._("Discord")}
+						>
+							<DiscordIcon size={18} />
+						</ActionIcon>
+
+						<ActionIcon
+							component="a"
+							href={SITE_IDENTITY.githubUrl}
 							target="_blank"
 							rel="noopener noreferrer"
 							variant="default"
@@ -311,7 +326,19 @@ export function Navbar() {
 
 					<div className={styles.drawerActions}>
 						<a
-							href="https://github.com/AydenGroup/nitrobase"
+							href={SITE_IDENTITY.discordUrl}
+							target="_blank"
+							rel="noopener noreferrer"
+							className={styles.drawerSignInBtn}
+							onClick={() => setOpened(false)}
+						>
+							<Group gap={8} justify="center">
+								<DiscordIcon size={18} />
+								<span>{i18n._("Discord")}</span>
+							</Group>
+						</a>
+						<a
+							href={SITE_IDENTITY.githubUrl}
 							target="_blank"
 							rel="noopener noreferrer"
 							className={styles.drawerSignInBtn}

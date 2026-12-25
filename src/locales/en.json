@@ -1,4 +1,7 @@
 {
+	"Join Discord": "Join Discord",
+	"Need help or have a question?": "Need help or have a question?",
+	"Join our Discord community to troubleshoot with the team and other self-hosters.": "Join our Discord community to troubleshoot with the team and other self-hosters.",
 	"404 - Not Found": "404 - Not Found",
 	"The page you are looking for does not exist.": "The page you are looking for does not exist.",
 	"Nitrobase Technical Documentation": "Nitrobase Technical Documentation",
@@ -120,6 +123,7 @@
 	"Based on real community feedback.": "Based on real community feedback.",
 	"Switch language": "Switch language",
 	"Toggle theme": "Toggle theme",
+	"Discord": "Discord",
 	"GitHub": "GitHub",
 	"Get Started": "Get Started",
 	"Toggle navigation": "Toggle navigation",
@@ -171,7 +175,6 @@
 	"1-Click VPS Bootstrap": "1-Click VPS Bootstrap",
 	"AES-256 Encrypted Backups": "AES-256 Encrypted Backups",
 	"100% Data Sovereignty": "100% Data Sovereignty",
-	"Discord": "Discord",
 	"Self-host Supabase & BaaS, without the complexity.": "Self-host Supabase & BaaS, without the complexity.",
 	"Nitrobase is a fair-source self-hosted PaaS & BaaS control panel. Connect any VPS, deploy Supabase, Appwrite, PocketBase, databases, or Git apps in minutes, and own your infrastructure 100%.": "Nitrobase is a fair-source self-hosted PaaS & BaaS control panel. Connect any VPS, deploy Supabase, Appwrite, PocketBase, databases, or Git apps in minutes, and own your infrastructure 100%.",
 	"© {year} Nitrobase. All rights reserved.": "© {year} Nitrobase. All rights reserved.",
